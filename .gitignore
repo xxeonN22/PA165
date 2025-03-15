@@ -1,0 +1,68 @@
+# Miscellaneous
+*.java.hsp
+*.sonarj
+*.sw*
+.DS_Store
+build.sh
+integration-repo
+ivy-cache
+argfile*
+activemq-data/
+classes/
+
+# Logs
+jxl.log
+jmx.log
+derby.log
+*.log
+
+# Build directories
+**/target/
+**/out/
+build/
+buildSrc/build/
+spring-*/build/
+framework-*/build/
+integration-tests/build/
+src/asciidoc/build/
+spring-test/test-output/
+
+# Maven
+.mvn/
+pom.xml.tag
+pom.xml.releaseBackup
+release.properties
+
+# Gradle (if any team member uses it)
+.gradle
+.gradle/
+gradle-app.setting
+
+# Eclipse
+bin/
+.classpath
+.project
+.settings/
+.springBeans/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+atlassian-ide-plugin.xml
+
+# VS Code
+.vscode/
+
+# Kotlin
+/.kotlin/
+
+# Node.js (if any frontend is added later)
+node_modules/
+
+# Temporary files
+*.tmp
+*.swp
+*.bak
+*.~*
