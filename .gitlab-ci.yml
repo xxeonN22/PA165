@@ -1,0 +1,49 @@
+default:
+  tags:
+    - shared-fi
+
+stages:
+  - build
+  - test
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_WRAPPER: "./mvnw"
+  MAVEN_VERSION: "$(grep distributionUrl .mvn/wrapper/maven-wrapper.properties | sed -E 's/.*apache-maven-([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
+  JAVA_VERSION: "21"
+
+cache:
+  key: maven-cache
+  paths:
+    - .m2/repository/
+    - target/
+
+before_script:
+  - chmod +x mvnw
+  - java -version
+  - ./mvnw --version
+
+build_project:
+  image: maven:$MAVEN_VERSION-openjdk-$JAVA_VERSION
+  stage: build
+  script:
+    - $MAVEN_WRAPPER clean install -B -U -DskipTests
+  only:
+    - main
+    - merge_requests
+
+test_project:
+  image: maven:$MAVEN_VERSION-openjdk-$JAVA_VERSION
+  stage: test
+  script:
+    - $MAVEN_WRAPPER clean verify -B
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/surefire-reports/
+  only:
+    - main
+    - merge_requests
