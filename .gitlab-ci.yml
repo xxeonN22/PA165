@@ -9,7 +9,6 @@ stages:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   MAVEN_WRAPPER: "./mvnw"
-  MAVEN_VERSION: "$(grep distributionUrl .mvn/wrapper/maven-wrapper.properties | sed -E 's/.*apache-maven-([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
   JAVA_VERSION: "21"
 
 cache:
@@ -21,11 +20,11 @@ cache:
 before_script:
   - chmod +x mvnw
   - java -version
-  - ./mvnw --version
+  - echo "Using Maven Wrapper"
 
 build_project:
-  image: maven:$MAVEN_VERSION-openjdk-$JAVA_VERSION
   stage: build
+  image: maven:3.8.4-openjdk-21
   script:
     - $MAVEN_WRAPPER clean install -B -U -DskipTests
   only:
@@ -33,8 +32,8 @@ build_project:
     - merge_requests
 
 test_project:
-  image: maven:$MAVEN_VERSION-openjdk-$JAVA_VERSION
   stage: test
+  image: maven:3.8.4-openjdk-21
   script:
     - $MAVEN_WRAPPER clean verify -B
   artifacts:
