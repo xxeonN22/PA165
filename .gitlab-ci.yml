@@ -1,7 +1,7 @@
 default:
   tags:
     - shared-fi
-  image: maven:3-openjdk-17
+  image: maven:3-eclipse-temurin-21
 
 stages:
   - build
