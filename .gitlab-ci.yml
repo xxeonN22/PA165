@@ -7,11 +7,6 @@ stages:
   - build
   - test
 
-variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-  MAVEN_WRAPPER: "./mvnw"
-  JAVA_VERSION: "17"
-
 cache:
   key: maven-cache
   paths:
@@ -20,13 +15,11 @@ cache:
 
 before_script:
   - chmod +x mvnw
-  - java -version
-  - echo "Using Maven Wrapper"
 
 build_project:
   stage: build
   script:
-    - $MAVEN_WRAPPER clean install -B -U -DskipTests
+    - ./mvnw clean install -B -U -DskipTests
   only:
     - main
     - merge_requests
@@ -34,7 +27,7 @@ build_project:
 test_project:
   stage: test
   script:
-    - $MAVEN_WRAPPER clean verify -B
+    - ./mvnw clean verify -B
   artifacts:
     when: always
     reports:
