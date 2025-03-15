@@ -1,7 +1,11 @@
+image: 'maven:3.9.6-eclipse-temurin-21-alpine'
+
+variables:
+  MAVEN_CLI_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
 default:
   tags:
     - shared-fi
-  image: maven:3-eclipse-temurin-21
 
 stages:
   - build
@@ -19,15 +23,15 @@ before_script:
 build_project:
   stage: build
   script:
-    - ./mvnw clean install -B -U -DskipTests
-  only:
-    - main
-    - merge_requests
+    - ./mvnw clean install -B -U -DskipTests $MAVEN_CLI_OPTS
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: always
 
 test_project:
   stage: test
   script:
-    - ./mvnw clean verify -B
+    - ./mvnw clean verify -B $MAVEN_CLI_OPTS
   artifacts:
     when: always
     reports:
@@ -35,6 +39,6 @@ test_project:
         - target/surefire-reports/TEST-*.xml
     paths:
       - target/surefire-reports/
-  only:
-    - main
-    - merge_requests
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: always
