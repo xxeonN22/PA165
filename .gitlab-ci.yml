@@ -1,7 +1,7 @@
 default:
   tags:
     - shared-fi
-  image: maven:3-openjdk-21
+  image: maven:3-openjdk-17
 
 stages:
   - build
@@ -10,7 +10,7 @@ stages:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   MAVEN_WRAPPER: "./mvnw"
-  JAVA_VERSION: "21"
+  JAVA_VERSION: "17"
 
 cache:
   key: maven-cache
