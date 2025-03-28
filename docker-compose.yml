@@ -28,7 +28,15 @@ services:
   admin-service:
     build:
       context: .
-      dockerfile: admin-service/Dockerfile
+      dockerfile: finance-service/Dockerfile
     container_name: admin-service
     ports:
       - "8084:8080"
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    container_name: user-service
+    ports:
+      - "8085:8080"

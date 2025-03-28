@@ -1,4 +1,4 @@
-package cz.fi.muni.pa165.admin;
+package cz.fi.muni.pa165.finance;
 
 /**
  * Hello world!
