@@ -23,14 +23,7 @@ class UserRepositoryTest {
     void setUp() {
         userRepository = new UserRepository();
 
-        User user = new User();
-        user.setId(userId);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setUserName("john doe");
-        user.setEmail(email);
-        user.setPassword("hashed123");
-        user.setRole(UserRole.MANAGER);
+        User user = TestDataFactory.createUserEntity();
 
         userRepository.save(user);
     }
@@ -75,15 +68,8 @@ class UserRepositoryTest {
     @Test
     void save_newUser_canBeRetrieved() {
         UUID newId = UUID.randomUUID();
-        User newUser = new User();
 
-        newUser.setId(newId);
-        newUser.setFirstName("Jane");
-        newUser.setLastName("Smith");
-        newUser.setUserName("janesmith");
-        newUser.setEmail("jane@example.com");
-        newUser.setPassword("password123");
-        newUser.setRole(UserRole.MANAGER);
+        User newUser = TestDataFactory.createUserEntity();
 
         userRepository.save(newUser);
 
