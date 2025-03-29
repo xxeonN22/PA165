@@ -8,26 +8,23 @@ import java.util.List;
 
 public class ApiError {
 
-    private LocalDateTime timestamp;
-    private HttpStatus status;
-    private String message;
-    private String path;
-    private String errorCode;
-    private List<String> errors;
+    private final LocalDateTime timestamp;
+    private final int statusCode;
+    private final String error;
+    private final String message;
+    private final String path;
+    private final List<String> errors;
 
     public ApiError(HttpStatus status, String message, String path) {
-        this.timestamp = LocalDateTime.now(Clock.systemUTC());
-        this.status = status;
-        this.message = message;
-        this.path = path;
+        this(status, message, path, null);
     }
 
-    public ApiError(HttpStatus status, String message, String path, String errorCode, List<String> errors) {
+    public ApiError(HttpStatus status, String message, String path, List<String> errors) {
         this.timestamp = LocalDateTime.now(Clock.systemUTC());
-        this.status = status;
+        this.statusCode = status.value();
+        this.error = status.name();
         this.message = message;
         this.path = path;
-        this.errorCode = errorCode;
         this.errors = errors;
     }
 
@@ -35,58 +32,34 @@ public class ApiError {
         return timestamp;
     }
 
-    public void setTimestamp(LocalDateTime timestamp) {
-        this.timestamp = timestamp;
+    public int getStatusCode() {
+        return statusCode;
     }
 
-    public HttpStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(HttpStatus status) {
-        this.status = status;
+    public String getError() {
+        return error;
     }
 
     public String getMessage() {
         return message;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
     public String getPath() {
         return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public String getErrorCode() {
-        return errorCode;
-    }
-
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
     }
 
     public List<String> getErrors() {
         return errors;
     }
 
-    public void setErrors(List<String> errors) {
-        this.errors = errors;
-    }
-
     @Override
     public String toString() {
         return "ApiError{" +
                 "timestamp=" + timestamp +
-                ", status=" + status +
+                ", statusCode=" + statusCode +
+                ", error='" + error + '\'' +
                 ", message='" + message + '\'' +
                 ", path='" + path + '\'' +
-                ", errorCode='" + errorCode + '\'' +
                 ", errors=" + errors +
                 '}';
     }
