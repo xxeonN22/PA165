@@ -1,28 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
-
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
     <version>3.4.3</version>
     <relativePath/>
   </parent>
-
   <groupId>cz.fi.muni.pa165</groupId>
   <artifactId>hockey-manager</artifactId>
   <version>1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>hockey-manager</name>
   <url>https://maven.apache.org</url>
-
   <modules>
     <module>team-service</module>
     <module>player-service</module>
     <module>game-service</module>
     <module>user-service</module>
     <module>finance-service</module>
+    <module>common-module</module>
   </modules>
-
   <properties>
     <spring-boot.version>3.4.3</spring-boot.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -31,7 +28,6 @@
     <maven.compiler.target>21</maven.compiler.target>
     <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
   </properties>
-
   <dependencyManagement>
     <dependencies>
       <dependency>
@@ -53,7 +49,6 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
-
   <build>
     <plugins>
       <plugin>
@@ -62,7 +57,6 @@
       </plugin>
     </plugins>
   </build>
-
   <developers>
     <developer>
       <name>Samuel Tuka</name>
