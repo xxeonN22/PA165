@@ -1,13 +1,13 @@
-package cz.fi.muni.pa165.team;
+package cz.fi.muni.pa165.player;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class App
+public class PlayerServiceApp
 {
     public static void main( String[] args )
     {
-        SpringApplication.run(App.class, args);
+        SpringApplication.run(PlayerServiceApp.class, args);
     }
 }
