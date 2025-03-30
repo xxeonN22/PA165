@@ -26,4 +26,8 @@ public interface TeamMapper {
     AssignManagerTeamResponseDto toAssignManagerResponseDto(Team team);
 
     AssignTeamToLeagueResponseDto toAssignTeamToLeagueResponseDto(Team team);
+
+    TeamSimpleResponseDto toSimpleDto(Team team);
+
+    List<TeamSimpleResponseDto> toSimpleDtoList(List<Team> teams);
 }
