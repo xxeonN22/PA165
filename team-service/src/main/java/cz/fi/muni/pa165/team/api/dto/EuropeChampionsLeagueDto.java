@@ -26,7 +26,7 @@ public class EuropeChampionsLeagueDto {
     @Valid
     @NotNull(message = "List of teams must not be null")
     @Schema(description = "List of teams participating in this league (can be empty)")
-    private List<TeamDto> teams;
+    private List<TeamSimpleResponseDto> teams;
 
     public UUID getId() {
         return id;
@@ -52,11 +52,11 @@ public class EuropeChampionsLeagueDto {
         this.country = country;
     }
 
-    public List<TeamDto> getTeams() {
+    public List<TeamSimpleResponseDto> getTeams() {
         return teams;
     }
 
-    public void setTeams(List<TeamDto> teams) {
+    public void setTeams(List<TeamSimpleResponseDto> teams) {
         this.teams = teams;
     }
 

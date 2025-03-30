@@ -38,7 +38,7 @@ public class ManagerDto {
 
     @Valid
     @Schema(description = "Team managed by this manager (nullable if not assigned yet)")
-    private TeamDto team;
+    private TeamSimpleResponseDto team;
 
     public UUID getId() {
         return id;
@@ -88,11 +88,11 @@ public class ManagerDto {
         this.role = role;
     }
 
-    public TeamDto getTeam() {
+    public TeamSimpleResponseDto getTeam() {
         return team;
     }
 
-    public void setTeam(TeamDto team) {
+    public void setTeam(TeamSimpleResponseDto team) {
         this.team = team;
     }
 

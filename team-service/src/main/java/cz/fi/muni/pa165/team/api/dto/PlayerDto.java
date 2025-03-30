@@ -24,7 +24,7 @@ public class PlayerDto {
 
     @Valid
     @Schema(description = "Team the player belongs to (nullable for free agents)")
-    private TeamDto team;
+    private TeamSimpleResponseDto team;
 
     @NotNull(message = "Market value is required")
     @PositiveOrZero(message = "Market value must be zero or positive")
@@ -64,11 +64,11 @@ public class PlayerDto {
         this.lastName = lastName;
     }
 
-    public TeamDto getTeam() {
+    public TeamSimpleResponseDto getTeam() {
         return team;
     }
 
-    public void setTeam(TeamDto team) {
+    public void setTeam(TeamSimpleResponseDto team) {
         this.team = team;
     }
 
