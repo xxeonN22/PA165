@@ -1,4 +1,4 @@
-package cz.fi.muni.pa165.team.rest.exceptionhandling;
+package cz.fi.muni.pa165.team.ok.exceptionhandling;
 
 import cz.fi.muni.pa165.team.exceptions.ConflictException;
 import cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException;
