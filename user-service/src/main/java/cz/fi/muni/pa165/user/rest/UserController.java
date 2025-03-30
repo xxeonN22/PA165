@@ -11,6 +11,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,7 @@ import java.util.UUID;
 @Tag(name = "User API", description = "Operations related to user management")
 public class UserController {
 
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     private final UserFacade userFacade;
 
     public UserController(UserFacade userFacade) {
@@ -36,7 +39,9 @@ public class UserController {
     })
     @PostMapping("/register")
     public ResponseEntity<UserResponseDto> register(@Valid @RequestBody UserDto dto) {
+        log.info("[UserController] POST /users/register - Attempt to register user with email: {}", dto.getEmail());
         UserResponseDto response = userFacade.register(dto);
+        log.info("[UserController] User registered successfully with ID: {}", response.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -47,10 +52,13 @@ public class UserController {
     })
     @PostMapping("/login")
     public ResponseEntity<UserLoginResponseDto> login(@Valid @RequestBody UserLoginDto dto) {
+        log.info("[UserController] POST /users/login - Login attempt for email: {}", dto.getEmail());
         if (userFacade.authenticate(dto)) {
+            log.info("[UserController] Login successful for user: {}", dto.getEmail());
             UserLoginResponseDto response = new UserLoginResponseDto("Login successful", dto.getEmail());
             return ResponseEntity.ok(response);
         } else {
+            log.warn("[UserController] Login failed for user: {}", dto.getEmail());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
@@ -62,7 +70,10 @@ public class UserController {
     })
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponseDto> getUser(@Parameter(description = "User ID") @PathVariable UUID userId) {
-        return ResponseEntity.ok(userFacade.getById(userId));
+        log.info("[UserController] GET /users/{} - Retrieving user", userId);
+        UserResponseDto user = userFacade.getById(userId);
+        log.debug("[UserController] User found: {}", user);
+        return ResponseEntity.ok(user);
     }
 
     @Operation(summary = "Update user")
@@ -72,7 +83,11 @@ public class UserController {
             @ApiResponse(responseCode = "400", description = "Invalid request body")
     })
     @PutMapping("/{userId}")
-    public ResponseEntity<UserResponseDto> update(@Parameter(description = "User ID") @PathVariable UUID userId, @Valid @RequestBody UserDto dto) {
-        return ResponseEntity.ok(userFacade.update(userId, dto));
+    public ResponseEntity<UserResponseDto> update(@Parameter(description = "User ID") @PathVariable UUID userId,
+                                                  @Valid @RequestBody UserDto dto) {
+        log.info("[UserController] PUT /users/{} - Attempting to update user", userId);
+        UserResponseDto updated = userFacade.update(userId, dto);
+        log.info("[UserController] User with ID {} successfully updated", userId);
+        return ResponseEntity.ok(updated);
     }
 }
