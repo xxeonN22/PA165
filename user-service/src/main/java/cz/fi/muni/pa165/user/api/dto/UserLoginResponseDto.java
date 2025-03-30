@@ -1,7 +1,11 @@
 package cz.fi.muni.pa165.user.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Schema(name = "UserLoginResponseDto", description = "Response returned after successful login")
 public class UserLoginResponseDto {
 
@@ -13,22 +17,6 @@ public class UserLoginResponseDto {
 
     public UserLoginResponseDto(String message, String userName) {
         this.message = message;
-        this.userName = userName;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public String getUserName() {
-        return userName;
-    }
-
-    public void setUserName(String userName) {
         this.userName = userName;
     }
 }
