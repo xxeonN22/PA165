@@ -12,8 +12,7 @@ import cz.fi.muni.pa165.team.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.exceptions.ConflictException;
 import cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,10 +20,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class TeamServiceImpl implements TeamService {
 
-    private static final Logger log = LoggerFactory.getLogger(TeamServiceImpl.class);
     private final TeamRepository teamRepository;
     private final EuropeChampionsLeagueRepository leagueRepository;
     private final PlayerRepository playerRepository;

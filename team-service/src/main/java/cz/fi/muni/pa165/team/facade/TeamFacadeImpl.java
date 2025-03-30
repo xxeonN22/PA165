@@ -9,18 +9,17 @@ import cz.fi.muni.pa165.team.data.model.Team;
 import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
 import cz.fi.muni.pa165.team.mappers.TeamMapper;
 import cz.fi.muni.pa165.team.service.TeamService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class TeamFacadeImpl implements TeamFacade {
 
-    private static final Logger log = LoggerFactory.getLogger(TeamFacadeImpl.class);
     private final TeamService teamService;
     private final TeamMapper teamMapper;
     private final EuropeChampionsLeagueMapper leagueMapper;
