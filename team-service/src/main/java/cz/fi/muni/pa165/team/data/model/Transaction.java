@@ -1,11 +1,15 @@
 package cz.fi.muni.pa165.team.data.model;
 
 import cz.fi.muni.pa165.team.data.enums.TransferType;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+@Setter
+@Getter
 public class Transaction implements Serializable {
 
     private UUID id;
@@ -14,54 +18,6 @@ public class Transaction implements Serializable {
     private Team toTeam;
     private Float amount;
     private TransferType transferType;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public Player getPlayer() {
-        return player;
-    }
-
-    public void setPlayer(Player player) {
-        this.player = player;
-    }
-
-    public Team getFromTeam() {
-        return fromTeam;
-    }
-
-    public void setFromTeam(Team fromTeam) {
-        this.fromTeam = fromTeam;
-    }
-
-    public Team getToTeam() {
-        return toTeam;
-    }
-
-    public void setToTeam(Team toTeam) {
-        this.toTeam = toTeam;
-    }
-
-    public Float getAmount() {
-        return amount;
-    }
-
-    public void setAmount(Float amount) {
-        this.amount = amount;
-    }
-
-    public TransferType getTransferType() {
-        return transferType;
-    }
-
-    public void setTransferType(TransferType transferType) {
-        this.transferType = transferType;
-    }
 
     @Override
     public boolean equals(Object o) {

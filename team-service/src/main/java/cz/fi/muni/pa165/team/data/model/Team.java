@@ -1,10 +1,15 @@
 package cz.fi.muni.pa165.team.data.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+@Setter
+@Getter
 public class Team implements Serializable {
 
     private UUID id;
@@ -13,54 +18,6 @@ public class Team implements Serializable {
     private Manager manager;
     private List<Player> players;
     private EuropeChampionsLeague league;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Float getBudget() {
-        return budget;
-    }
-
-    public void setBudget(Float budget) {
-        this.budget = budget;
-    }
-
-    public Manager getManager() {
-        return manager;
-    }
-
-    public void setManager(Manager manager) {
-        this.manager = manager;
-    }
-
-    public List<Player> getPlayers() {
-        return players;
-    }
-
-    public void setPlayers(List<Player> players) {
-        this.players = players;
-    }
-
-    public EuropeChampionsLeague getLeague() {
-        return league;
-    }
-
-    public void setLeague(EuropeChampionsLeague league) {
-        this.league = league;
-    }
 
     @Override
     public boolean equals(Object o) {
