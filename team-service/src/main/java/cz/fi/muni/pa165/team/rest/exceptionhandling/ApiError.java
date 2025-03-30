@@ -1,4 +1,4 @@
-package cz.fi.muni.pa165.team.ok.exceptionhandling;
+package cz.fi.muni.pa165.team.rest.exceptionhandling;
 
 import org.springframework.http.HttpStatus;
 
