@@ -149,7 +149,10 @@ class TeamServiceImplTest {
     @Test
     void transferPlayer_playerNotInFromTeam_throwsConflictException() {
         Team fromTeam = TestDataFactory.createTeamEntityOne();
+        fromTeam.setPlayers(new ArrayList<>());
+
         Team toTeam = TestDataFactory.createTeamEntityTwo();
+
         Player player = TestDataFactory.createPlayerEntity();
         player.setTeam(fromTeam);
 

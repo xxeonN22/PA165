@@ -6,6 +6,7 @@ import cz.fi.muni.pa165.team.data.enums.TransferType;
 import cz.fi.muni.pa165.team.data.enums.UserRole;
 import cz.fi.muni.pa165.team.data.model.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,7 +26,7 @@ public class TestDataFactory {
         team.setBudget(1_000_000f);
         team.setManager(createManagerEntity());
         team.setLeague(createLeagueEntity());
-        team.setPlayers(List.of(createPlayerEntity()));
+        team.setPlayers(new ArrayList<>(List.of(createPlayerEntity())));
         return team;
     }
 
@@ -36,7 +37,7 @@ public class TestDataFactory {
         team.setBudget(1_200_000f);
         team.setManager(null);
         team.setLeague(createLeagueEntity());
-        team.setPlayers(List.of());
+        team.setPlayers(new ArrayList<>());
         return team;
     }
 
