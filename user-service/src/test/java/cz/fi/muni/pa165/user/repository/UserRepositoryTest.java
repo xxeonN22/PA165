@@ -69,10 +69,12 @@ class UserRepositoryTest {
 
         User newUser = TestDataFactory.createUserEntity();
 
+        newUser.setId(newId);
+
         userRepository.save(newUser);
 
         Optional<User> found = userRepository.findById(newId);
         assertThat(found).isPresent();
-        assertThat(found.get().getEmail()).isEqualTo("jane@example.com");
+        assertThat(found.get().getEmail()).isEqualTo("john.doe@example.com");
     }
 }
