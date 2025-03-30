@@ -6,17 +6,15 @@ import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
 import cz.fi.muni.pa165.user.service.UserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class UserFacadeImpl implements UserFacade {
-
-    private static final Logger log = LoggerFactory.getLogger(UserFacadeImpl.class);
 
     private final UserService userService;
     private final UserMapper mapper;
