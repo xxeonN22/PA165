@@ -4,9 +4,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "PlayerWithStatsOnlyResponseDto", description = "DTO containing only player's ID and strength")
 public class PlayerWithStatsOnlyResponseDto {
 
@@ -18,22 +22,6 @@ public class PlayerWithStatsOnlyResponseDto {
     @Max(value = 100, message = "Strength must be at most 100")
     @Schema(description = "Strength value between 1 and 100", example = "85")
     private int strength;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public int getStrength() {
-        return strength;
-    }
-
-    public void setStrength(int strength) {
-        this.strength = strength;
-    }
 
     @Override
     public String toString() {

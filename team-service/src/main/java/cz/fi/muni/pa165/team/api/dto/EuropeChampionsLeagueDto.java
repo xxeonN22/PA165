@@ -4,10 +4,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "EuropeChampionsLeagueDto", description = "DTO representing a European hockey league")
 public class EuropeChampionsLeagueDto {
 
@@ -27,38 +31,6 @@ public class EuropeChampionsLeagueDto {
     @NotNull(message = "List of teams must not be null")
     @Schema(description = "List of teams participating in this league (can be empty)")
     private List<TeamSimpleResponseDto> teams;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCountry() {
-        return country;
-    }
-
-    public void setCountry(String country) {
-        this.country = country;
-    }
-
-    public List<TeamSimpleResponseDto> getTeams() {
-        return teams;
-    }
-
-    public void setTeams(List<TeamSimpleResponseDto> teams) {
-        this.teams = teams;
-    }
 
     @Override
     public String toString() {

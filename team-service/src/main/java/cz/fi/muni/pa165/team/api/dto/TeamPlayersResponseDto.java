@@ -1,10 +1,14 @@
 package cz.fi.muni.pa165.team.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "TeamPlayersResponseDto", description = "Response DTO containing team info and list of its players")
 public class TeamPlayersResponseDto {
 
@@ -16,30 +20,6 @@ public class TeamPlayersResponseDto {
 
     @Schema(description = "List of players in the team")
     private List<PlayerDto> players;
-
-    public UUID getTeamId() {
-        return teamId;
-    }
-
-    public void setTeamId(UUID teamId) {
-        this.teamId = teamId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public List<PlayerDto> getPlayers() {
-        return players;
-    }
-
-    public void setPlayers(List<PlayerDto> players) {
-        this.players = players;
-    }
 
     @Override
     public String toString() {

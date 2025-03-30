@@ -1,9 +1,13 @@
 package cz.fi.muni.pa165.team.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "TeamSimpleResponseDto", description = "Lightweight summary of a hockey team without nested references")
 public class TeamSimpleResponseDto {
 
@@ -15,30 +19,6 @@ public class TeamSimpleResponseDto {
 
     @Schema(description = "Budget of the team", example = "1200000.0")
     private Float budget;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Float getBudget() {
-        return budget;
-    }
-
-    public void setBudget(Float budget) {
-        this.budget = budget;
-    }
 
     @Override
     public String toString() {

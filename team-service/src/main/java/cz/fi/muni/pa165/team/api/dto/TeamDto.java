@@ -4,10 +4,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "TeamDto", description = "DTO representing a hockey team")
 public class TeamDto {
 
@@ -36,54 +40,6 @@ public class TeamDto {
     @NotNull(message = "List of players must not be null")
     @Schema(description = "List of players in the team (can be empty)")
     private List<PlayerDto> players;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Float getBudget() {
-        return budget;
-    }
-
-    public void setBudget(Float budget) {
-        this.budget = budget;
-    }
-
-    public EuropeChampionsLeagueDto getLeague() {
-        return league;
-    }
-
-    public void setLeague(EuropeChampionsLeagueDto league) {
-        this.league = league;
-    }
-
-    public ManagerDto getManager() {
-        return manager;
-    }
-
-    public void setManager(ManagerDto manager) {
-        this.manager = manager;
-    }
-
-    public List<PlayerDto> getPlayers() {
-        return players;
-    }
-
-    public void setPlayers(List<PlayerDto> players) {
-        this.players = players;
-    }
 
     @Override
     public String toString() {

@@ -1,7 +1,11 @@
 package cz.fi.muni.pa165.team.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Schema(name = "AssignManagerTeamResponseDto", description = "Response DTO after assigning a manager to a team")
 public class AssignManagerTeamResponseDto {
 
@@ -16,38 +20,6 @@ public class AssignManagerTeamResponseDto {
 
     @Schema(description = "Manager's last name", example = "Mrkvička")
     private String managerLastName;
-
-    public String getTeamName() {
-        return teamName;
-    }
-
-    public void setTeamName(String teamName) {
-        this.teamName = teamName;
-    }
-
-    public String getLeagueName() {
-        return leagueName;
-    }
-
-    public void setLeagueName(String leagueName) {
-        this.leagueName = leagueName;
-    }
-
-    public String getManagerFirstName() {
-        return managerFirstName;
-    }
-
-    public void setManagerFirstName(String managerFirstName) {
-        this.managerFirstName = managerFirstName;
-    }
-
-    public String getManagerLastName() {
-        return managerLastName;
-    }
-
-    public void setManagerLastName(String managerLastName) {
-        this.managerLastName = managerLastName;
-    }
 
     @Override
     public String toString() {

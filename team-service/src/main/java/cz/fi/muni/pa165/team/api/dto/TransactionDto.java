@@ -5,9 +5,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.UUID;
 
+@Setter
+@Getter
 @Schema(name = "TransactionDto", description = "DTO representing a transfer or release of a player")
 public class TransactionDto {
 
@@ -37,54 +41,6 @@ public class TransactionDto {
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of transfer (IN or OUT)", example = "TRANSFER_OUT")
     private TransferType transferType;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public PlayerDto getPlayer() {
-        return player;
-    }
-
-    public void setPlayer(PlayerDto player) {
-        this.player = player;
-    }
-
-    public TeamDto getFromTeam() {
-        return fromTeam;
-    }
-
-    public void setFromTeam(TeamDto fromTeam) {
-        this.fromTeam = fromTeam;
-    }
-
-    public TeamDto getToTeam() {
-        return toTeam;
-    }
-
-    public void setToTeam(TeamDto toTeam) {
-        this.toTeam = toTeam;
-    }
-
-    public Float getAmount() {
-        return amount;
-    }
-
-    public void setAmount(Float amount) {
-        this.amount = amount;
-    }
-
-    public TransferType getTransferType() {
-        return transferType;
-    }
-
-    public void setTransferType(TransferType transferType) {
-        this.transferType = transferType;
-    }
 
     @Override
     public String toString() {
