@@ -1,11 +1,13 @@
 package cz.fi.muni.pa165.user.rest.exceptionhandling;
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Getter
 public class ApiError {
 
     private final LocalDateTime timestamp;
@@ -26,30 +28,6 @@ public class ApiError {
         this.message = message;
         this.path = path;
         this.errors = errors;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-
-    public int getStatusCode() {
-        return statusCode;
-    }
-
-    public String getError() {
-        return error;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public List<String> getErrors() {
-        return errors;
     }
 
     @Override
