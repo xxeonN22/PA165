@@ -1,10 +1,14 @@
 package cz.fi.muni.pa165.team.util;
 
-import cz.fi.muni.pa165.team.api.dto.*;
-import cz.fi.muni.pa165.team.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.team.data.enums.TransferType;
-import cz.fi.muni.pa165.team.data.enums.UserRole;
-import cz.fi.muni.pa165.team.data.model.*;
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
+import cz.fi.muni.pa165.api.teamService.ManagerDto;
+import cz.fi.muni.pa165.api.teamService.TeamDto;
+import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
+import cz.fi.muni.pa165.data.enums.PlayerPosition;
+import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.UserRole;
+import cz.fi.muni.pa165.data.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +96,7 @@ public class TestDataFactory {
         dto.setBudget(1_000_000f);
         dto.setManager(createManagerDto());
         dto.setLeague(createLeagueDto());
-        dto.setPlayers(List.of(createPlayerDto()));
+        dto.setPlayers(List.of(createPlayerResponseDto()));
         return dto;
     }
 
@@ -116,8 +120,8 @@ public class TestDataFactory {
         return dto;
     }
 
-    public static PlayerDto createPlayerDto() {
-        PlayerDto dto = new PlayerDto();
+    public static PlayerResponseDto createPlayerResponseDto() {
+        PlayerResponseDto dto = new PlayerResponseDto();
         dto.setId(PLAYER_ID);
         dto.setFirstName("Miro");
         dto.setLastName("Satan");

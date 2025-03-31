@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.team.data.repository;
 
-import cz.fi.muni.pa165.team.data.model.Team;
+import cz.fi.muni.pa165.data.model.Team;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;

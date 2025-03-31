@@ -1,9 +1,9 @@
 package cz.fi.muni.pa165.team.rest;
 
-import cz.fi.muni.pa165.team.api.dto.EuropeChampionsLeagueDto;
-import cz.fi.muni.pa165.team.api.dto.TeamDto;
-import cz.fi.muni.pa165.team.api.dto.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.team.api.dto.TeamSimpleResponseDto;
+import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
+import cz.fi.muni.pa165.api.teamService.TeamDto;
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.team.facade.TeamFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

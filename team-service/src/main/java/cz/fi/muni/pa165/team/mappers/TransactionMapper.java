@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.team.mappers;
 
-import cz.fi.muni.pa165.team.api.dto.TransactionDto;
-import cz.fi.muni.pa165.team.data.model.Transaction;
+import cz.fi.muni.pa165.api.financeService.TransactionDto;
+import cz.fi.muni.pa165.data.model.Transaction;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring", uses = {

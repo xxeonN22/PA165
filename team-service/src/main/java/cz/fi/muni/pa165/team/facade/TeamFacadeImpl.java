@@ -1,11 +1,11 @@
 package cz.fi.muni.pa165.team.facade;
 
-import cz.fi.muni.pa165.team.api.dto.EuropeChampionsLeagueDto;
-import cz.fi.muni.pa165.team.api.dto.TeamDto;
-import cz.fi.muni.pa165.team.api.dto.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.team.api.dto.TeamSimpleResponseDto;
-import cz.fi.muni.pa165.team.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.model.Team;
+import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
+import cz.fi.muni.pa165.api.teamService.TeamDto;
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
+import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
 import cz.fi.muni.pa165.team.mappers.TeamMapper;
 import cz.fi.muni.pa165.team.service.TeamService;

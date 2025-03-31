@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.team.repository;
 
-import cz.fi.muni.pa165.team.data.model.Transaction;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.team.data.repository.TransactionRepository;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;

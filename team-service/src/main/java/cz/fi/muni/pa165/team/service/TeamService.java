@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.team.service;
 
-import cz.fi.muni.pa165.team.api.dto.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.team.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.model.Team;
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.data.model.Team;
 
 import java.util.List;
 import java.util.UUID;

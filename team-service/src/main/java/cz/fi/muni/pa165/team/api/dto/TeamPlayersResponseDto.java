@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.team.api.dto;
 
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +20,7 @@ public class TeamPlayersResponseDto {
     private String name;
 
     @Schema(description = "List of players in the team")
-    private List<PlayerDto> players;
+    private List<PlayerResponseDto> players;
 
     @Override
     public String toString() {

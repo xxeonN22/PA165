@@ -1,11 +1,11 @@
 package cz.fi.muni.pa165.team.config;
 
-import cz.fi.muni.pa165.team.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.team.data.enums.TransferType;
-import cz.fi.muni.pa165.team.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.model.Player;
-import cz.fi.muni.pa165.team.data.model.Team;
-import cz.fi.muni.pa165.team.data.model.Transaction;
+import cz.fi.muni.pa165.data.enums.PlayerPosition;
+import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.data.repository.TransactionRepository;

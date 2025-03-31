@@ -1,7 +1,12 @@
 package cz.fi.muni.pa165.team.mappers;
 
-import cz.fi.muni.pa165.team.api.dto.*;
-import cz.fi.muni.pa165.team.data.model.Team;
+import cz.fi.muni.pa165.api.teamService.TeamDto;
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
+import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.api.dto.AssignManagerTeamResponseDto;
+import cz.fi.muni.pa165.team.api.dto.AssignTeamToLeagueResponseDto;
+import cz.fi.muni.pa165.team.api.dto.TeamPlayersResponseDto;
 import org.mapstruct.Mapper;
 
 import java.util.List;

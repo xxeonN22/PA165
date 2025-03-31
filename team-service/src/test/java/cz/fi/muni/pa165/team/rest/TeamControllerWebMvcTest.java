@@ -1,6 +1,11 @@
 package cz.fi.muni.pa165.team.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
+import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
+import cz.fi.muni.pa165.api.teamService.TeamDto;
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.rest.exceptionhandling.CustomRestGlobalExceptionHandler;
