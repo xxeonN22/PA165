@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.player.facade;
 
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.player.api.dto.PlayerRequestDto;
-import cz.fi.muni.pa165.player.api.dto.PlayerResponseDto;
 import cz.fi.muni.pa165.player.data.model.Player;
 import cz.fi.muni.pa165.player.mappers.PlayerMapper;
 import cz.fi.muni.pa165.player.service.PlayerService;

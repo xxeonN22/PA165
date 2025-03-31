@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.player.rest;
 
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.player.api.dto.PlayerRequestDto;
-import cz.fi.muni.pa165.player.api.dto.PlayerResponseDto;
 import cz.fi.muni.pa165.player.facade.PlayerFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
