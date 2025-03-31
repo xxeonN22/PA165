@@ -1,11 +1,14 @@
 package cz.fi.muni.pa165.team.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "AssignTeamToLeagueResponseDto", description = "Response DTO after assigning a team to a league")
 public class AssignTeamToLeagueResponseDto {
 
@@ -14,12 +17,4 @@ public class AssignTeamToLeagueResponseDto {
 
     @Schema(description = "Name of the league", example = "Tipsport Extraliga")
     private String leagueName;
-
-    @Override
-    public String toString() {
-        return "AssignTeamToLeagueResponseDto{" +
-                "teamName='" + teamName + '\'' +
-                ", leagueName='" + leagueName + '\'' +
-                '}';
-    }
 }
