@@ -6,13 +6,16 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.UUID;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "ManagerDto", description = "DTO representing a manager user (extends basic user info)")
 public class ManagerDto {
 
@@ -43,16 +46,4 @@ public class ManagerDto {
     @Valid
     @Schema(description = "Team managed by this manager (nullable if not assigned yet)")
     private TeamSimpleResponseDto team;
-
-    @Override
-    public String toString() {
-        return "ManagerDto{" +
-                "firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", userName='" + userName + '\'' +
-                ", email='" + email + '\'' +
-                ", role=" + role +
-                ", team=" + (team != null ? team.getName() : "null") +
-                '}';
-    }
 }

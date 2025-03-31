@@ -7,13 +7,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.UUID;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "TransactionDto", description = "DTO representing a transfer or release of a player")
 public class TransactionDto {
 
@@ -43,15 +46,4 @@ public class TransactionDto {
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of transfer (IN or OUT)", example = "TRANSFER_OUT")
     private TransferType transferType;
-
-    @Override
-    public String toString() {
-        return "TransactionDto{" +
-                "player=" + player +
-                ", fromTeam=" + (fromTeam != null ? fromTeam.getName() : "null") +
-                ", toTeam=" + (toTeam != null ? toTeam.getName() : "null") +
-                ", amount=" + amount +
-                ", transferType=" + transferType +
-                '}';
-    }
 }

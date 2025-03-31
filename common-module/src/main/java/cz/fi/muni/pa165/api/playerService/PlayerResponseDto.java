@@ -5,13 +5,16 @@ import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.UUID;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "PlayerResponseDto", description = "DTO representing a player in a team")
 public class PlayerResponseDto {
 
@@ -44,16 +47,4 @@ public class PlayerResponseDto {
     @Max(value = 100, message = "Strength must be at most 100")
     @Schema(description = "Player strength from 1 to 100", example = "85")
     private int strength;
-
-    @Override
-    public String toString() {
-        return "PlayerDto{" +
-                "firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", team=" + (team != null ? team.getName() : "null") +
-                ", marketValue=" + marketValue +
-                ", position=" + position +
-                ", strength=" + strength +
-                '}';
-    }
 }

@@ -5,14 +5,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 import java.util.UUID;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "TeamDto", description = "DTO representing a hockey team")
 public class TeamDto {
 
@@ -41,16 +44,4 @@ public class TeamDto {
     @NotNull(message = "List of players must not be null")
     @Schema(description = "List of players in the team (can be empty)")
     private List<PlayerResponseDto> players;
-
-    @Override
-    public String toString() {
-        return "TeamDto{" +
-                "name='" + name + '\'' +
-                ", budget=" + budget +
-                ", league=" + league +
-                ", manager=" + (manager != null ? manager : "null") +
-                ", players=" + (players != null ? players.size() : "null") +
-                '}';
-    }
 }
-
