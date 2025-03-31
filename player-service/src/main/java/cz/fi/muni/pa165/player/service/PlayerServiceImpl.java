@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.player.service;
 
+import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.player.data.model.Player;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

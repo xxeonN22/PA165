@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.player.service;
 
-import cz.fi.muni.pa165.player.data.model.Player;
+
+import cz.fi.muni.pa165.data.model.Player;
 
 import java.util.List;
 import java.util.UUID;

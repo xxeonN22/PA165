@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.player.config;
 
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.player.data.model.Player;
-import cz.fi.muni.pa165.player.data.model.Team;
+import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
