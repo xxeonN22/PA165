@@ -5,11 +5,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "UserDto", description = "Request object for registering and updating a user")
 public class UserDto {
     @NotBlank(message = "First name is required")
@@ -36,16 +39,4 @@ public class UserDto {
     @NotNull(message = "Role is required")
     @Schema(description = "User role", example = "MANAGER")
     private UserRole role;
-
-    @Override
-    public String toString() {
-        return "UserRegisterRequestDto{" +
-                "firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", userName='" + userName + '\'' +
-                ", email='" + email + '\'' +
-                ", password='[PROTECTED]'" +
-                ", role=" + role +
-                '}';
-    }
 }

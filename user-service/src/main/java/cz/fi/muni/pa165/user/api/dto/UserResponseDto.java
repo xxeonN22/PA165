@@ -2,13 +2,16 @@ package cz.fi.muni.pa165.user.api.dto;
 
 import cz.fi.muni.pa165.user.data.enums.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.UUID;
 
-@Setter
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
 @Schema(name = "UserResponseDto", description = "Response DTO containing user profile info")
 public class UserResponseDto {
 
@@ -29,16 +32,4 @@ public class UserResponseDto {
 
     @Schema(description = "User role", example = "MANAGER")
     private UserRole role;
-
-    @Override
-    public String toString() {
-        return "UserResponseDto{" +
-                "id=" + id +
-                ", firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", userName='" + userName + '\'' +
-                ", email='" + email + '\'' +
-                ", role=" + role +
-                '}';
-    }
 }
