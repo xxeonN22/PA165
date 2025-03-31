@@ -4,8 +4,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+
 @Slf4j
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {
+        "cz.fi.muni.pa165.team",
+        "cz.fi.muni.pa165.rest"
+})
 public class TeamServiceApp {
     public static void main(String[] args) {
         SpringApplication.run(TeamServiceApp.class, args);
