@@ -4,12 +4,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
-@Schema(name = "PlayerRequestDto", description = "DTO for creating or updating a player")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
+@Schema(name = "PlayerRequestDto", description = "DTO for creating or updating a player")
 public class PlayerRequestDto {
 
     @NotBlank
