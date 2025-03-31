@@ -1,4 +1,4 @@
-package cz.fi.muni.pa165.api.dto;
+package cz.fi.muni.pa165.pok.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
