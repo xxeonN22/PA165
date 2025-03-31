@@ -12,8 +12,8 @@ import java.util.UUID;
 
 @Setter
 @Getter
-@Schema(name = "PlayerDto", description = "DTO representing a player in a team")
-public class PlayerDto {
+@Schema(name = "PlayerResponseDto", description = "DTO representing a player in a team")
+public class PlayerResponseDto {
 
     @NotNull(message = "Player ID is required")
     @Schema(description = "ID of the player", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")

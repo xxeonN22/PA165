@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.api.teamService;
 
-import cz.fi.muni.pa165.api.playerService.PlayerDto;
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -40,7 +40,7 @@ public class TeamDto {
     @Valid
     @NotNull(message = "List of players must not be null")
     @Schema(description = "List of players in the team (can be empty)")
-    private List<PlayerDto> players;
+    private List<PlayerResponseDto> players;
 
     @Override
     public String toString() {
