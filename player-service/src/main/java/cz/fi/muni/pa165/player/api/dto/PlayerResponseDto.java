@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.player.api.dto;
 
+import cz.fi.muni.pa165.api.teamService.TeamDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
