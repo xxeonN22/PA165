@@ -1,10 +1,10 @@
 package cz.fi.muni.pa165.user.service;
 
+import cz.fi.muni.pa165.exceptions.ConflictException;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.exceptions.UnauthorizedException;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
-import cz.fi.muni.pa165.user.exceptions.ConflictException;
-import cz.fi.muni.pa165.user.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.user.exceptions.UnauthorizedException;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,11 +1,11 @@
 package cz.fi.muni.pa165.user.facade;
 
+import cz.fi.muni.pa165.exceptions.ConflictException;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.user.api.dto.UserDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
 import cz.fi.muni.pa165.user.data.model.User;
-import cz.fi.muni.pa165.user.exceptions.ConflictException;
-import cz.fi.muni.pa165.user.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
 import cz.fi.muni.pa165.user.service.UserService;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
