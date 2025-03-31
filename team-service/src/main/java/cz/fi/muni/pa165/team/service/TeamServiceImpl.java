@@ -1,5 +1,7 @@
 package cz.fi.muni.pa165.team.service;
 
+import cz.fi.muni.pa165.exceptions.ConflictException;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.team.api.dto.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.team.data.model.EuropeChampionsLeague;
@@ -10,8 +12,6 @@ import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.ManagerRepository;
 import cz.fi.muni.pa165.team.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
-import cz.fi.muni.pa165.team.exceptions.ConflictException;
-import cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -1,15 +1,17 @@
 package cz.fi.muni.pa165.team.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.fi.muni.pa165.exceptions.ConflictException;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.rest.exceptionhandling.CustomRestGlobalExceptionHandler;
 import cz.fi.muni.pa165.team.api.dto.*;
-import cz.fi.muni.pa165.team.exceptions.ConflictException;
-import cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.facade.TeamFacade;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +24,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Import(CustomRestGlobalExceptionHandler.class)
 @WebMvcTest(TeamController.class)
 class TeamControllerWebMvcTest {
 
@@ -195,7 +198,7 @@ class TeamControllerWebMvcTest {
         UUID teamId = TestDataFactory.TEAM_ID_1;
 
         Mockito.when(teamFacade.getPlayerIdsFromTeam(teamId))
-                .thenThrow(new cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException("Team not found"));
+                .thenThrow(new ResourceNotFoundException("Team not found"));
 
         mockMvc.perform(get("/teams/{teamId}/players/ids", teamId))
                 .andExpect(status().isNotFound())
@@ -228,7 +231,7 @@ class TeamControllerWebMvcTest {
         UUID teamId = TestDataFactory.TEAM_ID_1;
 
         Mockito.when(teamFacade.getTeamRosterWithStats(teamId))
-                .thenThrow(new cz.fi.muni.pa165.team.exceptions.ResourceNotFoundException("Team not found"));
+                .thenThrow(new ResourceNotFoundException("Team not found"));
 
         mockMvc.perform(get("/teams/{teamId}/players/stats", teamId))
                 .andExpect(status().isNotFound())
