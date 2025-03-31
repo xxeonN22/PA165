@@ -4,7 +4,6 @@ import cz.fi.muni.pa165.exceptions.AbstractBusinessException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +15,6 @@ import org.springframework.web.util.UrlPathHelper;
 import java.util.List;
 
 @RestControllerAdvice
-@Order(org.springframework.core.Ordered.LOWEST_PRECEDENCE)
 public class CustomRestGlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(CustomRestGlobalExceptionHandler.class);
