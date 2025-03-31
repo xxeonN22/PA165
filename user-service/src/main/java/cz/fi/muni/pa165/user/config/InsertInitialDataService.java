@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.user.config;
 
-import cz.fi.muni.pa165.user.data.enums.UserRole;
+import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
 import jakarta.annotation.PostConstruct;

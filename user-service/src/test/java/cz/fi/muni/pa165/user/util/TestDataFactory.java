@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.user.util;
 
+import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.user.api.dto.UserDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
-import cz.fi.muni.pa165.user.data.enums.UserRole;
 import cz.fi.muni.pa165.user.data.model.User;
 import org.springframework.stereotype.Component;
 

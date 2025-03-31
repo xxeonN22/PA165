@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.user.api.dto;
 
-import cz.fi.muni.pa165.user.data.enums.UserRole;
+import cz.fi.muni.pa165.data.enums.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
