@@ -3,3 +3,8 @@ server:
 spring:
   application:
     name: game-service
+team-service:
+  base-url: http://localhost:8081
+  retry:
+    max-attempts: 3
+    wait-time: 200
