@@ -27,13 +27,7 @@ import java.util.UUID;
 public class MatchController {
 
     private final MatchFacade matchFacade;
-    private final TeamService teamService;
 
-
-    @GetMapping("/test")
-    public ResponseEntity<List<TeamSimpleResponseDto>> test() {
-        return ResponseEntity.ok(teamService.getTeamsByLeague(UUID.randomUUID()));
-    }
 
     @Operation(summary = "Schedule a new match")
     @ApiResponses(value = {
