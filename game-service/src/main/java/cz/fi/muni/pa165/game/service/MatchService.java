@@ -1,7 +1,10 @@
 package cz.fi.muni.pa165.game.service;
 
 import cz.fi.muni.pa165.game.data.model.Match;
-import cz.fi.muni.pa165.game.data.model.MatchResult;
+
+import cz.fi.muni.pa165.game.data.model.GameMatchResult;
+import cz.fi.muni.pa165.game.utils.prediction.MatchPredictionStrategy;
+import cz.fi.muni.pa165.game.utils.schedule.ScheduleGenerationStrategy;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,7 +21,7 @@ public interface MatchService {
 
     List<Match> getMatchesByLeague(UUID leagueId);
 
-    List<Match> generateMatchSchedule(UUID leagueId, int year);
+    List<Match> generateMatchSchedule(ScheduleGenerationStrategy strategy, UUID leagueId, int year);
 
-    MatchResult simulateMatch(UUID teamOneId, UUID teamTwoId);
+    GameMatchResult simulateMatch(MatchPredictionStrategy predictionStrategy, UUID teamOneId, UUID teamTwoId);
 }

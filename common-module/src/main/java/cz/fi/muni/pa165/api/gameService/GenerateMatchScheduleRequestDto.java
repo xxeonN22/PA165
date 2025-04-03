@@ -16,6 +16,6 @@ public class GenerateMatchScheduleRequestDto {
     private UUID leagueId;
 
     @NotNull(message = "Season ID is required")
-    @Schema(description = "ID of the season", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
+    @Schema(description = "ID of the season", example = "2026")
     private Integer seasonYear;
 }
