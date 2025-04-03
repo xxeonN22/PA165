@@ -11,18 +11,18 @@ public class DeductFundsDto {
 
     @NotNull(message = "Budget ID is required")
     @Schema(description = "ID of the budget buying the player", example = "3f5a1bde-4d99-4f47-9321-3c55f2262e0a")
-    private UUID budgetId;
+    private UUID teamId;
 
     @NotNull(message = "Player price is required")
     @Schema(description = "Cost of the player being purchased", example = "50000.0")
     private BigDecimal playerPrice;
 
     public UUID getBudgetId() {
-        return budgetId;
+        return teamId;
     }
 
-    public void setBudgetId(UUID budgetId) {
-        this.budgetId = budgetId;
+    public void setBudgetId(UUID teamId) {
+        this.teamId = teamId;
     }
 
     public BigDecimal getPlayerPrice() {

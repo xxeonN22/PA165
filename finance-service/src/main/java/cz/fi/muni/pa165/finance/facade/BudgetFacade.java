@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface BudgetFacade {
 
-    BudgetDto getBudget(UUID budgetId);
+    BudgetDto getBudget(UUID teamId);
 
-    BudgetDto updateBudget(UUID budgetId, BigDecimal newBudget);
+    BudgetDto updateBudget(UUID teamId, BigDecimal newBudget);
 
-    void deductFunds(UUID budgetId, BigDecimal playerPrice);
+    void deductFunds(UUID teamId, BigDecimal playerPrice);
 
-    void addFunds(UUID budgetId, BigDecimal saleAmount);
+    void addFunds(UUID teamId, BigDecimal saleAmount);
 
     void transferFunds(UUID fromBudgetId, UUID toBudgetId, BigDecimal transferAmount);
 }

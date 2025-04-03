@@ -20,35 +20,35 @@ public class BudgetServiceImpl implements BudgetService{
     }
 
     @Override
-    public Budget updateBudget(UUID budgetId, BigDecimal newBudget) {
-        Budget budget = budgetRepository.findById(budgetId)
-                .orElseThrow(() -> new EntityNotFoundException("Budget not found with ID: " + budgetId));
+    public Budget updateBudget(UUID teamId, BigDecimal newBudget) {
+        Budget budget = budgetRepository.findById(teamId)
+                .orElseThrow(() -> new EntityNotFoundException("Budget not found with ID: " + teamId));
         budget.setBudget(newBudget);
-        budgetRepository.updateBudget(budgetId, newBudget);
+        budgetRepository.updateBudget(teamId, newBudget);
         return budget;
     }
 
     @Override
-    public Budget getBudgetById(UUID budgetId) {
-        return budgetRepository.findById(budgetId)
-                .orElseThrow(() -> new EntityNotFoundException("Budget not found with ID: " + budgetId));
+    public Budget getBudgetById(UUID teamId) {
+        return budgetRepository.findById(teamId)
+                .orElseThrow(() -> new EntityNotFoundException("Budget not found with ID: " + teamId));
     }
 
     @Override
-    public void deductFunds(UUID budgetId, BigDecimal playerPrice) {
-        Budget budget = getBudgetById(budgetId);
+    public void deductFunds(UUID teamId, BigDecimal playerPrice) {
+        Budget budget = getBudgetById(teamId);
         if (budget.getAmount().compareTo(playerPrice) < 0) {
-            throw new IllegalStateException("Insufficient funds for budget ID: " + budgetId);
+            throw new IllegalStateException("Insufficient funds for budget ID: " + teamId);
         }
         budget.setBudget(budget.getAmount().subtract(playerPrice));
-        budgetRepository.updateBudget(budgetId, budget.getAmount());
+        budgetRepository.updateBudget(teamId, budget.getAmount());
     }
 
     @Override
-    public void addFunds(UUID budgetId, BigDecimal saleAmount) {
-        Budget budget = getBudgetById(budgetId);
+    public void addFunds(UUID teamId, BigDecimal saleAmount) {
+        Budget budget = getBudgetById(teamId);
         budget.setBudget(budget.getAmount().add(saleAmount));
-        budgetRepository.updateBudget(budgetId, budget.getAmount());
+        budgetRepository.updateBudget(teamId, budget.getAmount());
     }
 
     @Override

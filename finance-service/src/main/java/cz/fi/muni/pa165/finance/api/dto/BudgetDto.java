@@ -11,18 +11,18 @@ public class BudgetDto {
 
     @NotNull(message = "Budget ID is required")
     @Schema(description = "ID of the budget", example = "3f5a1bde-4d99-4f47-9321-3c55f2262e0a")
-    private UUID budgetId;
+    private UUID teamId;
 
     @NotNull(message = "Budget amount is required")
     @Schema(description = "Budget of the budget", example = "201413.0")
     private BigDecimal amount;
 
     public UUID getId() {
-        return budgetId;
+        return teamId;
     }
 
     public void setId(UUID id) {
-        this.budgetId = id;
+        this.teamId = id;
     }
 
     public BigDecimal getAmount() {
