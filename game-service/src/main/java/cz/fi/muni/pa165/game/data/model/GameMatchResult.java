@@ -1,23 +1,21 @@
 package cz.fi.muni.pa165.game.data.model;
 
 import cz.fi.muni.pa165.data.enums.GameResult;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+
 
 
 import java.util.UUID;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
-public class MatchResult {
+public class GameMatchResult {
 
     private UUID id;
-    private UUID teamOneId;
     private int teamOneScore;
     private int teamTwoScore;
-    private GameResult gameResult;
+    private GameResult result;
     private UUID matchId;
 
 

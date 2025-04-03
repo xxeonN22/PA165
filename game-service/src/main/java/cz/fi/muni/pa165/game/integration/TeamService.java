@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.game.integration;
 
+import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.service.annotation.GetExchange;
@@ -12,8 +13,6 @@ public interface TeamService {
     @GetExchange("/teams/league/{leagueId}")
     List<TeamSimpleResponseDto> getTeamsByLeague(@PathVariable("leagueId") UUID leagueId);
 
-
-    // TODO: change return type
     @GetExchange("/teams/{teamId}/players/stats")
-    String getPlayersStatsByTeam(@PathVariable("teamId") UUID teamId);
+    TeamPlayersStatsResponseDto getPlayersStatsByTeam(@PathVariable("teamId") UUID teamId);
 }

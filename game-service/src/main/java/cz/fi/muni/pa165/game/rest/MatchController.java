@@ -2,9 +2,7 @@ package cz.fi.muni.pa165.game.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.gameService.*;
-import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.game.facade.MatchFacade;
-import cz.fi.muni.pa165.game.integration.TeamService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -12,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -24,11 +23,13 @@ import java.util.UUID;
 @RequestMapping("/matches")
 @RequiredArgsConstructor
 @Tag(name = "matches", description = "Match API")
+@Validated
 public class MatchController {
 
     private final MatchFacade matchFacade;
 
 
+    // TODO: check if team does not have a match at the same time
     @Operation(summary = "Schedule a new match")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Match scheduled successfully"),
@@ -115,6 +116,7 @@ public class MatchController {
     @PostMapping("/schedule")
     public ResponseEntity<ApiResponseDto<List<MatchDto>>> generateMatchSchedule(@Valid @RequestBody GenerateMatchScheduleRequestDto request) {
         List<MatchDto> matchSchedule = matchFacade.generateMatchSchedule(request);
+        // TODO create non conflicting match schedule
         return ResponseEntity.ok(ApiResponseDto.<List<MatchDto>>builder()
                 .message("Match schedule generated successfully")
                 .data(matchSchedule)

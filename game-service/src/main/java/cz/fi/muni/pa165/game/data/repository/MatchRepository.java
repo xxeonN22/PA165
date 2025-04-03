@@ -22,7 +22,10 @@ public class MatchRepository  {
 //    @Query("SELECT m FROM Match m WHERE m.teamOne.id = ?1 OR m.teamTwo.id = ?1 AND m.startTime <= CURRENT_TIMESTAMP ORDER BY m.startTime DESC")
     public List<Match> findPastMatchesByTeam(
             UUID teamId) {
-        return List.of(new Match());
+        return matchStore.values().stream()
+                .filter(match -> match.getTeamOneId().equals(teamId) || match.getTeamTwoId().equals(teamId))
+                .filter(match -> match.getStartTime().isBefore(java.time.LocalDateTime.now()))
+                .toList();
     }
 
     /**
@@ -33,7 +36,10 @@ public class MatchRepository  {
 //    @Query("SELECT m FROM Match m WHERE m.teamOne.id = ?1 OR m.teamTwo.id = ?1 AND m.startTime > CURRENT_TIMESTAMP ORDER BY m.startTime ASC")
     public List<Match> findFutureMatchesByTeam(
             UUID teamId) {
-        return List.of(new Match());
+        return matchStore.values().stream()
+                .filter(match -> match.getTeamOneId().equals(teamId) || match.getTeamTwoId().equals(teamId))
+                .filter(match -> match.getStartTime().isAfter(java.time.LocalDateTime.now()))
+                .toList();
     }
 
     /**
@@ -42,7 +48,9 @@ public class MatchRepository  {
      * @return a list of matches played in the league
      */
     public List<Match> findAllByLeagueId(UUID leagueId) {
-        return List.of(new Match());
+        return matchStore.values().stream()
+                .filter(match -> match.getLeagueId().equals(leagueId))
+                .toList();
     }
 
     /**
@@ -63,7 +71,26 @@ public class MatchRepository  {
      */
 
     public Match save(Match match) {
+        match.setId(UUID.randomUUID());
         matchStore.put(match.getId(), match);
         return match;
+    }
+
+    /**
+     * Saves a list of matches to the repository.
+     *
+     * @param matches the list of matches to save
+     * @return the saved matches
+     */
+    public List<Match> saveAll(List<Match> matches) {
+        for (Match match : matches) {
+            match.setId(UUID.randomUUID());
+            matchStore.put(match.getId(), match);
+        }
+        return matches;
+    }
+
+    public List<Match> findAll() {
+        return List.copyOf(matchStore.values());
     }
 }
