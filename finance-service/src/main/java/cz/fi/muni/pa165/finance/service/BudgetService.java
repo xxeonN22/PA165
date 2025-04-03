@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface BudgetService {
 
-    Budget getBudgetById(UUID budgetId);
+    Budget getBudgetById(UUID teamId);
 
-    Budget updateBudget(UUID budgetId, BigDecimal newBudget);
+    Budget updateBudget(UUID teamId, BigDecimal newBudget);
 
-    void deductFunds(UUID budgetId, BigDecimal playerPrice);
+    void deductFunds(UUID teamId, BigDecimal playerPrice);
 
-    void addFunds(UUID budgetId, BigDecimal saleAmount);
+    void addFunds(UUID teamId, BigDecimal saleAmount);
 
     void transferFunds(UUID fromBudgetId, UUID toBudgetId, BigDecimal transferAmount);
 }
