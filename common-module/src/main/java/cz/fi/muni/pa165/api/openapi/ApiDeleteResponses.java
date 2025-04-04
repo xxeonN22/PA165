@@ -1,0 +1,40 @@
+package cz.fi.muni.pa165.api.openapi;
+
+import cz.fi.muni.pa165.rest.exceptionhandling.ApiError;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
+import java.lang.annotation.*;
+
+@Target({ElementType.METHOD})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@ApiResponses({
+        @ApiResponse(responseCode = "404", description = "Resource not found - entity with given ID doesn't exist",
+                content = @Content(schema = @Schema(implementation = ApiError.class),
+                        examples = @ExampleObject(value = """
+                                {
+                                  "statusCode": 404,
+                                  "error": "NOT_FOUND",
+                                  "message": "XXX not found",
+                                  "path": "URL"
+                                }
+                                """))
+        ),
+        @ApiResponse(responseCode = "500", description = "Internal server error - unexpected failure",
+                content = @Content(schema = @Schema(implementation = ApiError.class),
+                        examples = @ExampleObject(value = """
+                                {
+                                  "statusCode": 500,
+                                  "error": "INTERNAL_SERVER_ERROR",
+                                  "message": "Unexpected error occurred",
+                                  "path": "URL"
+                                }
+                                """))
+        )
+})
+public @interface ApiDeleteResponses {
+}
