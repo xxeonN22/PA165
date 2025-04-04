@@ -3,3 +3,6 @@ server:
 spring:
   application:
     name: game-service
+team:
+  service:
+    url: http://team-service:8081
