@@ -1,117 +1,218 @@
 package cz.fi.muni.pa165.finance.service;
 
+import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
-import cz.fi.muni.pa165.finance.exceptions.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-class BudgetServiceImplTest {
+@ExtendWith(MockitoExtension.class)
+public class BudgetServiceImplTest {
 
     @Mock
     private BudgetRepository budgetRepository;
 
+    @Mock
+    private TransactionService transactionService;
+
+    @Mock
+    private TeamServiceClient teamService;
+
     @InjectMocks
     private BudgetServiceImpl budgetService;
 
-    private UUID teamId;
     private Budget budget;
+    private UUID budgetId;
+    private UUID teamId;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
         teamId = UUID.randomUUID();
-        budget = new Budget(teamId, BigDecimal.valueOf(100000));
+        budgetId = UUID.randomUUID();
+        budget = Budget.builder()
+                .id(budgetId)
+                .teamId(teamId)
+                .amount(1_000_000f)
+                .build();
     }
 
     @Test
-    void updateBudget_existingBudget_updatesAndReturns() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
+    void create_validBudget_returnsBudgetWithGeneratedId() {
+        Budget created = budgetService.create(Budget.builder().teamId(teamId).amount(1_000_000f).build());
 
-        Budget updated = budgetService.updateBudget(teamId, BigDecimal.valueOf(120000));
-
-        assertEquals(BigDecimal.valueOf(120000), updated.getAmount());
-        verify(budgetRepository).updateBudget(teamId, BigDecimal.valueOf(120000));
+        assertThat(created.getId()).isNotNull();
+        verify(budgetRepository).save(any(Budget.class));
     }
 
     @Test
-    void updateBudget_nonExistingBudget_throwsException() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.empty());
+    void update_existingBudget_success() {
+        Budget updated = Budget.builder().teamId(teamId).amount(1_500_000f).build();
 
-        assertThrows(EntityNotFoundException.class, () ->
-                budgetService.updateBudget(teamId, BigDecimal.valueOf(120000)));
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.of(budget));
+
+        Budget result = budgetService.update(budgetId, updated);
+
+        assertThat(result.getAmount()).isEqualTo(1_500_000f);
+        verify(budgetRepository).save(updated);
     }
 
     @Test
-    void getBudgetById_existingBudget_returnsBudget() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
+    void update_nonexistentBudget_throwsException() {
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.empty());
 
-        Budget result = budgetService.getBudgetById(teamId);
-
-        assertEquals(budget, result);
+        assertThatThrownBy(() -> budgetService.update(budgetId, budget))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
-    void getBudgetById_nonExistingBudget_throwsException() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.empty());
+    void findById_existingBudget_success() {
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.of(budget));
 
-        assertThrows(EntityNotFoundException.class, () ->
-                budgetService.getBudgetById(teamId));
+        Budget result = budgetService.findById(budgetId);
+
+        assertThat(result).isEqualTo(budget);
     }
 
     @Test
-    void deductFunds_sufficientBalance_deductsCorrectly() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
+    void findById_notFound_throwsException() {
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.empty());
 
-        budgetService.deductFunds(teamId, BigDecimal.valueOf(20000));
-
-        assertEquals(BigDecimal.valueOf(80000), budget.getAmount());
-        verify(budgetRepository).updateBudget(teamId, BigDecimal.valueOf(80000));
+        assertThatThrownBy(() -> budgetService.findById(budgetId))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
-    void deductFunds_insufficientBalance_throwsException() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
+    void findByTeamId_success() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
 
-        assertThrows(IllegalStateException.class, () ->
-                budgetService.deductFunds(teamId, BigDecimal.valueOf(200000)));
+        Budget result = budgetService.findByTeamId(teamId);
 
-        verify(budgetRepository, never()).updateBudget(any(), any());
+        assertThat(result).isEqualTo(budget);
     }
 
     @Test
-    void addFunds_validAmount_addsCorrectly() {
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
+    void findByTeamId_notFound_throwsException() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.empty());
 
-        budgetService.addFunds(teamId, BigDecimal.valueOf(50000));
-
-        assertEquals(BigDecimal.valueOf(150000), budget.getAmount());
-        verify(budgetRepository).updateBudget(teamId, BigDecimal.valueOf(150000));
+        assertThatThrownBy(() -> budgetService.findByTeamId(teamId))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
-    void transferFunds_validAmount_transfersCorrectly() {
+    void findAll_returnsAllBudgets() {
+        List<Budget> budgets = List.of(budget);
+        when(budgetRepository.findAll()).thenReturn(budgets);
+
+        List<Budget> result = budgetService.findAll();
+
+        assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void delete_existingBudget_success() {
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.of(budget));
+
+        budgetService.delete(budgetId);
+
+        verify(budgetRepository).delete(budgetId);
+    }
+
+    @Test
+    void delete_nonexistentBudget_throwsException() {
+        when(budgetRepository.findById(budgetId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> budgetService.delete(budgetId))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deduct_validAmount_success() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
+
+        Budget result = budgetService.deduct(teamId, new UpdateBudgetRequestDto(200_000f));
+
+        assertThat(result.getAmount()).isEqualTo(800_000f);
+        verify(transactionService).create(any(Transaction.class));
+    }
+
+    @Test
+    void deduct_insufficientFunds_throwsException() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
+
+        assertThatThrownBy(() -> budgetService.deduct(teamId, new UpdateBudgetRequestDto(2_000_000f)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Insufficient funds for deduction.");
+    }
+
+    @Test
+    void add_validAmount_success() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
+
+        Budget result = budgetService.add(teamId, new UpdateBudgetRequestDto(500_000f));
+
+        assertThat(result.getAmount()).isEqualTo(1_500_000f);
+        verify(transactionService).create(any(Transaction.class));
+    }
+
+    @Test
+    void transferFunds_success() {
+        UUID fromId = UUID.randomUUID();
         UUID toId = UUID.randomUUID();
-        Budget toBudget = new Budget(toId, BigDecimal.valueOf(30000));
+        Budget fromBudget = Budget.builder().id(UUID.randomUUID()).teamId(fromId).amount(1_000_000f).build();
+        Budget toBudget = Budget.builder().id(UUID.randomUUID()).teamId(toId).amount(500_000f).build();
 
-        when(budgetRepository.findById(teamId)).thenReturn(Optional.of(budget));
-        when(budgetRepository.findById(toId)).thenReturn(Optional.of(toBudget));
+        when(budgetRepository.findByTeamId(fromId)).thenReturn(Optional.of(fromBudget));
+        when(budgetRepository.findByTeamId(toId)).thenReturn(Optional.of(toBudget));
 
-        budgetService.transferFunds(teamId, toId, BigDecimal.valueOf(20000));
+        TransferFundsDto dto = TransferFundsDto.builder()
+                .fromTeamId(fromId)
+                .toTeamId(toId)
+                .amount(250_000f)
+                .build();
 
-        assertEquals(BigDecimal.valueOf(80000), budget.getAmount());
-        assertEquals(BigDecimal.valueOf(50000), toBudget.getAmount());
-        verify(budgetRepository).updateBudget(teamId, BigDecimal.valueOf(80000));
-        verify(budgetRepository).updateBudget(toId, BigDecimal.valueOf(50000));
+        budgetService.transferFunds(dto);
+
+        assertThat(fromBudget.getAmount()).isEqualTo(750_000f);
+        assertThat(toBudget.getAmount()).isEqualTo(750_000f);
+        verify(transactionService).create(any(Transaction.class));
+    }
+
+    @Test
+    void transferFunds_insufficientFunds_throwsException() {
+        UUID fromId = UUID.randomUUID();
+        UUID toId = UUID.randomUUID();
+        Budget fromBudget = Budget.builder().teamId(fromId).amount(100_000f).build();
+        Budget toBudget = Budget.builder().teamId(toId).amount(100_000f).build();
+
+        when(budgetRepository.findByTeamId(fromId)).thenReturn(Optional.of(fromBudget));
+        when(budgetRepository.findByTeamId(toId)).thenReturn(Optional.of(toBudget));
+
+        TransferFundsDto dto = TransferFundsDto.builder()
+                .fromTeamId(fromId)
+                .toTeamId(toId)
+                .amount(250_000f)
+                .build();
+
+        assertThatThrownBy(() -> budgetService.transferFunds(dto))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Insufficient funds in source team.");
     }
 }

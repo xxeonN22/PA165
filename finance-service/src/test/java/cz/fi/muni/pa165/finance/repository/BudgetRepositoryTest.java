@@ -1,79 +1,78 @@
-package cz.fi.muni.pa165.finance.repository;
+package cz.fi.muni.pa165.finance.data.repository;
 
 import cz.fi.muni.pa165.finance.data.model.Budget;
-import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
+@ExtendWith(MockitoExtension.class)
 class BudgetRepositoryTest {
 
-    private BudgetRepository budgetRepository;
-    private UUID existingId;
-    private UUID missingId;
+    private BudgetRepository repository;
+
+    private UUID teamId;
+    private Budget budget;
 
     @BeforeEach
     void setUp() {
-        budgetRepository = new BudgetRepositoryStub();
-        existingId = UUID.fromString("00000000-0000-0000-0000-000000000001");
-        missingId = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        repository = new BudgetRepository();
+        teamId = UUID.randomUUID();
+        budget = Budget.builder()
+                .id(UUID.randomUUID())
+                .teamId(teamId)
+                .amount(500000f)
+                .build();
+        repository.save(budget);
+    }
+
+    @Test
+    void findByTeamId_existingTeamId_returnsBudget() {
+        Optional<Budget> found = repository.findByTeamId(teamId);
+
+        assertThat(found).isPresent();
+        assertThat(found.get().getAmount()).isEqualTo(500000f);
+    }
+
+    @Test
+    void findByTeamId_nonExistingTeamId_returnsEmpty() {
+        Optional<Budget> found = repository.findByTeamId(UUID.randomUUID());
+
+        assertThat(found).isEmpty();
     }
 
     @Test
     void findById_existingId_returnsBudget() {
-        Optional<Budget> result = budgetRepository.findById(existingId);
-        assertTrue(result.isPresent());
-        assertEquals(BigDecimal.valueOf(100000), result.get().getAmount());
+        Optional<Budget> found = repository.findById(budget.getId());
+
+        assertThat(found).isPresent();
+        assertThat(found.get()).isEqualTo(budget);
     }
 
     @Test
-    void findById_missingId_returnsEmpty() {
-        Optional<Budget> result = budgetRepository.findById(missingId);
-        assertTrue(result.isEmpty());
+    void findById_nonExistingId_returnsEmpty() {
+        Optional<Budget> found = repository.findById(UUID.randomUUID());
+
+        assertThat(found).isEmpty();
     }
 
     @Test
-    void updateBudget_existingId_updatesValue() {
-        budgetRepository.updateBudget(existingId, BigDecimal.valueOf(150000));
-        Optional<Budget> result = budgetRepository.findById(existingId);
-        assertEquals(BigDecimal.valueOf(150000), result.get().getAmount());
+    void findAll_returnsListWithOneBudget() {
+        List<Budget> all = repository.findAll();
+
+        assertThat(all).hasSize(1);
     }
 
     @Test
-    void updateBudget_missingId_throwsException() {
-        UUID id = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class, () ->
-                budgetRepository.updateBudget(id, BigDecimal.valueOf(12345)));
-    }
+    void delete_existingId_removesBudget() {
+        repository.delete(budget.getId());
 
-    static class BudgetRepositoryStub extends BudgetRepository {
-        private final Map<UUID, Budget> stubData = new HashMap<>();
-
-        BudgetRepositoryStub() {
-            UUID id = UUID.fromString("00000000-0000-0000-0000-000000000001");
-            stubData.put(id, new Budget(id, BigDecimal.valueOf(100000)));
-        }
-
-        @Override
-        public Optional<Budget> findById(UUID id) {
-            return Optional.ofNullable(stubData.get(id));
-        }
-
-        @Override
-        public void updateBudget(UUID id, BigDecimal newBudget) {
-            Budget budget = stubData.get(id);
-            if (budget != null) {
-                budget.setAmount(newBudget);
-            } else {
-                throw new IllegalArgumentException("Budget with id " + id + " not found.");
-            }
-        }
+        assertThat(repository.findById(budget.getId())).isEmpty();
     }
 }
