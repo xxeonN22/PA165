@@ -7,7 +7,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @Slf4j
 @SpringBootApplication(scanBasePackages = {
         "cz.fi.muni.pa165.player",
-        "cz.fi.muni.pa165.team",
         "cz.fi.muni.pa165.rest"
 })
 public class PlayerServiceApp
