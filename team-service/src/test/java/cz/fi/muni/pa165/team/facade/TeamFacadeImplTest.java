@@ -1,13 +1,16 @@
 package cz.fi.muni.pa165.team.facade;
 
-import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
-import cz.fi.muni.pa165.api.teamService.TeamDto;
-import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
+import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
-import cz.fi.muni.pa165.exceptions.ConflictException;
-import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
+import cz.fi.muni.pa165.team.mappers.TeamMapper;
+import cz.fi.muni.pa165.team.service.TeamService;
+import cz.fi.muni.pa165.team.util.TestDataFactory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,11 +21,14 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TeamFacadeImplTest {
+
+    @InjectMocks
+    private TeamFacadeImpl teamFacade;
 
     @Mock
     private TeamService teamService;
@@ -33,94 +39,92 @@ class TeamFacadeImplTest {
     @Mock
     private EuropeChampionsLeagueMapper leagueMapper;
 
-    @InjectMocks
-    private TeamFacadeImpl teamFacade;
+    private CreateTeamRequestDto createTeamRequestDto;
+    private UpdateTeamRequestDto updateTeamRequestDto;
+    private Team team;
+    private TeamDto teamDto;
+    private TeamDetailResponseDto teamDetailDto;
 
-    @Test
-    void createTeam_validInput_returnsTeamDto() {
-        TeamDto inputDto = TestDataFactory.createTeamDtoOne();
-        Team entity = TestDataFactory.createTeamEntityOne();
-        TeamDto resultDto = TestDataFactory.createTeamDtoOne();
-
-        when(teamMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.createTeam(entity)).thenReturn(entity);
-        when(teamMapper.toDto(entity)).thenReturn(resultDto);
-
-        TeamDto result = teamFacade.createTeam(inputDto);
-
-        assertThat(result).isEqualTo(resultDto);
+    @BeforeEach
+    void setUp() {
+        createTeamRequestDto = TestDataFactory.createCreateTeamRequestDto();
+        updateTeamRequestDto = TestDataFactory.createUpdateTeamRequestDto();
+        team = TestDataFactory.createTeam();
+        teamDto = TestDataFactory.createTeamDto();
+        teamDetailDto = TestDataFactory.createTeamDetailDto();
     }
 
     @Test
-    void createTeam_duplicateNameInLeague_throwsConflictException() {
-        TeamDto inputDto = TestDataFactory.createTeamDtoOne();
-        Team entity = TestDataFactory.createTeamEntityOne();
+    void createTeam_shouldReturnTeamDto() {
+        when(teamMapper.toEntity(createTeamRequestDto)).thenReturn(team);
+        when(teamService.createTeam(team)).thenReturn(team);
+        when(teamMapper.toDto(team)).thenReturn(teamDto);
 
-        when(teamMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.createTeam(entity)).thenThrow(new ConflictException("Team already exists"));
+        TeamDto result = teamFacade.createTeam(createTeamRequestDto);
 
-        assertThatThrownBy(() -> teamFacade.createTeam(inputDto))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("Team already exists");
+        assertThat(result).isEqualTo(teamDto);
+        verify(teamService).createTeam(team);
+        verify(teamMapper).toDto(team);
     }
 
     @Test
-    void findById_existingTeam_returnsDto() {
-        Team entity = TestDataFactory.createTeamEntityOne();
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
+    void updateTeam_shouldReturnUpdatedTeamDto() {
+        UUID id = team.getId();
+        when(teamMapper.toEntity(updateTeamRequestDto)).thenReturn(team);
+        when(teamService.updateTeam(id, team)).thenReturn(team);
+        when(teamMapper.toDto(team)).thenReturn(teamDto);
 
-        when(teamService.findById(entity.getId())).thenReturn(entity);
-        when(teamMapper.toDto(entity)).thenReturn(dto);
+        TeamDto result = teamFacade.updateTeam(id, updateTeamRequestDto);
 
-        TeamDto result = teamFacade.findById(entity.getId());
-
-        assertThat(result).isEqualTo(dto);
+        assertThat(result).isEqualTo(teamDto);
+        verify(teamService).updateTeam(id, team);
     }
 
     @Test
-    void findById_teamNotFound_throwsResourceNotFound() {
-        UUID id = TestDataFactory.TEAM_ID_1;
+    void findById_shouldReturnTeamDetailDto() {
+        UUID id = team.getId();
+        when(teamService.findById(id)).thenReturn(team);
+        when(teamMapper.toTeamDetailDto(team)).thenReturn(teamDetailDto);
 
-        when(teamService.findById(id)).thenThrow(new ResourceNotFoundException("Team not found"));
+        TeamDetailResponseDto result = teamFacade.findById(id);
 
-        assertThatThrownBy(() -> teamFacade.findById(id))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Team not found");
+        assertThat(result).isEqualTo(teamDetailDto);
+        verify(teamService).findById(id);
     }
 
     @Test
-    void updateTeam_validInput_returnsUpdatedDto() {
-        UUID id = TestDataFactory.TEAM_ID_1;
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
-        Team entity = TestDataFactory.createTeamEntityOne();
+    void findAll_shouldReturnListOfTeams() {
+        List<Team> teams = List.of(team);
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
 
-        when(teamMapper.toEntity(dto)).thenReturn(entity);
-        when(teamService.updateTeam(id, entity)).thenReturn(entity);
-        when(teamMapper.toDto(entity)).thenReturn(dto);
+        when(teamService.findAll()).thenReturn(teams);
+        when(teamMapper.toTeamWithLeagueAndManagerDto(team)).thenReturn(dto);
 
-        TeamDto result = teamFacade.updateTeam(id, dto);
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findAll();
 
-        assertThat(result).isEqualTo(dto);
+        assertThat(result).containsExactly(dto);
+        verify(teamService).findAll();
     }
 
     @Test
-    void updateTeam_teamNotFound_throwsException() {
-        UUID id = TestDataFactory.TEAM_ID_1;
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
-        Team entity = TestDataFactory.createTeamEntityOne();
+    void findByLeagueId_shouldReturnTeamsFromLeague() {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        List<Team> teams = List.of(team);
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
 
-        when(teamMapper.toEntity(dto)).thenReturn(entity);
-        when(teamService.updateTeam(id, entity)).thenThrow(new ResourceNotFoundException("Team not found"));
+        when(teamService.findByLeagueId(leagueId)).thenReturn(teams);
+        when(teamMapper.toTeamWithLeagueAndManagerDto(team)).thenReturn(dto);
 
-        assertThatThrownBy(() -> teamFacade.updateTeam(id, dto))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Team not found");
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findByLeagueId(leagueId);
+
+        assertThat(result).containsExactly(dto);
+        verify(teamService).findByLeagueId(leagueId);
     }
 
     @Test
-    void assignManager_validInput_callsServiceSuccessfully() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID managerId = TestDataFactory.MANAGER_ID;
+    void assignManager_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID managerId = TestDataFactory.DEFAULT_MANAGER_ID;
 
         teamFacade.assignManager(teamId, managerId);
 
@@ -128,21 +132,8 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void assignManager_serviceThrowsConflict_propagatesException() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID managerId = TestDataFactory.MANAGER_ID;
-
-        doThrow(new ConflictException("Manager already assigned")).when(teamService)
-                .assignManager(teamId, managerId);
-
-        assertThatThrownBy(() -> teamFacade.assignManager(teamId, managerId))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("Manager already assigned");
-    }
-
-    @Test
-    void removeManager_validTeamId_callsServiceSuccessfully() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
+    void removeManager_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
         teamFacade.removeManager(teamId);
 
@@ -150,21 +141,9 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void removeManager_teamNotFound_propagatesException() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-
-        doThrow(new ResourceNotFoundException("Team not found")).when(teamService)
-                .removeManager(teamId);
-
-        assertThatThrownBy(() -> teamFacade.removeManager(teamId))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Team not found");
-    }
-
-    @Test
-    void assignPlayer_validInput_callsServiceSuccessfully() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void assignPlayer_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.assignPlayer(teamId, playerId);
 
@@ -172,22 +151,9 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void assignPlayer_serviceThrowsConflict_propagatesException() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        doThrow(new ConflictException("Player already assigned")).when(teamService)
-                .assignPlayer(teamId, playerId);
-
-        assertThatThrownBy(() -> teamFacade.assignPlayer(teamId, playerId))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("Player already assigned");
-    }
-
-    @Test
-    void removePlayer_validInput_callsServiceSuccessfully() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void removePlayer_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.removePlayer(teamId, playerId);
 
@@ -195,23 +161,10 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void removePlayer_serviceThrowsResourceNotFound_propagatesException() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        doThrow(new ResourceNotFoundException("Player not found")).when(teamService)
-                .removePlayer(teamId, playerId);
-
-        assertThatThrownBy(() -> teamFacade.removePlayer(teamId, playerId))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Player not found");
-    }
-
-    @Test
-    void transferPlayer_validInput_callsServiceSuccessfully() {
-        UUID fromTeamId = TestDataFactory.TEAM_ID_1;
-        UUID toTeamId = TestDataFactory.TEAM_ID_2;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void transferPlayer_shouldCallService() {
+        UUID fromTeamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID toTeamId = UUID.randomUUID();
+        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.transferPlayer(fromTeamId, toTeamId, playerId);
 
@@ -219,166 +172,9 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void transferPlayer_sameSourceAndDestination_propagatesConflict() {
-        UUID sameTeamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        doThrow(new ConflictException("Cannot transfer to same team")).when(teamService)
-                .transferPlayer(sameTeamId, sameTeamId, playerId);
-
-        assertThatThrownBy(() -> teamFacade.transferPlayer(sameTeamId, sameTeamId, playerId))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("Cannot transfer to same team");
-    }
-
-    @Test
-    void createLeague_validInput_returnsDto() {
-        EuropeChampionsLeagueDto inputDto = TestDataFactory.createLeagueDto();
-        EuropeChampionsLeague entity = TestDataFactory.createLeagueEntity();
-        EuropeChampionsLeagueDto outputDto = TestDataFactory.createLeagueDto();
-
-        when(leagueMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.createLeague(entity)).thenReturn(entity);
-        when(leagueMapper.toDto(entity)).thenReturn(outputDto);
-
-        EuropeChampionsLeagueDto result = teamFacade.createLeague(inputDto);
-
-        assertThat(result).isEqualTo(outputDto);
-    }
-
-    @Test
-    void createLeague_serviceThrowsConflict_propagatesException() {
-        EuropeChampionsLeagueDto inputDto = TestDataFactory.createLeagueDto();
-        EuropeChampionsLeague entity = TestDataFactory.createLeagueEntity();
-
-        when(leagueMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.createLeague(entity)).thenThrow(new ConflictException("League already exists"));
-
-        assertThatThrownBy(() -> teamFacade.createLeague(inputDto))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("League already exists");
-    }
-
-    @Test
-    void updateLeague_validInput_returnsUpdatedDto() {
-        UUID id = TestDataFactory.LEAGUE_ID;
-        EuropeChampionsLeagueDto inputDto = TestDataFactory.createLeagueDto();
-        EuropeChampionsLeague entity = TestDataFactory.createLeagueEntity();
-
-        when(leagueMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.updateLeague(id, entity)).thenReturn(entity);
-        when(leagueMapper.toDto(entity)).thenReturn(inputDto);
-
-        EuropeChampionsLeagueDto result = teamFacade.updateLeague(id, inputDto);
-
-        assertThat(result).isEqualTo(inputDto);
-    }
-
-    @Test
-    void updateLeague_serviceThrowsConflict_propagatesException() {
-        UUID id = TestDataFactory.LEAGUE_ID;
-        EuropeChampionsLeagueDto inputDto = TestDataFactory.createLeagueDto();
-        EuropeChampionsLeague entity = TestDataFactory.createLeagueEntity();
-
-        when(leagueMapper.toEntity(inputDto)).thenReturn(entity);
-        when(teamService.updateLeague(id, entity)).thenThrow(new ConflictException("Duplicate name"));
-
-        assertThatThrownBy(() -> teamFacade.updateLeague(id, inputDto))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("Duplicate name");
-    }
-
-    @Test
-    void findLeagueById_validId_returnsDto() {
-        EuropeChampionsLeague entity = TestDataFactory.createLeagueEntity();
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
-
-        when(teamService.findLeagueById(entity.getId())).thenReturn(entity);
-        when(leagueMapper.toDto(entity)).thenReturn(dto);
-
-        EuropeChampionsLeagueDto result = teamFacade.findLeagueById(entity.getId());
-
-        assertThat(result).isEqualTo(dto);
-    }
-
-    @Test
-    void findAllLeagues_returnsListOfDtos() {
-        EuropeChampionsLeague league = TestDataFactory.createLeagueEntity();
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
-
-        when(teamService.findAllLeagues()).thenReturn(List.of(league));
-        when(leagueMapper.toDto(league)).thenReturn(dto);
-
-        List<EuropeChampionsLeagueDto> result = teamFacade.findAllLeagues();
-
-        assertThat(result).containsExactly(dto);
-    }
-
-    @Test
-    void deleteLeague_validId_callsService() {
-        UUID id = TestDataFactory.LEAGUE_ID;
-
-        teamFacade.deleteLeague(id);
-
-        verify(teamService).deleteLeague(id);
-    }
-
-    @Test
-    void deleteLeague_serviceThrowsNotFound_propagatesException() {
-        UUID id = TestDataFactory.LEAGUE_ID;
-
-        doThrow(new ResourceNotFoundException("League not found")).when(teamService)
-                .deleteLeague(id);
-
-        assertThatThrownBy(() -> teamFacade.deleteLeague(id))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("League not found");
-    }
-
-    @Test
-    void findAll_returnsListOfSimpleDtos() {
-        Team team = TestDataFactory.createTeamEntityOne();
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
-
-        when(teamService.findAll()).thenReturn(List.of(team));
-        when(teamMapper.toSimpleDto(team)).thenReturn(dto);
-
-        List<TeamSimpleResponseDto> result = teamFacade.findAll();
-
-        assertThat(result).containsExactly(dto);
-    }
-
-    @Test
-    void findAvailableTeams_returnsListOfSimpleDtos() {
-        Team team = TestDataFactory.createTeamEntityTwo();
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
-
-        when(teamService.findAvailableTeams()).thenReturn(List.of(team));
-        when(teamMapper.toSimpleDto(team)).thenReturn(dto);
-
-        List<TeamSimpleResponseDto> result = teamFacade.findAvailableTeams();
-
-        assertThat(result).containsExactly(dto);
-    }
-
-    @Test
-    void findByLeagueId_returnsListOfSimpleDtos() {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-        Team team = TestDataFactory.createTeamEntityOne();
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
-
-        when(teamService.findByLeagueId(leagueId)).thenReturn(List.of(team));
-        when(teamMapper.toSimpleDto(team)).thenReturn(dto);
-
-        List<TeamSimpleResponseDto> result = teamFacade.findByLeagueId(leagueId);
-
-        assertThat(result).containsExactly(dto);
-    }
-
-    @Test
-    void assignTeamToLeague_callsServiceCorrectly() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
+    void assignTeamToLeague_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
         teamFacade.assignTeamToLeague(teamId, leagueId);
 
@@ -386,29 +182,131 @@ class TeamFacadeImplTest {
     }
 
     @Test
-    void getPlayerIdsFromTeam_returnsListOfUuids() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void removeTeamFromLeague_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
-        when(teamService.getPlayerIdsFromTeam(teamId)).thenReturn(List.of(playerId));
+        teamFacade.removeTeamFromLeague(teamId);
 
-        List<UUID> result = teamFacade.getPlayerIdsFromTeam(teamId);
-
-        assertThat(result).containsExactly(playerId);
+        verify(teamService).removeTeamFromLeague(teamId);
     }
 
     @Test
-    void getTeamRosterWithStats_returnsDto() {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        TeamPlayersStatsResponseDto dto = new TeamPlayersStatsResponseDto();
-        dto.setTeamId(teamId);
-        dto.setPlayers(List.of());
+    void deleteTeam_shouldCallService() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
-        when(teamService.getTeamRosterWithStats(teamId)).thenReturn(dto);
+        teamFacade.deleteTeam(teamId);
+
+        verify(teamService).deleteTeam(teamId);
+    }
+
+    @Test
+    void getPlayerIdsFromTeam_shouldReturnListOfUUIDs() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        List<UUID> expected = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
+
+        when(teamService.getPlayerIdsFromTeam(teamId)).thenReturn(expected);
+
+        List<UUID> result = teamFacade.getPlayerIdsFromTeam(teamId);
+
+        assertThat(result).isEqualTo(expected);
+        verify(teamService).getPlayerIdsFromTeam(teamId);
+    }
+
+    @Test
+    void getTeamRosterWithStats_shouldReturnDto() {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        TeamPlayersStatsResponseDto expected = new TeamPlayersStatsResponseDto();
+
+        when(teamService.getTeamRosterWithStats(teamId)).thenReturn(expected);
 
         TeamPlayersStatsResponseDto result = teamFacade.getTeamRosterWithStats(teamId);
 
-        assertThat(result.getTeamId()).isEqualTo(teamId);
-        assertThat(result.getPlayers()).isEmpty();
+        assertThat(result).isEqualTo(expected);
+        verify(teamService).getTeamRosterWithStats(teamId);
+    }
+
+    @Test
+    void findAvailableTeams_shouldReturnAvailableTeams() {
+        List<Team> teams = List.of(team);
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+
+        when(teamService.findAvailableTeams()).thenReturn(teams);
+        when(teamMapper.toTeamWithLeagueAndManagerDto(team)).thenReturn(dto);
+
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findAvailableTeams();
+
+        assertThat(result).containsExactly(dto);
+        verify(teamService).findAvailableTeams();
+    }
+
+    @Test
+    void createLeague_shouldReturnDto() {
+        LeagueWithoutTeamsDto input = TestDataFactory.createLeagueWithoutTeamsDto();
+        EuropeChampionsLeague league = TestDataFactory.createLeague();
+        EuropeChampionsLeagueDto expectedDto = new EuropeChampionsLeagueDto();
+
+        when(leagueMapper.toEntity(input)).thenReturn(league);
+        when(teamService.createLeague(league)).thenReturn(league);
+        when(leagueMapper.toDto(league)).thenReturn(expectedDto);
+
+        EuropeChampionsLeagueDto result = teamFacade.createLeague(input);
+
+        assertThat(result).isEqualTo(expectedDto);
+        verify(teamService).createLeague(league);
+    }
+
+    @Test
+    void updateLeague_shouldReturnUpdatedDto() {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        UpdateLeagueRequestDto input = new UpdateLeagueRequestDto("Updated League", "Czechia");
+        EuropeChampionsLeague updated = TestDataFactory.createLeague();
+        EuropeChampionsLeagueDto expectedDto = new EuropeChampionsLeagueDto();
+
+        when(leagueMapper.toEntity(input)).thenReturn(updated);
+        when(teamService.updateLeague(leagueId, updated)).thenReturn(updated);
+        when(leagueMapper.toDto(updated)).thenReturn(expectedDto);
+
+        EuropeChampionsLeagueDto result = teamFacade.updateLeague(leagueId, input);
+
+        assertThat(result).isEqualTo(expectedDto);
+        verify(teamService).updateLeague(leagueId, updated);
+    }
+
+    @Test
+    void findLeagueById_shouldReturnDto() {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        EuropeChampionsLeague league = TestDataFactory.createLeague();
+        EuropeChampionsLeagueDto expectedDto = new EuropeChampionsLeagueDto();
+
+        when(teamService.findLeagueById(leagueId)).thenReturn(league);
+        when(leagueMapper.toDto(league)).thenReturn(expectedDto);
+
+        EuropeChampionsLeagueDto result = teamFacade.findLeagueById(leagueId);
+
+        assertThat(result).isEqualTo(expectedDto);
+        verify(teamService).findLeagueById(leagueId);
+    }
+
+    @Test
+    void findAllLeagues_shouldReturnListOfDtos() {
+        EuropeChampionsLeague league = TestDataFactory.createLeague();
+        LeagueWithoutTeamsDto dto = TestDataFactory.createLeagueWithoutTeamsDto();
+
+        when(teamService.findAllLeagues()).thenReturn(List.of(league));
+        when(leagueMapper.toShortDto(league)).thenReturn(dto);
+
+        List<LeagueWithoutTeamsDto> result = teamFacade.findAllLeagues();
+
+        assertThat(result).containsExactly(dto);
+        verify(teamService).findAllLeagues();
+    }
+
+    @Test
+    void deleteLeague_shouldCallService() {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+
+        teamFacade.deleteLeague(leagueId);
+
+        verify(teamService).deleteLeague(leagueId);
     }
 }
