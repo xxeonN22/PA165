@@ -8,8 +8,6 @@ import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
-import cz.fi.muni.pa165.team.mappers.TeamMapper;
 import cz.fi.muni.pa165.team.service.TeamService;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
