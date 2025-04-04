@@ -5,7 +5,6 @@ import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
-import cz.fi.muni.pa165.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
