@@ -29,7 +29,7 @@ public class Budget {
         return this.amount;
     }
 
-    public void setBudget(BigDecimal amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
