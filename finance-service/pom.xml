@@ -80,6 +80,13 @@
           <argLine>-XX:+EnableDynamicAgentLoading</argLine>
         </configuration>
       </plugin>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>cz.fi.muni.pa165.finance.FinanceServiceApp</mainClass>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>
