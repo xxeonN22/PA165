@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.finance.rest;
 
 import cz.fi.muni.pa165.finance.api.dto.*;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Validated
 @RestController
 @RequestMapping("/budgets")
 public class BudgetController {
@@ -29,7 +31,7 @@ public class BudgetController {
     @PutMapping("/{teamId}/update")
     public ResponseEntity<BudgetDto> updateBudget(
             @PathVariable UUID teamId,
-            @RequestBody @Validated UpdateBudgetDto updateBudgetDto) {
+            @RequestBody @Valid UpdateBudgetDto updateBudgetDto) {
 
         BudgetDto updatedBudgetDto = budgetFacade.updateBudget(teamId, updateBudgetDto.getNewBudget());
         return ResponseEntity.ok(updatedBudgetDto);
@@ -38,7 +40,7 @@ public class BudgetController {
     @PostMapping("/{teamId}/funds/deduct")
     public ResponseEntity<Void> deductFunds(
             @PathVariable UUID teamId,
-            @RequestBody @Validated DeductFundsDto deductFundsDto) {
+            @RequestBody @Valid DeductFundsDto deductFundsDto) {
 
         budgetFacade.deductFunds(teamId, deductFundsDto.getPlayerPrice());
         return ResponseEntity.ok().build();
@@ -47,7 +49,7 @@ public class BudgetController {
     @PostMapping("/{teamId}/funds/add")
     public ResponseEntity<Void> addFunds(
             @PathVariable UUID teamId,
-            @RequestBody @Validated AddFundsDto addFundsDto) {
+            @RequestBody @Valid AddFundsDto addFundsDto) {
 
         budgetFacade.addFunds(teamId, addFundsDto.getSaleAmount());
         return ResponseEntity.ok().build();
@@ -55,7 +57,7 @@ public class BudgetController {
 
     @PostMapping("/funds/transfer")
     public ResponseEntity<Void> transferFunds(
-            @RequestBody @Validated TransferFundsDto transferFundsDto) {
+            @RequestBody @Valid TransferFundsDto transferFundsDto) {
 
         budgetFacade.transferFunds(
                 transferFundsDto.getFromBudgetId(),
