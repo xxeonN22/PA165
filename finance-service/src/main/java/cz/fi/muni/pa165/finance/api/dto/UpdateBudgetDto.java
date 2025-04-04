@@ -17,11 +17,11 @@ public class UpdateBudgetDto {
     @Schema(description = "New budget for the budget", example = "500000.0")
     private BigDecimal newBudget;
 
-    public UUID getBudgetId() {
+    public UUID getTeamId() {
         return teamId;
     }
 
-    public void setBudgetId(UUID teamId) {
+    public void setTeamId(UUID teamId) {
         this.teamId = teamId;
     }
 
