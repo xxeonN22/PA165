@@ -1,14 +1,11 @@
 package cz.fi.muni.pa165.api.financeService;
 
-import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
-import cz.fi.muni.pa165.api.teamService.TeamDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -21,29 +18,30 @@ import java.util.UUID;
 public class TransactionDto {
 
     @NotNull(message = "Transaction ID is required")
-    @Schema(description = "ID of the transaction", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
+    @Schema(description = "ID of the transaction", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
     private UUID id;
 
-    @Valid
-    @NotNull(message = "Player is required")
-    @Schema(description = "Player involved in the transaction")
-    private PlayerResponseDto player;
+    @NotNull(message = "Source team ID is required")
+    @Schema(description = "ID of the team sending the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
+    private UUID fromTeamId;
 
-    @Valid
-    @NotNull(message = "From team is required")
-    @Schema(description = "Team the player is leaving")
-    private TeamDto fromTeam;
+    @NotNull(message = "Target team ID is required")
+    @Schema(description = "ID of the team receiving the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
+    private UUID toTeamId;
 
-    @Valid
-    @Schema(description = "Team the player is joining (nullable if player is released)")
-    private TeamDto toTeam;
+    @NotNull(message = "Player ID is required")
+    @Schema(description = "ID of the player involved in the transfer", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
+    private UUID playerId;
 
     @NotNull(message = "Transfer amount is required")
-    @PositiveOrZero(message = "Amount must be zero or positive")
-    @Schema(description = "Amount paid for the transfer", example = "50000.0")
+    @Schema(description = "Amount of money transferred", example = "250000.0")
     private Float amount;
 
     @NotNull(message = "Transfer type is required")
-    @Schema(description = "Type of transfer (IN or OUT)", example = "TRANSFER_OUT")
+    @Schema(description = "Type of the transfer (e.g., TRANSFER_IN, TRANSFER_OUT)", example = "TRANSFER_IN")
     private TransferType transferType;
+
+    @NotNull(message = "Timestamp is required")
+    @Schema(description = "Timestamp of the transaction", example = "2025-04-02T15:30:00")
+    private Instant timestamp;
 }
