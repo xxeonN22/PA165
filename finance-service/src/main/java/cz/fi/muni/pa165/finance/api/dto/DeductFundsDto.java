@@ -17,11 +17,11 @@ public class DeductFundsDto {
     @Schema(description = "Cost of the player being purchased", example = "50000.0")
     private BigDecimal playerPrice;
 
-    public UUID getBudgetId() {
+    public UUID getTeamId() {
         return teamId;
     }
 
-    public void setBudgetId(UUID teamId) {
+    public void setTeamId(UUID teamId) {
         this.teamId = teamId;
     }
 

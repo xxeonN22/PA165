@@ -17,11 +17,11 @@ public class AddFundsDto {
     @Schema(description = "Price of the player being sold", example = "70000.0")
     private BigDecimal saleAmount;
 
-    public UUID getBudgetId() {
+    public UUID getTeamId() {
         return teamId;
     }
 
-    public void setBudgetId(UUID teamId) {
+    public void setTeamId(UUID teamId) {
         this.teamId = teamId;
     }
 
