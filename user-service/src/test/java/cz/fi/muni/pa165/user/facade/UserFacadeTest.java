@@ -7,7 +7,6 @@ import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
-import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

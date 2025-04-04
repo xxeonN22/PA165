@@ -6,7 +6,6 @@ import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.user.api.dto.UserDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
-import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;

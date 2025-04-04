@@ -1,50 +1,76 @@
 package cz.fi.muni.pa165.user.util;
 
+import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
-import cz.fi.muni.pa165.user.api.dto.UserDto;
-import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
+import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 import cz.fi.muni.pa165.user.data.model.User;
-import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-@Component
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
-    public static final String EMAIL = "john.doe@example.com";
-
-    public static UserDto createUserDto() {
-        UserDto dto = new UserDto();
-        dto.setFirstName("John");
-        dto.setLastName("Doe");
-        dto.setUserName("johndoe");
-        dto.setEmail("john.doe@example.com");
-        dto.setPassword("secret123");
-        dto.setRole(UserRole.MANAGER);
-        return dto;
-    }
+    public static final UUID DEFAULT_ID = UUID.fromString("5a3dcd79-e191-4fee-b74e-2b956b9a0823");
 
     public static User createUserEntity() {
-        User user = new User();
-        user.setId(DEFAULT_ID);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setUserName("johndoe");
-        user.setEmail("john.doe@example.com");
-        user.setPassword("hashedPassword");
-        user.setRole(UserRole.MANAGER);
-        return user;
+        return User.builder()
+                .id(DEFAULT_ID)
+                .firstName("John")
+                .lastName("Doe")
+                .userName("johndoe")
+                .email("john.doe@example.com")
+                .password("secret123")
+                .role(UserRole.MANAGER)
+                .build();
+    }
+
+    public static User createAdminUserEntity() {
+        return User.builder()
+                .id(UUID.randomUUID())
+                .firstName("Alice")
+                .lastName("Wonderland")
+                .userName("alice.admin")
+                .email("alice@example.com")
+                .password("admin123")
+                .role(UserRole.ADMIN)
+                .build();
+    }
+
+    public static UserRegisterRequestDto createUserRegisterRequestDto() {
+        return UserRegisterRequestDto.builder()
+                .firstName("John")
+                .lastName("Doe")
+                .userName("johndoe")
+                .email("john.doe@example.com")
+                .password("secret123")
+                .build();
+    }
+
+    public static UserUpdateRequestDto createUpdateUserRequestDto() {
+        return UserUpdateRequestDto.builder()
+                .firstName("Johnny")
+                .lastName("Doe")
+                .userName("johnnydoe")
+                .email("johnny.doe@example.com")
+                .build();
+    }
+
+    public static UserLoginRequestDto createUserLoginDto() {
+        return UserLoginRequestDto.builder()
+                .email("john.doe@example.com")
+                .password("secret123")
+                .build();
     }
 
     public static UserResponseDto createUserResponseDto() {
-        UserResponseDto dto = new UserResponseDto();
-        dto.setId(DEFAULT_ID);
-        dto.setFirstName("John");
-        dto.setLastName("Doe");
-        dto.setUserName("johndoe");
-        dto.setEmail("john.doe@example.com");
-        dto.setRole(UserRole.MANAGER);
-        return dto;
+        return UserResponseDto.builder()
+                .id(DEFAULT_ID)
+                .firstName("John")
+                .lastName("Doe")
+                .userName("johndoe")
+                .email("john.doe@example.com")
+                .role(UserRole.MANAGER)
+                .build();
     }
 }
