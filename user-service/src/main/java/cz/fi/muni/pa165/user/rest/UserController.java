@@ -4,7 +4,6 @@ import cz.fi.muni.pa165.user.api.dto.UserDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
-import cz.fi.muni.pa165.user.facade.UserFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

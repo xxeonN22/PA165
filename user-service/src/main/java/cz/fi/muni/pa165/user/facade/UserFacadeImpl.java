@@ -1,10 +1,12 @@
 package cz.fi.muni.pa165.user.facade;
 
-import cz.fi.muni.pa165.user.api.dto.UserDto;
-import cz.fi.muni.pa165.user.api.dto.UserLoginDto;
-import cz.fi.muni.pa165.user.api.dto.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 import cz.fi.muni.pa165.user.data.model.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
+import cz.fi.muni.pa165.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,7 +28,7 @@ public class UserFacadeImpl implements UserFacade {
     }
 
     @Override
-    public UserResponseDto register(UserDto dto) {
+    public UserResponseDto register(UserRegisterRequestDto dto) {
         log.info("[UserFacade] - Registering user with email: {}", dto.getEmail());
         User user = mapper.toEntity(dto);
         UserResponseDto response = mapper.toDto(userService.register(user));
@@ -35,7 +37,7 @@ public class UserFacadeImpl implements UserFacade {
     }
 
     @Override
-    public boolean authenticate(UserLoginDto dto) {
+    public boolean authenticate(UserLoginRequestDto dto) {
         log.info("[UserFacade] - Authenticating user with email: {}", dto.getEmail());
         boolean authenticated = userService.authenticate(dto.getEmail(), dto.getPassword());
         if (authenticated) {
@@ -53,7 +55,7 @@ public class UserFacadeImpl implements UserFacade {
     }
 
     @Override
-    public UserResponseDto update(UUID id, UserDto dto) {
+    public UserResponseDto update(UUID id, UserUpdateRequestDto dto) {
         log.info("[UserFacade] - Updating user with id: {}", id);
         User user = mapper.toEntity(dto);
         user.setId(id);
