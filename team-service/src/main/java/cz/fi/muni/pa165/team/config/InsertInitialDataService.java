@@ -1,14 +1,11 @@
 package cz.fi.muni.pa165.team.config;
 
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
-import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
-import cz.fi.muni.pa165.team.data.repository.TransactionRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,22 +19,18 @@ public class InsertInitialDataService {
 
     private final TeamRepository teamRepository;
     private final EuropeChampionsLeagueRepository leagueRepository;
-    private final TransactionRepository transactionRepository;
 
     @Autowired
     public InsertInitialDataService(TeamRepository teamRepository,
-                                    EuropeChampionsLeagueRepository leagueRepository,
-                                    TransactionRepository transactionRepository) {
+                                    EuropeChampionsLeagueRepository leagueRepository) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
-        this.transactionRepository = transactionRepository;
     }
 
     @PostConstruct
     public void insertInitialData() {
         insertLeagues();
         insertTeams();
-        insertTransactions();
     }
 
     private void insertLeagues() {
@@ -85,26 +78,4 @@ public class InsertInitialDataService {
 
         teams.forEach(teamRepository::save);
     }
-
-    private void insertTransactions() {
-        List<Team> teams = teamRepository.findAll();
-        List<Transaction> transactions = new ArrayList<>();
-
-        for (int i = 0; i < Math.min(teams.size(), 3); i++) {
-            Player player = teams.get(i).getPlayers().get(0);
-
-            Transaction transaction = new Transaction();
-            transaction.setId(UUID.randomUUID());
-            transaction.setPlayer(player);
-            transaction.setFromTeam(teams.get(i));
-            transaction.setToTeam(i + 1 < teams.size() ? teams.get(i + 1) : null);
-            transaction.setAmount(100_000f + i * 10_000f);
-            transaction.setTransferType(i % 2 == 0 ? TransferType.TRANSFER_IN : TransferType.TRANSFER_OUT);
-
-            transactions.add(transaction);
-        }
-
-        transactions.forEach(transactionRepository::save);
-    }
 }
-
