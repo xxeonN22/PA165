@@ -1,0 +1,23 @@
+package cz.fi.muni.pa165.team.api.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+@Schema(name = "CreateBaseTeamDto", description = "Basic team structure without ID, used for creation")
+public class TeamWithoutIdDto {
+
+    @NotNull(message = "Team name is required")
+    @Schema(description = "Name of the team", example = "HC Košice")
+    private String name;
+
+    @NotNull(message = "Team budget is required")
+    @Schema(description = "Budget of the team", example = "1200000.0")
+    private Float budget;
+}
