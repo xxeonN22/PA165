@@ -1,13 +1,20 @@
 package cz.fi.muni.pa165.team.service;
 
+import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Manager;
-import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
+import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
+import cz.fi.muni.pa165.team.data.repository.TeamRepository;
+import cz.fi.muni.pa165.team.mappers.ManagerMapper;
+import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,18 +29,23 @@ public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
     private final EuropeChampionsLeagueRepository leagueRepository;
-    private final PlayerRepository playerRepository;
-    private final ManagerRepository managerRepository;
+    private final PlayerServiceClient playerService;
+    private final UserServiceClient userService;
+    private final FinanceServiceClient financeService;
+    private final ManagerMapper managerMapper;
+    private final PlayerMapper playerMapper;
 
     @Autowired
     public TeamServiceImpl(TeamRepository teamRepository,
                            EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerRepository playerRepository,
-                           ManagerRepository managerRepository) {
+                           PlayerServiceClient playerService, UserServiceClient userService, FinanceServiceClient financeService, ManagerMapper managerMapper, PlayerMapper playerMapper) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
-        this.playerRepository = playerRepository;
-        this.managerRepository = managerRepository;
+        this.playerService = playerService;
+        this.userService = userService;
+        this.financeService = financeService;
+        this.managerMapper = managerMapper;
+        this.playerMapper = playerMapper;
     }
 
     @Override
@@ -95,18 +107,6 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public Team findByManagerId(UUID managerId) {
-        log.info("[TeamService] : Finding team by manager ID {}", managerId);
-        return teamRepository.findAll().stream()
-                .filter(team -> team.getManager() != null && team.getManager().getId().equals(managerId))
-                .findFirst()
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : No team found for manager ID {}", managerId);
-                    return new ResourceNotFoundException("No team found for manager ID " + managerId);
-                });
-    }
-
-    @Override
     public List<Team> findAll() {
         log.info("[TeamService] : Fetching all teams");
         return teamRepository.findAll();
@@ -131,41 +131,44 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public void assignManager(UUID teamId, UUID managerId) {
         log.info("[TeamService] : Assigning manager {} to team {}", managerId, teamId);
+
         Team team = findById(teamId);
-        Manager manager = managerRepository.findById(managerId)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : Manager with ID {} not found", managerId);
-                    return new ResourceNotFoundException("Manager with ID " + managerId + " not found.");
-                });
 
         if (team.getManager() != null) {
             log.warn("[TeamService] : Team already has a manager");
             throw new ConflictException("Team already has a manager.");
         }
 
-        if (manager.getTeam() != null) {
-            log.warn("[TeamService] : Manager already assigned to another team");
-            throw new ConflictException("Manager is already assigned to another team.");
+        UserResponseDto userDto = userService.getUserById(managerId).getData();
+
+        if (!"MANAGER".equalsIgnoreCase(String.valueOf(userDto.getRole()))) {
+            log.warn("[TeamService] : User with ID {} is not a manager", managerId);
+            throw new ConflictException("User is not a manager.");
         }
 
-        team.setManager(manager);
+        Manager manager = managerMapper.toEntity(userDto);
+
+        if (manager.getTeam() != null) {
+            log.warn("[TeamService] : Manager is already assigned to another team");
+            throw new ConflictException("Manager is already assigned to another team");
+        }
+
         manager.setTeam(team);
+        team.setManager(manager);
 
         teamRepository.save(team);
-        managerRepository.save(manager);
+
         log.info("[TeamService] : Manager {} assigned to team {}", managerId, teamId);
     }
 
     @Override
     public void removeManager(UUID teamId) {
         log.info("[TeamService] : Removing manager from team {}", teamId);
-        Team team = findById(teamId);
-        Manager manager = team.getManager();
 
-        if (manager != null) {
+        Team team = findById(teamId);
+
+        if (team.getManager() != null) {
             team.setManager(null);
-            manager.setTeam(null);
-            managerRepository.save(manager);
         }
 
         teamRepository.save(team);
@@ -175,57 +178,48 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public void assignPlayer(UUID teamId, UUID playerId) {
         log.info("[TeamService] : Assigning player {} to team {}", playerId, teamId);
-        Team team = findById(teamId);
-        Player player = playerRepository.findById(playerId)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : Player with ID {} not found", playerId);
-                    return new ResourceNotFoundException("Player with ID " + playerId + " not found.");
-                });
+        findById(teamId);
 
-        if (player.getTeam() != null) {
+        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();;
+
+        if (player.getTeam() != null && player.getTeam().getId() != null) {
             log.warn("[TeamService] : Player already assigned to a team");
             throw new ConflictException("Player is already assigned to a team.");
         }
 
-        if (team.getPlayers().stream().anyMatch(p -> p.getId().equals(playerId))) {
-            log.warn("[TeamService] : Player already in the team");
-            throw new ConflictException("Player is already in the team.");
-        }
+        AssignPlayerTeamRequestDto dto = playerMapper.toRequestDto(player);
+        dto.setTeamId(teamId);
 
-        player.setTeam(team);
-        team.getPlayers().add(player);
+        playerService.updatePlayer(playerId, dto);
 
-        playerRepository.save(player);
-        teamRepository.save(team);
         log.info("[TeamService] : Player {} assigned to team {}", playerId, teamId);
     }
 
     @Override
     public void removePlayer(UUID teamId, UUID playerId) {
         log.info("[TeamService] : Removing player {} from team {}", playerId, teamId);
-        Team team = findById(teamId);
-        Player player = playerRepository.findById(playerId)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : Player not found");
-                    return new ResourceNotFoundException("Player not found");
-                });
 
-        if (!team.getPlayers().contains(player)) {
-            log.warn("[TeamService] : Player is not part of the team");
+        findById(teamId);
+
+        PlayerResponseDto playerDto = playerService.getPlayerById(playerId).getData();;
+
+        if (playerDto.getTeam() == null || !playerDto.getTeam().getId().equals(teamId)) {
+            log.warn("[TeamService] : Player {} is not part of team {}", playerId, teamId);
             throw new ConflictException("Player is not part of the team.");
         }
 
-        team.getPlayers().remove(player);
-        player.setTeam(null);
+        AssignPlayerTeamRequestDto updateDto = playerMapper.toRequestDto(playerDto);
+        updateDto.setTeamId(null);
 
-        playerRepository.save(player);
-        teamRepository.save(team);
+        playerService.updatePlayer(playerId, updateDto);
+
         log.info("[TeamService] : Player {} removed from team {}", playerId, teamId);
     }
 
     @Override
     public void transferPlayer(UUID fromTeamId, UUID toTeamId, UUID playerId) {
         log.info("[TeamService] : Transferring player {} from team {} to team {}", playerId, fromTeamId, toTeamId);
+
         if (fromTeamId.equals(toTeamId)) {
             log.warn("[TeamService] : Cannot transfer player to the same team");
             throw new ConflictException("Cannot transfer player to the same team.");
@@ -233,24 +227,37 @@ public class TeamServiceImpl implements TeamService {
 
         Team fromTeam = findById(fromTeamId);
         findById(toTeamId);
-        Player player = playerRepository.findById(playerId)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : Player with ID {} not found", playerId);
-                    return new ResourceNotFoundException("Player with ID " + playerId + " not found.");
-                });
 
-        if (!fromTeam.getPlayers().contains(player)) {
+        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();;
+
+        if (player.getTeam() == null || player.getTeam().getId() == null) {
+            log.warn("[TeamService] : Player is not assigned to any team");
+            throw new ConflictException("Player is not assigned to any team.");
+        }
+
+        if (fromTeam.getPlayers().stream().noneMatch(p -> p.getId().equals(playerId))) {
             log.warn("[TeamService] : Player is not part of the source team");
             throw new ConflictException("Player is not part of the source team.");
         }
 
-        if (player.getTeam() != null && !player.getTeam().getId().equals(fromTeamId)) {
+        if (!fromTeam.getId().equals(player.getTeam().getId())) {
             log.warn("[TeamService] : Player is not assigned to the specified source team");
             throw new ConflictException("Player is not assigned to the specified source team.");
         }
 
+        float price = player.getMarketValue();
+        TransferFundsDto transferDto = TransferFundsDto.builder()
+                .fromTeamId(fromTeamId)
+                .toTeamId(toTeamId)
+                .amount(price)
+                .build();
+
+        financeService.transfer(transferDto);
+        log.info("[TeamService] : Finance transfer of {} executed", price);
+
         removePlayer(fromTeamId, playerId);
         assignPlayer(toTeamId, playerId);
+
         log.info("[TeamService] : Player {} successfully transferred", playerId);
     }
 
@@ -270,21 +277,33 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void deleteTeam(UUID id) {
-        log.info("[TeamService] : Deleting team {}", id);
-        Team team = findById(id);
+    public void removeTeamFromLeague(UUID teamId) {
+        log.info("[TeamService] : Removing team {} from its league", teamId);
 
-        if (team.getPlayers() != null) {
-            team.getPlayers().forEach(player -> {
-                player.setTeam(null);
-                playerRepository.save(player);
-            });
+        Team team = findById(teamId);
+
+        if (team.getLeague() == null) {
+            log.warn("[TeamService] : Team {} is not assigned to any league", teamId);
+            throw new ConflictException("Team is not assigned to any league.");
         }
 
+        team.setLeague(null);
+        teamRepository.save(team);
+
+        log.info("[TeamService] : Team {} removed from its league", teamId);
+    }
+
+    @Override
+    public void deleteTeam(UUID id) {
+        log.info("[TeamService] : Deleting team {}", id);
+
+        Team team = findById(id);
+
+        playerService.unassignPlayersFromTeam(id);
+
         if (team.getManager() != null) {
-            Manager manager = team.getManager();
-            manager.setTeam(null);
-            managerRepository.save(manager);
+            team.getManager().setTeam(null);
+            team.setManager(null);
         }
 
         teamRepository.delete(id);
@@ -294,9 +313,9 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public List<UUID> getPlayerIdsFromTeam(UUID teamId) {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
-        Team team = findById(teamId);
-        return team.getPlayers().stream()
-                .map(Player::getId)
+        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();;
+        return players.stream()
+                .map(PlayerResponseDto::getId)
                 .toList();
     }
 
