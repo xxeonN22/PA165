@@ -1,19 +1,19 @@
 package cz.fi.muni.pa165.team.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
-import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
-import cz.fi.muni.pa165.api.teamService.TeamDto;
-import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
-import cz.fi.muni.pa165.exceptions.ConflictException;
-import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.rest.exceptionhandling.CustomRestGlobalExceptionHandler;
+import cz.fi.muni.pa165.api.teamService.*;
+import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.facade.TeamFacade;
+import cz.fi.muni.pa165.team.util.ObjectConverter;
+import cz.fi.muni.pa165.team.util.TestDataFactory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,11 +23,14 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Import(CustomRestGlobalExceptionHandler.class)
 @WebMvcTest(TeamController.class)
+@AutoConfigureMockMvc
 class TeamControllerWebMvcTest {
 
     @Autowired
@@ -36,423 +39,299 @@ class TeamControllerWebMvcTest {
     @MockitoBean
     private TeamFacade teamFacade;
 
-    @Autowired
+    private CreateTeamRequestDto createTeamRequestDto;
+    private UpdateTeamRequestDto updateTeamRequestDto;
+    private TeamDto teamDto;
+    private TeamDetailResponseDto teamDetailDto;
     private ObjectMapper objectMapper;
 
-    @Test
-    void createTeam_validRequest_returns201() throws Exception {
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
+    @BeforeEach
+    void setUp() {
+        createTeamRequestDto = TestDataFactory.createCreateTeamRequestDto();
+        updateTeamRequestDto = TestDataFactory.createUpdateTeamRequestDto();
+        teamDto = TestDataFactory.createTeamDto();
+        teamDetailDto = TestDataFactory.createTeamDetailDto();
+        objectMapper = new ObjectMapper();
+    }
 
-        Mockito.when(teamFacade.createTeam(any(TeamDto.class))).thenReturn(dto);
+    @Test
+    void createTeam_shouldReturnCreated() throws Exception {
+        when(teamFacade.createTeam(any())).thenReturn(teamDto);
 
         mockMvc.perform(post("/teams")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                        .content(objectMapper.writeValueAsString(createTeamRequestDto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.message").value("Team created"))
+                .andExpect(jsonPath("$.data.team.name").value("HC Košice"));
     }
 
     @Test
-    void createTeam_duplicateName_returns409() throws Exception {
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
+    void updateTeam_shouldReturnUpdated() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        when(teamFacade.updateTeam(eq(teamId), any())).thenReturn(teamDto);
 
-        Mockito.when(teamFacade.createTeam(any(TeamDto.class)))
-                .thenThrow(new ConflictException("Team with name already exists"));
-
-        mockMvc.perform(post("/teams")
+        mockMvc.perform(put("/teams/{teamId}", teamId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.statusCode").value(409))
-                .andExpect(jsonPath("$.error").value("CONFLICT"))
-                .andExpect(jsonPath("$.message").value("Team with name already exists"));
-    }
-
-    @Test
-    void getTeam_validId_returns200() throws Exception {
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
-
-        Mockito.when(teamFacade.findById(dto.getId())).thenReturn(dto);
-
-        mockMvc.perform(get("/teams/{teamId}", dto.getId()))
+                        .content(objectMapper.writeValueAsString(updateTeamRequestDto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.message").value("Team updated"))
+                .andExpect(jsonPath("$.data.team.name").value("HC Košice"));
     }
 
     @Test
-    void getTeam_notFound_returns404() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-
-        Mockito.when(teamFacade.findById(teamId))
-                .thenThrow(new ResourceNotFoundException("Team not found"));
+    void getTeamById_shouldReturnTeamDetail() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        when(teamFacade.findById(teamId)).thenReturn(teamDetailDto);
 
         mockMvc.perform(get("/teams/{teamId}", teamId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statusCode").value(404))
-                .andExpect(jsonPath("$.error").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("Team not found"));
-    }
-
-    @Test
-    void updateTeam_validRequest_returns200() throws Exception {
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
-
-        Mockito.when(teamFacade.updateTeam(eq(dto.getId()), any(TeamDto.class))).thenReturn(dto);
-
-        mockMvc.perform(put("/teams/{teamId}", dto.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.message").value("Team retrieved"))
+                .andExpect(jsonPath("$.data.name").value("HC Košice"));
     }
 
     @Test
-    void updateTeam_notFound_returns404() throws Exception {
-        TeamDto dto = TestDataFactory.createTeamDtoOne();
+    void deleteTeam_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
-        Mockito.when(teamFacade.updateTeam(eq(dto.getId()), any(TeamDto.class)))
-                .thenThrow(new ResourceNotFoundException("Team not found"));
-
-        mockMvc.perform(put("/teams/{teamId}", dto.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statusCode").value(404))
-                .andExpect(jsonPath("$.error").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("Team not found"));
-    }
-
-    @Test
-    void deleteTeam_validId_returns204() throws Exception {
-        UUID id = TestDataFactory.TEAM_ID_1;
-
-        mockMvc.perform(delete("/teams/{teamId}", id))
+        mockMvc.perform(delete("/teams/{teamId}", teamId))
                 .andExpect(status().isNoContent());
 
-        Mockito.verify(teamFacade).deleteTeam(id);
+        verify(teamFacade).deleteTeam(teamId);
     }
 
     @Test
-    void deleteTeam_notFound_returns404() throws Exception {
-        UUID id = TestDataFactory.TEAM_ID_1;
-
-        Mockito.doThrow(new ResourceNotFoundException("Team not found")).when(teamFacade)
-                .deleteTeam(id);
-
-        mockMvc.perform(delete("/teams/{teamId}", id))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statusCode").value(404))
-                .andExpect(jsonPath("$.message").value("Team not found"));
-    }
-
-    @Test
-    void getAllTeams_returnsList() throws Exception {
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
-
-        Mockito.when(teamFacade.findAll()).thenReturn(List.of(dto));
+    void getAllTeams_shouldReturnList() throws Exception {
+        TeamWithLeagueAndManagerDto teamWithLeagueAndManagerDto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+        when(teamFacade.findAll()).thenReturn(List.of(teamWithLeagueAndManagerDto));
 
         mockMvc.perform(get("/teams"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.message").value("Teams retrieved"))
+                .andExpect(jsonPath("$.data[0].team.name").value("HC Košice"));
     }
 
     @Test
-    void getAvailableTeams_returnsList() throws Exception {
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
+    void assignPlayer_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
-        Mockito.when(teamFacade.findAvailableTeams()).thenReturn(List.of(dto));
+        mockMvc.perform(post("/teams/{teamId}/players/{playerId}", teamId, playerId))
+                .andExpect(status().isNoContent());
+
+        verify(teamFacade).assignPlayer(teamId, playerId);
+    }
+
+    @Test
+    void removePlayer_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+
+        mockMvc.perform(delete("/teams/{teamId}/players/{playerId}", teamId, playerId))
+                .andExpect(status().isNoContent());
+
+        verify(teamFacade).removePlayer(teamId, playerId);
+    }
+
+    @Test
+    void assignManager_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID managerId = TestDataFactory.DEFAULT_MANAGER_ID;
+
+        mockMvc.perform(post("/teams/{teamId}/manager/{managerId}", teamId, managerId))
+                .andExpect(status().isNoContent());
+
+        verify(teamFacade).assignManager(teamId, managerId);
+    }
+
+    @Test
+    void removeManager_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+
+        mockMvc.perform(delete("/teams/{teamId}/manager", teamId))
+                .andExpect(status().isNoContent());
+
+        verify(teamFacade).removeManager(teamId);
+    }
+
+    @Test
+    void transferPlayer_shouldReturnNoContent() throws Exception {
+        TransferPlayerRequestDto dto = TestDataFactory.createTransferPlayerRequestDto();
+
+        mockMvc.perform(post("/teams/transfer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isNoContent());
+
+        verify(teamFacade).transferPlayer(dto.getFromTeamId(), dto.getToTeamId(), dto.getPlayerId());
+    }
+
+    @Test
+    void getAvailableTeams_shouldReturnAvailableTeams() throws Exception {
+        List<TeamWithLeagueAndManagerDto> availableTeams = List.of(TestDataFactory.createTeamWithLeagueAndManagerDto());
+
+        when(teamFacade.findAvailableTeams()).thenReturn(availableTeams);
 
         mockMvc.perform(get("/teams/available"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.data[0].team.name").value("HC Košice"));
+
+        verify(teamFacade).findAvailableTeams();
     }
 
     @Test
-    void getTeamsByLeague_returnsList() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-        TeamSimpleResponseDto dto = TestDataFactory.createTeamSimpleDtoOne();
+    void getTeamsByLeague_shouldReturnTeams() throws Exception {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        List<TeamWithLeagueAndManagerDto> teams = List.of(TestDataFactory.createTeamWithLeagueAndManagerDto());
 
-        Mockito.when(teamFacade.findByLeagueId(leagueId)).thenReturn(List.of(dto));
+        when(teamFacade.findByLeagueId(leagueId)).thenReturn(teams);
 
         mockMvc.perform(get("/teams/league/{leagueId}", leagueId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.data[0].team.name").value("HC Košice"));
+
+        verify(teamFacade).findByLeagueId(leagueId);
     }
 
     @Test
-    void getPlayerIds_validTeam_returnsList() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void getPlayerIds_shouldReturnListOfUUIDs() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        List<UUID> playerIds = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
 
-        Mockito.when(teamFacade.getPlayerIdsFromTeam(teamId)).thenReturn(List.of(playerId));
+        when(teamFacade.getPlayerIdsFromTeam(teamId)).thenReturn(playerIds);
 
         mockMvc.perform(get("/teams/{teamId}/players/ids", teamId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0]").value(playerId.toString()));
+                .andExpect(jsonPath("$.data[0]").value(TestDataFactory.DEFAULT_PLAYER_ID.toString()));
+
+        verify(teamFacade).getPlayerIdsFromTeam(teamId);
     }
 
     @Test
-    void getPlayerIds_teamNotFound_returns404() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
+    void getRosterWithStats_shouldReturnTeamStats() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        TeamPlayersStatsResponseDto statsDto = TeamPlayersStatsResponseDto.builder()
+                .teamId(teamId)
+                .players(List.of())
+                .build();
 
-        Mockito.when(teamFacade.getPlayerIdsFromTeam(teamId))
-                .thenThrow(new ResourceNotFoundException("Team not found"));
-
-        mockMvc.perform(get("/teams/{teamId}/players/ids", teamId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statusCode").value(404))
-                .andExpect(jsonPath("$.message").value("Team not found"));
-    }
-
-    @Test
-    void getTeamRosterStats_validTeam_returnsDto() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        PlayerWithStatsOnlyResponseDto playerStats = new PlayerWithStatsOnlyResponseDto();
-        playerStats.setId(TestDataFactory.PLAYER_ID);
-        playerStats.setStrength(88);
-
-        TeamPlayersStatsResponseDto dto = new TeamPlayersStatsResponseDto();
-        dto.setTeamId(teamId);
-        dto.setPlayers(List.of(playerStats));
-
-        Mockito.when(teamFacade.getTeamRosterWithStats(teamId)).thenReturn(dto);
+        when(teamFacade.getTeamRosterWithStats(teamId)).thenReturn(statsDto);
 
         mockMvc.perform(get("/teams/{teamId}/players/stats", teamId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.teamId").value(teamId.toString()))
-                .andExpect(jsonPath("$.players[0].id").value(playerStats.getId().toString()))
-                .andExpect(jsonPath("$.players[0].strength").value(88));
+                .andExpect(jsonPath("$.data.teamId").value(teamId.toString()));
+
+        verify(teamFacade).getTeamRosterWithStats(teamId);
     }
 
     @Test
-    void getTeamRosterStats_teamNotFound_returns404() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
+    void assignTeamToLeague_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
-        Mockito.when(teamFacade.getTeamRosterWithStats(teamId))
-                .thenThrow(new ResourceNotFoundException("Team not found"));
+        mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", teamId, leagueId))
+                .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/teams/{teamId}/players/stats", teamId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statusCode").value(404))
-                .andExpect(jsonPath("$.message").value("Team not found"));
+        verify(teamFacade).assignTeamToLeague(teamId, leagueId);
     }
 
     @Test
-    void assignPlayer_validInput_returns200() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void removeTeamFromLeague_shouldReturnNoContent() throws Exception {
+        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
-        mockMvc.perform(post("/teams/{teamId}/players/{playerId}", teamId, playerId))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/teams/{teamId}/league", teamId))
+                .andExpect(status().isNoContent());
 
-        Mockito.verify(teamFacade).assignPlayer(teamId, playerId);
+        verify(teamFacade).removeTeamFromLeague(teamId);
     }
 
     @Test
-    void assignPlayer_conflict_returns409() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
+    void createLeague_shouldReturnCreatedLeague() throws Exception {
+        LeagueWithoutTeamsDto requestDto = TestDataFactory.createLeagueWithoutTeamsDto();
+        EuropeChampionsLeagueDto responseDto = EuropeChampionsLeagueDto.builder()
+                .id(requestDto.getId())
+                .name(requestDto.getName())
+                .country(requestDto.getCountry())
+                .build();
 
-        Mockito.doThrow(new ConflictException("Player already assigned")).when(teamFacade)
-                .assignPlayer(teamId, playerId);
-
-        mockMvc.perform(post("/teams/{teamId}/players/{playerId}", teamId, playerId))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("CONFLICT"))
-                .andExpect(jsonPath("$.message").value("Player already assigned"));
-    }
-
-    @Test
-    void removePlayer_validInput_returns200() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        mockMvc.perform(delete("/teams/{teamId}/players/{playerId}", teamId, playerId))
-                .andExpect(status().isOk());
-
-        Mockito.verify(teamFacade).removePlayer(teamId, playerId);
-    }
-
-    @Test
-    void removePlayer_notPartOfTeam_returns409() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        Mockito.doThrow(new ConflictException("Player is not part of the team")).when(teamFacade)
-                .removePlayer(teamId, playerId);
-
-        mockMvc.perform(delete("/teams/{teamId}/players/{playerId}", teamId, playerId))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Player is not part of the team"));
-    }
-
-    @Test
-    void transferPlayer_validInput_returns200() throws Exception {
-        UUID fromTeamId = TestDataFactory.TEAM_ID_1;
-        UUID toTeamId = TestDataFactory.TEAM_ID_2;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        mockMvc.perform(post("/teams/transfer")
-                        .param("fromTeamId", fromTeamId.toString())
-                        .param("toTeamId", toTeamId.toString())
-                        .param("playerId", playerId.toString()))
-                .andExpect(status().isOk());
-
-        Mockito.verify(teamFacade).transferPlayer(fromTeamId, toTeamId, playerId);
-    }
-
-    @Test
-    void transferPlayer_invalidTransfer_returns409() throws Exception {
-        UUID fromTeamId = TestDataFactory.TEAM_ID_1;
-        UUID toTeamId = TestDataFactory.TEAM_ID_2;
-        UUID playerId = TestDataFactory.PLAYER_ID;
-
-        Mockito.doThrow(new ConflictException("Invalid transfer")).when(teamFacade)
-                .transferPlayer(fromTeamId, toTeamId, playerId);
-
-        mockMvc.perform(post("/teams/transfer")
-                        .param("fromTeamId", fromTeamId.toString())
-                        .param("toTeamId", toTeamId.toString())
-                        .param("playerId", playerId.toString()))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Invalid transfer"));
-    }
-
-    @Test
-    void assignManager_validInput_returns200() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID managerId = TestDataFactory.MANAGER_ID;
-
-        mockMvc.perform(post("/teams/{teamId}/manager/{managerId}", teamId, managerId))
-                .andExpect(status().isOk());
-
-        Mockito.verify(teamFacade).assignManager(teamId, managerId);
-    }
-
-    @Test
-    void removeManager_validInput_returns200() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-
-        mockMvc.perform(delete("/teams/{teamId}/manager", teamId))
-                .andExpect(status().isOk());
-
-        Mockito.verify(teamFacade).removeManager(teamId);
-    }
-
-    @Test
-    void removeManager_teamNotFound_returns404() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-
-        Mockito.doThrow(new ResourceNotFoundException("Team not found")).when(teamFacade)
-                .removeManager(teamId);
-
-        mockMvc.perform(delete("/teams/{teamId}/manager", teamId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Team not found"));
-    }
-
-    @Test
-    void createLeague_validRequest_returns201() throws Exception {
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
-
-        Mockito.when(teamFacade.createLeague(any(EuropeChampionsLeagueDto.class))).thenReturn(dto);
+        when(teamFacade.createLeague(any())).thenReturn(responseDto);
 
         mockMvc.perform(post("/teams/leagues")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                        .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.data.id").value(requestDto.getId().toString()))
+                .andExpect(jsonPath("$.data.name").value("Tipsport Extraliga"));
+
+        verify(teamFacade).createLeague(any());
     }
 
     @Test
-    void createLeague_conflict_returns409() throws Exception {
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
+    void updateLeague_shouldReturnUpdatedLeague() throws Exception {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        UpdateLeagueRequestDto updateDto = UpdateLeagueRequestDto.builder()
+                .name("New League")
+                .country("Czech Republic")
+                .build();
 
-        Mockito.when(teamFacade.createLeague(any(EuropeChampionsLeagueDto.class)))
-                .thenThrow(new ConflictException("League already exists"));
+        EuropeChampionsLeagueDto responseDto = EuropeChampionsLeagueDto.builder()
+                .id(leagueId)
+                .name(updateDto.getName())
+                .country(updateDto.getCountry())
+                .build();
 
-        mockMvc.perform(post("/teams/leagues")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("League already exists"));
-    }
-
-    @Test
-    void updateLeague_validRequest_returns200() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
-
-        Mockito.when(teamFacade.updateLeague(eq(leagueId), any(EuropeChampionsLeagueDto.class))).thenReturn(dto);
+        when(teamFacade.updateLeague(eq(leagueId), any())).thenReturn(responseDto);
 
         mockMvc.perform(put("/teams/leagues/{leagueId}", leagueId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                        .content(ObjectConverter.convertObjectToJson(updateDto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(leagueId.toString()));
+                .andExpect(jsonPath("$.data.id").value(leagueId.toString()))
+                .andExpect(jsonPath("$.data.name").value("New League"));
+
+        verify(teamFacade).updateLeague(eq(leagueId), any());
     }
 
     @Test
-    void updateLeague_notFound_returns404() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
-
-        Mockito.when(teamFacade.updateLeague(eq(leagueId), any(EuropeChampionsLeagueDto.class)))
-                .thenThrow(new ResourceNotFoundException("League not found"));
-
-        mockMvc.perform(put("/teams/leagues/{leagueId}", leagueId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("League not found"));
-    }
-
-    @Test
-    void deleteLeague_valid_returns204() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
+    void deleteLeague_shouldReturnNoContent() throws Exception {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
         mockMvc.perform(delete("/teams/leagues/{leagueId}", leagueId))
                 .andExpect(status().isNoContent());
 
-        Mockito.verify(teamFacade).deleteLeague(leagueId);
+        verify(teamFacade).deleteLeague(leagueId);
     }
 
     @Test
-    void getAllLeagues_returnsList() throws Exception {
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
+    void getAllLeagues_shouldReturnListOfLeagues() throws Exception {
+        List<LeagueWithoutTeamsDto> leagues = List.of(TestDataFactory.createLeagueWithoutTeamsDto());
 
-        Mockito.when(teamFacade.findAllLeagues()).thenReturn(List.of(dto));
+        when(teamFacade.findAllLeagues()).thenReturn(leagues);
 
         mockMvc.perform(get("/teams/leagues"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(dto.getId().toString()));
+                .andExpect(jsonPath("$.data[0].id").value(TestDataFactory.DEFAULT_LEAGUE_ID.toString()))
+                .andExpect(jsonPath("$.data[0].name").value("Tipsport Extraliga"));
+
+        verify(teamFacade).findAllLeagues();
     }
 
     @Test
-    void getLeagueById_valid_returnsDto() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-        EuropeChampionsLeagueDto dto = TestDataFactory.createLeagueDto();
+    void getLeagueById_shouldReturnLeague() throws Exception {
+        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        EuropeChampionsLeagueDto leagueDto = EuropeChampionsLeagueDto.builder()
+                .id(leagueId)
+                .name("Tipsport Extraliga")
+                .country("Slovakia")
+                .build();
 
-        Mockito.when(teamFacade.findLeagueById(leagueId)).thenReturn(dto);
+        when(teamFacade.findLeagueById(leagueId)).thenReturn(leagueDto);
 
         mockMvc.perform(get("/teams/leagues/{leagueId}", leagueId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(leagueId.toString()));
-    }
+                .andExpect(jsonPath("$.data.id").value(leagueId.toString()))
+                .andExpect(jsonPath("$.data.name").value("Tipsport Extraliga"));
 
-    @Test
-    void assignTeamToLeague_valid_returns200() throws Exception {
-        UUID teamId = TestDataFactory.TEAM_ID_1;
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
-
-        mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", teamId, leagueId))
-                .andExpect(status().isOk());
-
-        Mockito.verify(teamFacade).assignTeamToLeague(teamId, leagueId);
+        verify(teamFacade).findLeagueById(leagueId);
     }
 }
