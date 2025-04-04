@@ -93,4 +93,10 @@ public class MatchRepository  {
     public List<Match> findAll() {
         return List.copyOf(matchStore.values());
     }
+
+    public boolean existsOnTheSameDateForEitherTeam(Match match) {
+        return matchStore.values().stream()
+                .anyMatch(existingMatch -> (existingMatch.getTeamOneId().equals(match.getTeamOneId()) || existingMatch.getTeamTwoId().equals(match.getTeamTwoId())) &&
+                        existingMatch.getStartTime().toLocalDate().equals(match.getStartTime().toLocalDate()));
+    }
 }
