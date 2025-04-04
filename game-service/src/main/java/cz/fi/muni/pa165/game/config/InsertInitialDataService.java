@@ -1,70 +1,79 @@
 package cz.fi.muni.pa165.game.config;
 
 import cz.fi.muni.pa165.data.enums.GameResult;
-import cz.fi.muni.pa165.game.data.model.GameMatchResult;
-import cz.fi.muni.pa165.game.data.model.Match;
-import cz.fi.muni.pa165.game.data.repository.MatchRepository;
+import cz.fi.muni.pa165.game.data.model.Game;
+import cz.fi.muni.pa165.game.data.model.Result;
+import cz.fi.muni.pa165.game.data.repository.GameRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class InsertInitialDataService implements ApplicationListener<ApplicationReadyEvent> {
+    private final GameRepository gameRepository;
 
-    private static final String LEAGUE_ID = "123e4567-e89b-12d3-a456-426614174000";
-    private static final String TEAM_ONE_ID = "123e4567-e89b-12d3-a456-426614174001";
-    private static final String TEAM_TWO_ID = "123e4567-e89b-12d3-a456-426614174002";
-    private static final String TEAM_THREE_ID = "123e4567-e89b-12d3-a456-426614174003";
-
-    private final MatchRepository matchRepository;
 
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
-        matchRepository.save(createMatch(TEAM_ONE_ID, TEAM_TWO_ID, LEAGUE_ID, true));
-        matchRepository.save(createMatch(TEAM_TWO_ID, TEAM_THREE_ID, LEAGUE_ID, true));
-        matchRepository.save(createMatch(TEAM_THREE_ID, TEAM_ONE_ID, LEAGUE_ID, false));
-        matchRepository.save(createMatch(TEAM_ONE_ID, TEAM_THREE_ID, LEAGUE_ID, false));
-
-        System.out.println(matchRepository.findAll());
+        insertGames();
     }
 
-    private Match createMatch(String teamOneId, String teamTwoId, String leagueId, boolean isFinished) {
-        Match match = new Match();
-        match.setId(UUID.randomUUID());
-        match.setTeamOneId(UUID.fromString(teamOneId));
-        match.setTeamTwoId(UUID.fromString(teamTwoId));
-        match.setLeagueId(UUID.fromString(leagueId));
-        match.setStartTime(isFinished ? LocalDateTime.now().minusDays(1) : LocalDateTime.now().plusDays(1));
-        if (isFinished) {
-            int teamOneScore = (int) (Math.random() * 5);
-            int teamTwoScore = (int) (Math.random() * 5);
-            match.setGameMatchResult(createResult(
-                    UUID.fromString(teamOneId),
-                    UUID.fromString(teamTwoId),
-                    teamOneScore,
-                    teamTwoScore
-            ));
-        } else {
-            match.setGameMatchResult(null);
-        }
-        return match;
-    }
+    private void insertGames() {
+        UUID leagueId1 = UUID.randomUUID();
+        UUID leagueId2 = UUID.randomUUID();
+        int season2025 = 2025;
 
-    private GameMatchResult createResult(UUID teamOneId, UUID teamTwoId, int teamOneScore, int teamTwoScore) {
-        GameMatchResult result = new GameMatchResult();
-        result.setId(UUID.randomUUID());
-        result.setTeamOneScore(teamOneScore);
-        result.setTeamTwoScore(teamTwoScore);
-        result.setResult(
-                teamOneScore > teamTwoScore ? GameResult.TEAM_ONE_WINS :
-                        teamOneScore < teamTwoScore ? GameResult.TEAM_TWO_WINS : GameResult.DRAW
+        UUID teamA = UUID.randomUUID();
+        UUID teamB = UUID.randomUUID();
+        UUID teamC = UUID.randomUUID();
+        UUID teamD = UUID.randomUUID();
+
+        List<Game> games = List.of(
+                Game.builder()
+                        .id(UUID.randomUUID())
+                        .leagueId(leagueId1)
+                        .seasonYear(season2025)
+                        .firstTeamId(teamA)
+                        .secondTeamId(teamB)
+                        .date(LocalDateTime.now().plusDays(1))
+                        .result(Result.builder()
+                                .firstTeamScore(2)
+                                .secondTeamScore(1)
+                                .result(GameResult.TEAM_ONE_WINS)
+                                .build())
+                        .build(),
+
+                Game.builder()
+                        .id(UUID.randomUUID())
+                        .leagueId(leagueId1)
+                        .seasonYear(season2025)
+                        .firstTeamId(teamC)
+                        .secondTeamId(teamD)
+                        .date(LocalDateTime.now().plusDays(2))
+                        .result(Result.builder()
+                                .firstTeamScore(3)
+                                .secondTeamScore(3)
+                                .result(GameResult.DRAW)
+                                .build())
+                        .build(),
+
+                Game.builder()
+                        .id(UUID.randomUUID())
+                        .leagueId(leagueId2)
+                        .seasonYear(season2025)
+                        .firstTeamId(teamA)
+                        .secondTeamId(teamC)
+                        .date(LocalDateTime.now().plusDays(3))
+                        .result(null)
+                        .build()
         );
 
-        return result;
+        games.forEach(gameRepository::save);
     }
 }

@@ -10,10 +10,10 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "Game API",
                 version = "1.0.0",
-                description = "REST API for managing matches",
+                description = "REST API for managing games, simulating matches and storing results",
                 contact = @Contact(
                         name = "Radim Stejskal",
-                        email = "514102@muni.cz"
+                        email = "514102@mail.muni.cz"
                 )
         ),
         servers = {
