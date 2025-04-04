@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.player.api.dto;
 
+import cz.fi.muni.pa165.api.playerService.PlayerPositionDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -10,8 +11,8 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "PlayerRequestDto", description = "DTO for creating or updating a player")
-public class PlayerRequestDto {
+@Schema(name = "UpsertPlayerRequestDto", description = "DTO for creating or updating a player")
+public class UpsertPlayerRequestDto {
 
     @NotBlank
     @Schema(description = "First name", example = "Connor")
@@ -33,7 +34,4 @@ public class PlayerRequestDto {
     @Max(100)
     @Schema(description = "Strength (1-100)", example = "88")
     private int strength;
-
-    @Schema(description = "Team ID", example = "42")
-    private Long teamId;
 }
