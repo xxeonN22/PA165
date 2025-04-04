@@ -3,9 +3,14 @@ package cz.fi.muni.pa165.team.facade;
 import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
 import cz.fi.muni.pa165.api.teamService.TeamDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
+import cz.fi.muni.pa165.team.mappers.TeamMapper;
+import cz.fi.muni.pa165.team.service.TeamService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,46 +35,46 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public TeamDto createTeam(TeamDto teamDto) {
-        log.info("[TeamFacade] : Creating team '{}'", teamDto.getName());
+    public TeamDto createTeam(CreateTeamRequestDto teamDto) {
+        log.info("[TeamFacade] : Creating team '{}'", teamDto.getTeam().getName());
         Team created = teamService.createTeam(teamMapper.toEntity(teamDto));
         return teamMapper.toDto(created);
     }
 
     @Override
-    public TeamDto updateTeam(UUID id, TeamDto teamDto) {
+    public TeamDto updateTeam(UUID id, UpdateTeamRequestDto teamDto) {
         log.info("[TeamFacade] : Updating team ID '{}'", id);
         Team updated = teamService.updateTeam(id, teamMapper.toEntity(teamDto));
         return teamMapper.toDto(updated);
     }
 
     @Override
-    public TeamDto findById(UUID id) {
+    public TeamDetailResponseDto findById(UUID id) {
         log.info("[TeamFacade] : Finding team by ID '{}'", id);
-        return teamMapper.toDto(teamService.findById(id));
+        return teamMapper.toTeamDetailDto(teamService.findById(id));
     }
 
     @Override
-    public List<TeamSimpleResponseDto> findAll() {
+    public List<TeamWithLeagueAndManagerDto> findAll() {
         log.info("[TeamFacade] : Fetching all teams");
         return teamService.findAll().stream()
-                .map(teamMapper::toSimpleDto)
+                .map(teamMapper::toTeamWithLeagueAndManagerDto)
                 .toList();
     }
 
     @Override
-    public List<TeamSimpleResponseDto> findAvailableTeams() {
+    public List<TeamWithLeagueAndManagerDto> findAvailableTeams() {
         log.info("[TeamFacade] : Fetching available teams (without managers)");
         return teamService.findAvailableTeams().stream()
-                .map(teamMapper::toSimpleDto)
+                .map(teamMapper::toTeamWithLeagueAndManagerDto)
                 .toList();
     }
 
     @Override
-    public List<TeamSimpleResponseDto> findByLeagueId(UUID leagueId) {
+    public List<TeamWithLeagueAndManagerDto> findByLeagueId(UUID leagueId) {
         log.info("[TeamFacade] : Finding teams in league '{}'", leagueId);
         return teamService.findByLeagueId(leagueId).stream()
-                .map(teamMapper::toSimpleDto)
+                .map(teamMapper::toTeamWithLeagueAndManagerDto)
                 .toList();
     }
 
@@ -110,6 +115,12 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
+    public void removeTeamFromLeague(UUID teamId) {
+        log.info("[TeamFacade] : Removing team {} from league", teamId);
+        teamService.removeTeamFromLeague(teamId);
+    }
+
+    @Override
     public void deleteTeam(UUID teamId) {
         log.info("[TeamFacade] : Deleting team '{}'", teamId);
         teamService.deleteTeam(teamId);
@@ -128,14 +139,14 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public EuropeChampionsLeagueDto createLeague(EuropeChampionsLeagueDto leagueDto) {
+    public EuropeChampionsLeagueDto createLeague(LeagueWithoutTeamsDto leagueDto) {
         log.info("[TeamFacade] : Creating league '{}'", leagueDto.getName());
         EuropeChampionsLeague created = teamService.createLeague(leagueMapper.toEntity(leagueDto));
         return leagueMapper.toDto(created);
     }
 
     @Override
-    public EuropeChampionsLeagueDto updateLeague(UUID id, EuropeChampionsLeagueDto leagueDto) {
+    public EuropeChampionsLeagueDto updateLeague(UUID id, UpdateLeagueRequestDto leagueDto) {
         log.info("[TeamFacade] : Updating league ID '{}'", id);
         EuropeChampionsLeague updated = teamService.updateLeague(id, leagueMapper.toEntity(leagueDto));
         return leagueMapper.toDto(updated);
@@ -148,10 +159,10 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public List<EuropeChampionsLeagueDto> findAllLeagues() {
+    public List<LeagueWithoutTeamsDto> findAllLeagues() {
         log.info("[TeamFacade] : Fetching all leagues");
         return teamService.findAllLeagues().stream()
-                .map(leagueMapper::toDto)
+                .map(leagueMapper::toShortDto)
                 .toList();
     }
 
