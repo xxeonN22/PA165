@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.player.facade;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.mappers.PlayerMapper;
 import cz.fi.muni.pa165.player.service.PlayerService;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public PlayerResponseDto create(PlayerRequestDto dto) {
+    public PlayerResponseDto create(UpsertPlayerRequestDto dto) {
         log.info("[PlayerFacade] - Creating new player: {} {}", dto.getFirstName(), dto.getLastName());
         Player player = mapper.toModel(dto);
         Player created = playerService.create(player);
@@ -35,7 +36,7 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public PlayerResponseDto update(UUID id, PlayerRequestDto dto) {
+    public PlayerResponseDto update(UUID id, UpsertPlayerRequestDto dto) {
         log.info("[PlayerFacade] - Updating player with ID: {}", id);
         Player updatedPlayer = mapper.toModel(dto);
         Player updated = playerService.update(id, updatedPlayer);
