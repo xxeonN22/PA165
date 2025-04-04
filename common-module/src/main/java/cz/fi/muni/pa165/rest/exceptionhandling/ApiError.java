@@ -5,7 +5,7 @@ import lombok.*;
 import org.springframework.http.HttpStatus;
 
 import java.time.Clock;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Getter
@@ -17,25 +17,25 @@ import java.util.List;
 public class ApiError {
 
     @Schema(description = "Timestamp when the error occurred", example = "2025-03-31T12:34:56Z")
-    private OffsetDateTime timestamp;
+    private Instant timestamp;
 
-    @Schema(description = "HTTP status code", example = "400")
+    @Schema(description = "HTTP status code")
     private int statusCode;
 
-    @Schema(description = "HTTP status description", example = "BAD_REQUEST")
+    @Schema(description = "HTTP status description")
     private String error;
 
-    @Schema(description = "Main error message", example = "Validation failed")
+    @Schema(description = "Main error message")
     private String message;
 
-    @Schema(description = "Path of the failed request", example = "/api/teams/123")
+    @Schema(description = "Path of the failed request")
     private String path;
 
-    @Schema(description = "Detailed error messages (e.g. for validation)", example = "[\"name must not be blank\"]")
+    @Schema(description = "Detailed error messages (e.g. for validation)")
     private List<String> errors;
 
     public ApiError(HttpStatus status, String message, String path, List<String> errors) {
-        this.timestamp = OffsetDateTime.now(Clock.systemUTC());
+        this.timestamp = Instant.now(Clock.systemUTC());
         this.statusCode = status.value();
         this.error = status.name();
         this.message = message;
