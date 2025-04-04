@@ -15,3 +15,4 @@ public class UserServiceApp {
         log.info("[UserServiceApp] User Service has started successfully.");
     }
 }
+
