@@ -12,7 +12,7 @@ import lombok.*;
 @Builder
 @ToString
 @Schema(name = "UserLoginDto", description = "Login request containing user credentials")
-public class UserLoginDto {
+public class UserLoginRequestDto {
 
     @Email(message = "Not valid email format")
     @NotBlank(message = "Email is required")
