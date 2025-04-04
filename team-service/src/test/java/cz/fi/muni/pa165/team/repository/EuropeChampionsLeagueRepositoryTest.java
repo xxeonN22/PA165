@@ -1,6 +1,8 @@
 package cz.fi.muni.pa165.team.repository;
 
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
+import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,75 +14,52 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class EuropeChampionsLeagueRepositoryTest {
 
-    private EuropeChampionsLeagueRepository repository;
-    private final UUID leagueId = TestDataFactory.LEAGUE_ID;
-    private final String leagueName = "European League";
+    private EuropeChampionsLeagueRepository leagueRepository;
 
     @BeforeEach
     void setUp() {
-        repository = new EuropeChampionsLeagueRepository();
-
-        EuropeChampionsLeague league = TestDataFactory.createLeagueEntity();
-        repository.save(league);
+        leagueRepository = new EuropeChampionsLeagueRepository();
     }
 
     @Test
-    void findById_existingLeague_returnsLeague() {
-        Optional<EuropeChampionsLeague> found = repository.findById(leagueId);
+    void saveAndFindById_shouldReturnSavedLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeague();
+        leagueRepository.save(league);
 
-        assertThat(found).isPresent();
-        assertThat(found.get().getName()).isEqualTo(leagueName);
+        Optional<EuropeChampionsLeague> found = leagueRepository.findById(league.getId());
+
+        assertThat(found).isPresent().contains(league);
     }
 
     @Test
-    void findById_notExisting_returnsEmpty() {
-        Optional<EuropeChampionsLeague> found = repository.findById(UUID.randomUUID());
-
-        assertThat(found).isEmpty();
+    void findById_shouldReturnEmptyIfNotExists() {
+        Optional<EuropeChampionsLeague> result = leagueRepository.findById(UUID.randomUUID());
+        assertThat(result).isEmpty();
     }
 
     @Test
-    void findByName_existingName_returnsLeague() {
-        Optional<EuropeChampionsLeague> found = repository.findByName(leagueName);
+    void findAll_shouldReturnAllLeagues() {
+        EuropeChampionsLeague league1 = TestDataFactory.createLeague();
+        EuropeChampionsLeague league2 = league1.toBuilder()
+                .id(UUID.randomUUID())
+                .name("Švajčiarska liga")
+                .build();
 
-        assertThat(found).isPresent();
-        assertThat(found.get().getId()).isEqualTo(leagueId);
+        leagueRepository.save(league1);
+        leagueRepository.save(league2);
+
+        List<EuropeChampionsLeague> result = leagueRepository.findAll();
+
+        assertThat(result).containsExactlyInAnyOrder(league1, league2);
     }
 
     @Test
-    void findByName_notExisting_returnsEmpty() {
-        Optional<EuropeChampionsLeague> found = repository.findByName("Nonexistent League");
+    void delete_shouldRemoveLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeague();
+        leagueRepository.save(league);
 
-        assertThat(found).isEmpty();
-    }
+        leagueRepository.delete(league.getId());
 
-    @Test
-    void findAll_returnsListWithOneLeague() {
-        List<EuropeChampionsLeague> all = repository.findAll();
-
-        assertThat(all).hasSize(1);
-    }
-
-    @Test
-    void save_newLeague_canBeRetrieved() {
-        UUID newId = UUID.randomUUID();
-        EuropeChampionsLeague newLeague = TestDataFactory.createLeagueEntity();
-        newLeague.setId(newId);
-        newLeague.setName("New League");
-
-        repository.save(newLeague);
-
-        Optional<EuropeChampionsLeague> found = repository.findById(newId);
-
-        assertThat(found).isPresent();
-        assertThat(found.get().getName()).isEqualTo("New League");
-    }
-
-    @Test
-    void delete_existingLeague_removedSuccessfully() {
-        repository.delete(leagueId);
-
-        Optional<EuropeChampionsLeague> found = repository.findById(leagueId);
-        assertThat(found).isEmpty();
+        assertThat(leagueRepository.findById(league.getId())).isEmpty();
     }
 }
