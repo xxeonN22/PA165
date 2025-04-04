@@ -10,15 +10,20 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 @ToString
 @EqualsAndHashCode(of = "id")
 public class Transaction implements Serializable {
 
     private UUID id;
+
     private Player player;
+
     private Team fromTeam;
+
     private Team toTeam;
+
     private Float amount;
+
     private TransferType transferType;
 }

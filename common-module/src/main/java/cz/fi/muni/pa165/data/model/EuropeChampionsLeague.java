@@ -10,13 +10,16 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 @ToString
 @EqualsAndHashCode(of = "id")
 public class EuropeChampionsLeague implements Serializable {
 
     private UUID id;
+
     private String name;
+
     private String country;
+
     private List<Team> teams;
 }

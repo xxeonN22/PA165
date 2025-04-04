@@ -16,10 +16,16 @@ import java.util.UUID;
 public class Manager implements Serializable {
 
     private UUID id;
+
     private String firstName;
+
     private String lastName;
+
     private String userName;
+
     private String email;
+
     private UserRole role;
+
     private Team team;
 }

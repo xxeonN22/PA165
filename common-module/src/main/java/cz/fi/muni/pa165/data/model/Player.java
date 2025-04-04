@@ -10,16 +10,22 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 @ToString
 @EqualsAndHashCode(of = "id")
 public class Player implements Serializable {
 
     private UUID id;
+
     private String firstName;
+
     private String lastName;
+
     private Team team;
+
     private Float marketValue;
+
     private PlayerPosition position;
+
     private int strength;
 }
