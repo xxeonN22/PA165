@@ -1,14 +1,9 @@
 package cz.fi.muni.pa165.api.teamService;
 
-import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -16,32 +11,18 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "TeamDto", description = "DTO representing a hockey team")
+@Schema(name = "TeamDto", description = "Full team info including league, manager and players")
 public class TeamDto {
 
-    @NotNull(message = "Team ID is required")
-    @Schema(description = "ID of the team", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "Basic information about the team (ID, name, budget)")
+    private BaseTeamDto team;
 
-    @NotBlank(message = "Team name is required")
-    @Schema(description = "Name of the team", example = "HC Košice")
-    private String name;
+    @Schema(description = "League where the team plays")
+    private LeagueWithoutTeamsDto league;
 
-    @NotNull(message = "Budget is required")
-    @Schema(description = "Budget of the team", example = "1200000.0")
-    private Float budget;
+    @Schema(description = "Manager assigned to the team")
+    private ManagerShortDto manager;
 
-    @Valid
-    @NotNull(message = "League is required")
-    @Schema(description = "League the team participates in")
-    private EuropeChampionsLeagueDto league;
-
-    @Valid
-    @Schema(description = "Manager of the team (can be null)")
-    private ManagerDto manager;
-
-    @Valid
-    @NotNull(message = "List of players must not be null")
-    @Schema(description = "List of players in the team (can be empty)")
-    private List<PlayerResponseDto> players;
+    @Schema(description = "List of players in the team")
+    private List<PlayerShortDto> players;
 }
