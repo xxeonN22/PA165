@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
 @Schema(name = "PagedResponseDto", description = "DTO representing paginated data")
 public class PagedResponseDto<T> {
 

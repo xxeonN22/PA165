@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.api.commonDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -11,6 +11,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
 @Schema(name = "BaseEntityDto", description = "Base DTO containing common metadata")
 public class BaseEntityDto {
 
@@ -18,11 +19,11 @@ public class BaseEntityDto {
     private UUID id;
 
     @Schema(description = "Timestamp when the entity was created")
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "Timestamp when the entity was last edited")
-    private OffsetDateTime editedAt;
+    private Instant editedAt;
 
-    @Schema(description = "Timestamp when the entity was deleted (if applicable)")
-    private OffsetDateTime deletedAt;
+    @Schema(description = "Timestamp when the entity was soft-deleted (null if active)")
+    private Instant deletedAt;
 }
