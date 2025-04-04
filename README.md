@@ -3,7 +3,7 @@
 ### Project Overview
 Ice Hockey Manager is a Java Enterprise project developed using **Spring Boot**. The application allows players to manage hockey teams across multiple European leagues, draft players, trade free agents, and track match results generated randomly.
 
-This project was created as a semester project during the **PA165** course at the **Faculty of Informatics, MUNI,** in the spring of 2025.
+This project was developed as a semester assignment during the **PA165** course at the **Faculty of Informatics, Masaryk University (MUNI)**, in the spring of 2025.
 
 ---
 
@@ -12,65 +12,133 @@ This project was created as a semester project during the **PA165** course at th
 <details>
   <summary>Click to see the assignment</summary>
 
-Several human players (at least two) can manage their hockey teams out of a list of real ice hockey teams of several championships across Europe. Human players can pick their team and add / remove ice hockey players from a list of available free agents. There is a schedule of games and results will be generated taking into account the players characteristics (no need to have some advanced algorithm simulating games: just a simple randomization will do it!). Admin can put new hockey players in the main list of free agents and change their attributes before they are selected by other human players. If you want, you can implement a budget system for each team, so that players can be bought and sold based on the financial availability of teams.
+Several human players (at least two) can manage their hockey teams out of a list of real ice hockey teams from various European championships. Human players can pick their team and add/remove ice hockey players from a list of available free agents. There is a schedule of games, and results are generated based on player characteristics (no need for an advanced algorithm – simple randomization is sufficient!).
+
+An admin can add new hockey players to the list of free agents and update their attributes before they are selected by human players. Optionally, a budget system can be implemented for each team to enable buying and selling players based on financial constraints.
 
 </details>
 
 ---
 
-### Architecture
-
-TODO
-
----
-
 ### Microservices
 
-Team service
-: TODO
+#### 👤 User Service
+Handles **user management**, including:
+- User registration and login
+- Retrieving and updating user profiles
 
-Player service
-: TODO
+#### 🏒 Team Service
+Responsible for managing **hockey teams** across different leagues. This service allows players to:
+- Create and update teams
+- Assign or transfer managers and players
+- Manage leagues and team rosters
+- Handle transfers between teams
 
-Game service
-: TODO
+#### 👥 Player Service
+Manages all **hockey player data**, including:
+- Creating, updating, retrieving, and deleting players
+- Filtering players by team or listing available free agents
+- Managing player attributes like position, strength, and market value
 
-Admin service
-: TODO
+#### 🎮 Game Service
+Handles **match scheduling and simulation**, including:
+- Scheduling and generating games by season or league
+- Simulating match outcomes
+- Tracking upcoming games and team history
+- Returning game summaries and results
+
+#### 💰 Finance Service
+Manages **team finances**, including:
+- Creating and updating team budgets
+- Adding and deducting funds
+- Transferring money between teams
+- Recording and retrieving financial transactions
 
 ---
 
-### Use case diagram
-
-TODO
+### Use Case Diagram
+![UseCaseDiagram.png](docs/use-case%20diagram/UseCaseDiagram.png)
 
 ---
 
-### DTO's class diagram
-
-TODO
+### DTO Class Diagram
+![GeneralDto.png](docs/dto%20diagrams/GeneralDto.png)
 
 ---
 
 ### Setup & Installation
 
-TODO
+To run the Ice Hockey Manager project locally, follow these steps.
 
 ---
 
-### Technologies used
+#### ✅ Prerequisites
 
-TODO
+Ensure you have the following installed:
+
+- **Java 21**
+- **Docker + Docker Compose**
+- **Git**
+
+---
+
+#### 📦 Clone the Repository
+
+```bash
+  git clone git@gitlab.fi.muni.cz:xtuka/pa165-semester-project.git
+  cd ice-hockey-manager
+```
+
+#### ⚙️ Check if all the ports are available
+
+```bash
+  for port in {8081..8086}; do
+  lsof -i :$port | grep LISTEN && echo "Port $port is in use" || echo "Port $port is free"
+done
+```
+
+#### ⚙️ Kill the process on given port
+
+```bash
+  lsof -i :<port>
+  kill -9 <PID>
+```  
+Use **sudo** if needed.
+
+Replace **port** with the actual port number and **PID** with the process ID from the lsof output.
+
+#### ⚙️ Build the project
+
+```bash
+  ./mvnw clean install
+```
+
+#### 🐳 Run all the services via docker compose
+
+```bash
+  docker compose up build --no-cache
+  docker compose up
+```
+
+### 📚 API Documentation
+
+Each microservice exposes its own Swagger UI for exploring the REST API:
+
+- **Team Service** → [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
+- **Player Service** → [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html)
+- **Game Service** → [http://localhost:8083/swagger-ui/index.html](http://localhost:8083/swagger-ui/index.html)
+- **User Service** → [http://localhost:8085/swagger-ui/index.html](http://localhost:8085/swagger-ui/index.html)
+- **Finance Service** → [http://localhost:8086/swagger-ui/index.html](http://localhost:8086/swagger-ui/index.html)
 
 ---
 
 ### Contributors
-| First Name | Last Name | Gitlab link                                    |
+| First Name | Last Name | GitLab Link                                    |
 |------------|-----------|------------------------------------------------|
-| Samuel     | Tuka      | [xdvora10](https://gitlab.fi.muni.cz/xdvora10) |
-| David      | Dvořák    | [xtuka](https://gitlab.fi.muni.cz/xtuka)       |
+| **Samuel**     | **Tuka**      | [xtuka](https://gitlab.fi.muni.cz/xtuka)       |
+| David      | Dvořák    | [xdvora10](https://gitlab.fi.muni.cz/xdvora10) |
 | Roland     | Olejník   | [xolejnik](https://gitlab.fi.muni.cz/xolejnik) |
-| Radim      | Stejskal  | [xstejsk](https://gitlab.fi.muni.cz/xstejsk)                                    |
+| Radim      | Stejskal  | [xstejsk](https://gitlab.fi.muni.cz/xstejsk)   |
 
 ---
 
