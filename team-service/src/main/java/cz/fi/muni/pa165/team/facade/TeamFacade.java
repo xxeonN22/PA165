@@ -1,8 +1,6 @@
 package cz.fi.muni.pa165.team.facade;
 
-import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
-import cz.fi.muni.pa165.api.teamService.TeamDto;
-import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
