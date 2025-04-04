@@ -21,7 +21,7 @@ public class BudgetRepository {
     public void updateBudget(UUID id, BigDecimal newBudget) {
         Budget budget = budgets.get(id);
         if (budget != null) {
-            budget.setBudget(newBudget);
+            budget.setAmount(newBudget);
         } else {
             throw new IllegalArgumentException("Budget with id " + id + " not found.");
         }

@@ -23,7 +23,7 @@ public class BudgetServiceImpl implements BudgetService{
     public Budget updateBudget(UUID teamId, BigDecimal newBudget) {
         Budget budget = budgetRepository.findById(teamId)
                 .orElseThrow(() -> new EntityNotFoundException("Budget not found with ID: " + teamId));
-        budget.setBudget(newBudget);
+        budget.setAmount(newBudget);
         budgetRepository.updateBudget(teamId, newBudget);
         return budget;
     }
@@ -40,14 +40,14 @@ public class BudgetServiceImpl implements BudgetService{
         if (budget.getAmount().compareTo(playerPrice) < 0) {
             throw new IllegalStateException("Insufficient funds for budget ID: " + teamId);
         }
-        budget.setBudget(budget.getAmount().subtract(playerPrice));
+        budget.setAmount(budget.getAmount().subtract(playerPrice));
         budgetRepository.updateBudget(teamId, budget.getAmount());
     }
 
     @Override
     public void addFunds(UUID teamId, BigDecimal saleAmount) {
         Budget budget = getBudgetById(teamId);
-        budget.setBudget(budget.getAmount().add(saleAmount));
+        budget.setAmount(budget.getAmount().add(saleAmount));
         budgetRepository.updateBudget(teamId, budget.getAmount());
     }
 
