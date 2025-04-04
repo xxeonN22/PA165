@@ -1,4 +1,5 @@
-import cz.fi.muni.pa165.team.TeamServiceApp;
+package cz.fi.muni.pa165.team;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
