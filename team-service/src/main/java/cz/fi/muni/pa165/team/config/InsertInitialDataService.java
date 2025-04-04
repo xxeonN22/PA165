@@ -1,4 +1,81 @@
 package cz.fi.muni.pa165.team.config;
 
+import cz.fi.muni.pa165.data.enums.PlayerPosition;
+import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
+import cz.fi.muni.pa165.team.data.repository.TeamRepository;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
 public class InsertInitialDataService {
+
+    private final TeamRepository teamRepository;
+    private final EuropeChampionsLeagueRepository leagueRepository;
+
+    @Autowired
+    public InsertInitialDataService(TeamRepository teamRepository,
+                                    EuropeChampionsLeagueRepository leagueRepository) {
+        this.teamRepository = teamRepository;
+        this.leagueRepository = leagueRepository;
+    }
+
+    @PostConstruct
+    public void insertInitialData() {
+        insertLeagues();
+        insertTeams();
+    }
+
+    private void insertLeagues() {
+        List<EuropeChampionsLeague> leagues = new ArrayList<>();
+
+        for (int i = 1; i <= 3; i++) {
+            EuropeChampionsLeague league = new EuropeChampionsLeague();
+            league.setId(UUID.randomUUID());
+            league.setName("League " + i);
+            league.setCountry("Country " + i);
+            leagues.add(league);
+        }
+
+        leagues.forEach(leagueRepository::save);
+    }
+
+    private void insertTeams() {
+        List<EuropeChampionsLeague> leagues = leagueRepository.findAll();
+        List<Team> teams = new ArrayList<>();
+
+        for (int i = 1; i <= 6; i++) {
+            Team team = new Team();
+            team.setId(UUID.randomUUID());
+            team.setName("Team " + i);
+            team.setBudget(500_000f + i * 100_000f);
+            EuropeChampionsLeague league = leagues.get((i - 1) % leagues.size());
+            team.setLeague(league);
+
+            List<Player> players = new ArrayList<>();
+            for (int j = 1; j <= 3; j++) {
+                Player player = new Player();
+                player.setId(UUID.randomUUID());
+                player.setFirstName("Player" + i + "_" + j);
+                player.setLastName("Lastname");
+                player.setMarketValue(100_000f + j * 50_000f);
+                player.setPosition(PlayerPosition.values()[j % PlayerPosition.values().length]);
+                player.setStrength(50 + j * 5);
+                player.setTeam(team);
+                players.add(player);
+            }
+
+            team.setPlayers(players);
+            teams.add(team);
+        }
+
+        teams.forEach(teamRepository::save);
+    }
 }
