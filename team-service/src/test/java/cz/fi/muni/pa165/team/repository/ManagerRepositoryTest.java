@@ -1,7 +1,6 @@
 package cz.fi.muni.pa165.team.repository;
 
 import cz.fi.muni.pa165.data.model.Manager;
-import cz.fi.muni.pa165.team.data.repository.ManagerRepository;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

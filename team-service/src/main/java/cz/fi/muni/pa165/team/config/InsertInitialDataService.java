@@ -4,8 +4,6 @@ import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
-import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
-import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

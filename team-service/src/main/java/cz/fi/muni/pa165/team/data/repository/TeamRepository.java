@@ -14,12 +14,6 @@ public class TeamRepository {
         return Optional.ofNullable(teams.get(id));
     }
 
-    public Optional<Team> findByName(String name) {
-        return teams.values().stream()
-                .filter(t -> t.getName().equalsIgnoreCase(name))
-                .findFirst();
-    }
-
     public List<Team> findAll() {
         return new ArrayList<>(teams.values());
     }
@@ -30,11 +24,5 @@ public class TeamRepository {
 
     public void delete(UUID id) {
         teams.remove(id);
-    }
-
-    public void saveAll(List<Team> teamList) {
-        for (Team team : teamList) {
-            teams.put(team.getId(), team);
-        }
     }
 }

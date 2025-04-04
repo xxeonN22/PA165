@@ -14,12 +14,6 @@ public class EuropeChampionsLeagueRepository {
         return Optional.ofNullable(leagues.get(id));
     }
 
-    public Optional<EuropeChampionsLeague> findByName(String name) {
-        return leagues.values().stream()
-                .filter(l -> l.getName().equalsIgnoreCase(name))
-                .findFirst();
-    }
-
     public List<EuropeChampionsLeague> findAll() {
         return new ArrayList<>(leagues.values());
     }
