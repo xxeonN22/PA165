@@ -7,7 +7,7 @@ services:
       dockerfile: team-service/Dockerfile
     container_name: team-service
     ports:
-      - "8081:8080"
+      - "8081:8081"
 
   player-service:
     build:
@@ -15,7 +15,7 @@ services:
       dockerfile: player-service/Dockerfile
     container_name: player-service
     ports:
-      - "8082:8080"
+      - "8082:8082"
 
   game-service:
     build:
@@ -23,7 +23,7 @@ services:
       dockerfile: game-service/Dockerfile
     container_name: game-service
     ports:
-      - "8083:8080"
+      - "8083:8083"
 
   finance-service:
     build:
@@ -31,7 +31,7 @@ services:
       dockerfile: finance-service/Dockerfile
     container_name: finance-service
     ports:
-      - "8084:8080"
+      - "8086:8086"
 
   user-service:
     build:
@@ -39,4 +39,4 @@ services:
       dockerfile: user-service/Dockerfile
     container_name: user-service
     ports:
-      - "8085:8080"
+      - "8085:8085"
