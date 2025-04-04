@@ -3,27 +3,32 @@ package cz.fi.muni.pa165.finance.data.repository;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Repository
 public class BudgetRepository {
 
     private final Map<UUID, Budget> budgets = new HashMap<>();
 
+    public Optional<Budget> findByTeamId(UUID teamId) {
+        return budgets.values().stream()
+                .filter(b -> b.getTeamId().equals(teamId))
+                .findFirst();
+    }
+
     public Optional<Budget> findById(UUID id) {
         return Optional.ofNullable(budgets.get(id));
     }
 
-    public void updateBudget(UUID id, BigDecimal newBudget) {
-        Budget budget = budgets.get(id);
-        if (budget != null) {
-            budget.setAmount(newBudget);
-        } else {
-            throw new IllegalArgumentException("Budget with id " + id + " not found.");
-        }
+    public List<Budget> findAll() {
+        return new ArrayList<>(budgets.values());
+    }
+
+    public void save(Budget budget) {
+        budgets.put(budget.getId(), budget);
+    }
+
+    public void delete(UUID id) {
+        budgets.remove(id);
     }
 }
