@@ -6,8 +6,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -39,5 +37,5 @@ public class AssignPlayerTeamRequestDto {
     private int strength;
 
     @Schema(description = "Team ID", example = "42")
-    private UUID teamId;
+    private Long teamId;
 }

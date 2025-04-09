@@ -25,7 +25,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,7 +65,7 @@ class TeamServiceImplTest {
         when(teamRepository.findAll()).thenReturn(List.of());
 
         Team newTeam = team.toBuilder().id(null).build();
-        Team savedTeam = team.toBuilder().id(UUID.randomUUID()).build();
+        Team savedTeam = team.toBuilder().id(100L).build();
 
         Team result = teamService.createTeam(newTeam);
 
@@ -87,7 +86,7 @@ class TeamServiceImplTest {
 
     @Test
     void updateTeam_shouldUpdateSuccessfully() {
-        UUID teamId = team.getId();
+        Long teamId = team.getId();
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
         when(teamRepository.findAll()).thenReturn(List.of(team));
 
@@ -101,8 +100,8 @@ class TeamServiceImplTest {
 
     @Test
     void updateTeam_shouldThrowConflict_whenNameAlreadyUsedInLeague() {
-        UUID teamId = team.getId();
-        Team otherTeam = team.toBuilder().id(UUID.randomUUID()).name("New Name").build();
+        Long teamId = team.getId();
+        Team otherTeam = team.toBuilder().id(100L).name("New Name").build();
 
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
         when(teamRepository.findAll()).thenReturn(List.of(team, otherTeam));
@@ -125,7 +124,7 @@ class TeamServiceImplTest {
 
     @Test
     void findById_shouldThrowException_whenNotFound() {
-        UUID unknownId = UUID.randomUUID();
+        Long unknownId = 100L;
         when(teamRepository.findById(unknownId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.findById(unknownId))
@@ -146,7 +145,7 @@ class TeamServiceImplTest {
     void findAvailableTeams_shouldReturnOnlyTeamsWithoutManager() {
         Team withManager = team;
         Team withoutManager = team.toBuilder()
-                .id(UUID.randomUUID())
+                .id(100L)
                 .name("HC Poprad")
                 .manager(null)
                 .build();
@@ -188,7 +187,7 @@ class TeamServiceImplTest {
     void assignManager_shouldThrow_whenTeamAlreadyHasManager() {
         when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
 
-        assertThatThrownBy(() -> teamService.assignManager(team.getId(), UUID.randomUUID()))
+        assertThatThrownBy(() -> teamService.assignManager(team.getId(), 100L))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already has a manager");
     }
@@ -199,7 +198,7 @@ class TeamServiceImplTest {
         when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
 
         UserResponseDto userDto = new UserResponseDto();
-        userDto.setId(UUID.randomUUID());
+        userDto.setId(100L);
         userDto.setRole(UserRole.valueOf("ADMIN"));
 
         when(userService.getUserById(userDto.getId()))
@@ -216,7 +215,7 @@ class TeamServiceImplTest {
         when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
 
         UserResponseDto userDto = new UserResponseDto();
-        userDto.setId(UUID.randomUUID());
+        userDto.setId(100L);
         userDto.setRole(UserRole.valueOf("MANAGER"));
 
         Manager existing = TestDataFactory.createManager();
@@ -244,8 +243,8 @@ class TeamServiceImplTest {
 
     @Test
     void assignPlayer_shouldSucceed() {
-        UUID teamId = team.getId();
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = team.getId();
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
@@ -263,15 +262,15 @@ class TeamServiceImplTest {
 
     @Test
     void assignPlayer_shouldThrow_whenAlreadyAssigned() {
-        UUID teamId = team.getId();
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = team.getId();
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
         player.setId(playerId);
         player.setTeam(new TeamSimpleResponseDto());
-        player.getTeam().setId(UUID.randomUUID());
+        player.getTeam().setId(100L);
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
 
@@ -282,8 +281,8 @@ class TeamServiceImplTest {
 
     @Test
     void removePlayer_shouldSucceed() {
-        UUID teamId = team.getId();
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = team.getId();
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
@@ -303,8 +302,8 @@ class TeamServiceImplTest {
 
     @Test
     void removePlayer_shouldThrow_whenPlayerNotInTeam() {
-        UUID teamId = team.getId();
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = team.getId();
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
@@ -320,17 +319,17 @@ class TeamServiceImplTest {
 
     @Test
     void transferPlayer_shouldThrow_whenSameTeam() {
-        UUID sameId = team.getId();
-        assertThatThrownBy(() -> teamService.transferPlayer(sameId, sameId, UUID.randomUUID()))
+        Long sameId = team.getId();
+        assertThatThrownBy(() -> teamService.transferPlayer(sameId, sameId, 100L))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("same team");
     }
 
     @Test
     void transferPlayer_shouldThrow_whenPlayerNotAssignedAnywhere() {
-        UUID fromId = team.getId();
-        UUID toId = UUID.randomUUID();
-        UUID playerId = UUID.randomUUID();
+        Long fromId = team.getId();
+        Long toId = 100L;
+        Long playerId = 101L;
 
         team.setPlayers(List.of(TestDataFactory.createPlayer()));
         when(teamRepository.findById(fromId)).thenReturn(Optional.of(team));
@@ -349,9 +348,9 @@ class TeamServiceImplTest {
 
     @Test
     void transferPlayer_shouldThrow_whenPlayerNotInFromTeam() {
-        UUID fromId = team.getId();
-        UUID toId = UUID.randomUUID();
-        UUID playerId = UUID.randomUUID();
+        Long fromId = team.getId();
+        Long toId = 100L;
+        Long playerId = 101L;
 
         team.setPlayers(List.of());
         when(teamRepository.findById(fromId)).thenReturn(Optional.of(team));
@@ -370,7 +369,7 @@ class TeamServiceImplTest {
 
     @Test
     void assignTeamToLeague_shouldSucceed() {
-        UUID leagueId = league.getId();
+        Long leagueId = league.getId();
         when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
         when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
 
@@ -401,7 +400,7 @@ class TeamServiceImplTest {
 
     @Test
     void deleteTeam_shouldDeleteAndUnassignManagerAndPlayers() {
-        UUID teamId = team.getId();
+        Long teamId = team.getId();
         Manager manager = TestDataFactory.createManager();
         team.setManager(manager);
         manager.setTeam(team);
@@ -439,7 +438,7 @@ class TeamServiceImplTest {
 
     @Test
     void updateLeague_shouldSucceed() {
-        UUID leagueId = league.getId();
+        Long leagueId = league.getId();
         when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
         when(leagueRepository.findAll()).thenReturn(List.of(league));
 
@@ -453,8 +452,8 @@ class TeamServiceImplTest {
 
     @Test
     void updateLeague_shouldThrow_whenNameConflict() {
-        UUID id = league.getId();
-        EuropeChampionsLeague other = league.toBuilder().id(UUID.randomUUID()).name("New League").build();
+        Long id = league.getId();
+        EuropeChampionsLeague other = league.toBuilder().id(100L).name("New League").build();
 
         when(leagueRepository.findById(id)).thenReturn(Optional.of(league));
         when(leagueRepository.findAll()).thenReturn(List.of(league, other));
@@ -468,7 +467,7 @@ class TeamServiceImplTest {
 
     @Test
     void deleteLeague_shouldSucceed() {
-        UUID leagueId = league.getId();
+        Long leagueId = league.getId();
         Team teamInLeague = team.toBuilder().league(league).build();
 
         when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
@@ -482,7 +481,7 @@ class TeamServiceImplTest {
 
     @Test
     void deleteLeague_shouldThrow_whenNotFound() {
-        UUID id = UUID.randomUUID();
+        Long id = 100L;
         when(leagueRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.deleteLeague(id))
@@ -499,7 +498,7 @@ class TeamServiceImplTest {
 
     @Test
     void findLeagueById_shouldThrow_whenNotFound() {
-        UUID id = UUID.randomUUID();
+        Long id = 100L;
         when(leagueRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.findLeagueById(id))

@@ -11,15 +11,14 @@ import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
 import java.util.List;
-import java.util.UUID;
 
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_TEAM_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
-    public static final UUID DEFAULT_PLAYER_ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
-    public static final UUID DEFAULT_MANAGER_ID = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc");
-    public static final UUID DEFAULT_LEAGUE_ID = UUID.fromString("dddddddd-dddd-dddd-dddd-dddddddddddd");
-    public static final UUID DEFAULT_TRANSACTION_ID = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
+    public static final Long DEFAULT_TEAM_ID = 1L;
+    public static final Long DEFAULT_PLAYER_ID = 2L;
+    public static final Long DEFAULT_MANAGER_ID = 3L;
+    public static final Long DEFAULT_LEAGUE_ID = 4L;
+    public static final Long DEFAULT_TRANSACTION_ID = 5L;
 
     public static Player createPlayer() {
         return Player.builder()
@@ -68,7 +67,7 @@ public class TestDataFactory {
                 .id(DEFAULT_TRANSACTION_ID)
                 .player(createPlayer())
                 .fromTeam(createTeam())
-                .toTeam(createTeam().toBuilder().id(UUID.randomUUID()).name("HC Slovan Bratislava").build())
+                .toTeam(createTeam().toBuilder().id(100L).name("HC Slovan Bratislava").build())
                 .amount(500_000f)
                 .transferType(TransferType.TRANSFER_OUT)
                 .build();
@@ -106,7 +105,7 @@ public class TestDataFactory {
     public static TransferPlayerRequestDto createTransferPlayerRequestDto() {
         return TransferPlayerRequestDto.builder()
                 .fromTeamId(DEFAULT_TEAM_ID)
-                .toTeamId(UUID.randomUUID())
+                .toTeamId(100L)
                 .playerId(DEFAULT_PLAYER_ID)
                 .build();
     }

@@ -18,7 +18,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -69,7 +68,7 @@ class TeamFacadeImplTest {
 
     @Test
     void updateTeam_shouldReturnUpdatedTeamDto() {
-        UUID id = team.getId();
+        Long id = team.getId();
         when(teamMapper.toEntity(updateTeamRequestDto)).thenReturn(team);
         when(teamService.updateTeam(id, team)).thenReturn(team);
         when(teamMapper.toDto(team)).thenReturn(teamDto);
@@ -82,7 +81,7 @@ class TeamFacadeImplTest {
 
     @Test
     void findById_shouldReturnTeamDetailDto() {
-        UUID id = team.getId();
+        Long id = team.getId();
         when(teamService.findById(id)).thenReturn(team);
         when(teamMapper.toTeamDetailDto(team)).thenReturn(teamDetailDto);
 
@@ -108,7 +107,7 @@ class TeamFacadeImplTest {
 
     @Test
     void findByLeagueId_shouldReturnTeamsFromLeague() {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
         List<Team> teams = List.of(team);
         TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
 
@@ -123,8 +122,8 @@ class TeamFacadeImplTest {
 
     @Test
     void assignManager_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID managerId = TestDataFactory.DEFAULT_MANAGER_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long managerId = TestDataFactory.DEFAULT_MANAGER_ID;
 
         teamFacade.assignManager(teamId, managerId);
 
@@ -133,7 +132,7 @@ class TeamFacadeImplTest {
 
     @Test
     void removeManager_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
         teamFacade.removeManager(teamId);
 
@@ -142,8 +141,8 @@ class TeamFacadeImplTest {
 
     @Test
     void assignPlayer_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.assignPlayer(teamId, playerId);
 
@@ -152,8 +151,8 @@ class TeamFacadeImplTest {
 
     @Test
     void removePlayer_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.removePlayer(teamId, playerId);
 
@@ -162,9 +161,9 @@ class TeamFacadeImplTest {
 
     @Test
     void transferPlayer_shouldCallService() {
-        UUID fromTeamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID toTeamId = UUID.randomUUID();
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long fromTeamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long toTeamId = 100L;
+        Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
 
         teamFacade.transferPlayer(fromTeamId, toTeamId, playerId);
 
@@ -173,8 +172,8 @@ class TeamFacadeImplTest {
 
     @Test
     void assignTeamToLeague_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
         teamFacade.assignTeamToLeague(teamId, leagueId);
 
@@ -183,7 +182,7 @@ class TeamFacadeImplTest {
 
     @Test
     void removeTeamFromLeague_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
         teamFacade.removeTeamFromLeague(teamId);
 
@@ -192,7 +191,7 @@ class TeamFacadeImplTest {
 
     @Test
     void deleteTeam_shouldCallService() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
 
         teamFacade.deleteTeam(teamId);
 
@@ -201,12 +200,12 @@ class TeamFacadeImplTest {
 
     @Test
     void getPlayerIdsFromTeam_shouldReturnListOfUUIDs() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        List<UUID> expected = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        List<Long> expected = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
 
         when(teamService.getPlayerIdsFromTeam(teamId)).thenReturn(expected);
 
-        List<UUID> result = teamFacade.getPlayerIdsFromTeam(teamId);
+        List<Long> result = teamFacade.getPlayerIdsFromTeam(teamId);
 
         assertThat(result).isEqualTo(expected);
         verify(teamService).getPlayerIdsFromTeam(teamId);
@@ -214,7 +213,7 @@ class TeamFacadeImplTest {
 
     @Test
     void getTeamRosterWithStats_shouldReturnDto() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
         TeamPlayersStatsResponseDto expected = new TeamPlayersStatsResponseDto();
 
         when(teamService.getTeamRosterWithStats(teamId)).thenReturn(expected);
@@ -257,7 +256,7 @@ class TeamFacadeImplTest {
 
     @Test
     void updateLeague_shouldReturnUpdatedDto() {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
         UpdateLeagueRequestDto input = new UpdateLeagueRequestDto("Updated League", "Czechia");
         EuropeChampionsLeague updated = TestDataFactory.createLeague();
         EuropeChampionsLeagueDto expectedDto = new EuropeChampionsLeagueDto();
@@ -274,7 +273,7 @@ class TeamFacadeImplTest {
 
     @Test
     void findLeagueById_shouldReturnDto() {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
         EuropeChampionsLeague league = TestDataFactory.createLeague();
         EuropeChampionsLeagueDto expectedDto = new EuropeChampionsLeagueDto();
 
@@ -303,7 +302,7 @@ class TeamFacadeImplTest {
 
     @Test
     void deleteLeague_shouldCallService() {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
         teamFacade.deleteLeague(leagueId);
 
