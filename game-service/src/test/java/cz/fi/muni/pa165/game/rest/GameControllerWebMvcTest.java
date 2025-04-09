@@ -13,7 +13,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -24,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(GameController.class)
 class GameControllerWebMvcTest {
 
-    private final UUID gameId = TestDataFactory.DEFAULT_GAME_ID;
+    private final Long gameId = TestDataFactory.DEFAULT_GAME_ID;
     @Autowired
     private MockMvc mockMvc;
     @MockitoBean
@@ -53,7 +52,7 @@ class GameControllerWebMvcTest {
 
     @Test
     void getGamesByLeagueAndSeason_shouldReturnFilteredList() throws Exception {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
+        Long leagueId = TestDataFactory.LEAGUE_ID;
         int year = 2025;
 
         Mockito.when(gameFacade.findGameSummariesByLeagueAndSeason(leagueId, year))
@@ -102,7 +101,7 @@ class GameControllerWebMvcTest {
 
     @Test
     void getMatchHistory_shouldReturnGames() throws Exception {
-        UUID teamId = TestDataFactory.FIRST_TEAM_ID;
+        Long teamId = TestDataFactory.FIRST_TEAM_ID;
         Mockito.when(gameFacade.findGameHistoryByTeamId(teamId))
                 .thenReturn(List.of(TestDataFactory.createGameDetailResponseDto()));
 

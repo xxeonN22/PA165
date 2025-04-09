@@ -9,9 +9,9 @@ import java.util.*;
 @Repository
 public class GameRepository {
 
-    private final Map<UUID, Game> games = new HashMap<>();
+    private final Map<Long, Game> games = new HashMap<>();
 
-    public Optional<Game> findById(UUID id) {
+    public Optional<Game> findById(Long id) {
         return Optional.ofNullable(games.get(id));
     }
 
@@ -23,15 +23,15 @@ public class GameRepository {
         games.put(game.getId(), game);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         games.remove(id);
     }
 
-    public boolean existsById(UUID id) {
+    public boolean existsById(Long id) {
         return games.containsKey(id);
     }
 
-    public List<Game> findByTeamId(UUID teamId) {
+    public List<Game> findByTeamId(Long teamId) {
         return games.values().stream()
                 .filter(game ->
                         game.getFirstTeamId().equals(teamId) ||
@@ -39,13 +39,13 @@ public class GameRepository {
                 .toList();
     }
 
-    public List<Game> findByLeagueIdAndSeasonYear(UUID leagueId, int seasonYear) {
+    public List<Game> findByLeagueIdAndSeasonYear(Long leagueId, int seasonYear) {
         return games.values().stream()
                 .filter(game -> leagueId.equals(game.getLeagueId()) && game.getSeasonYear() == seasonYear)
                 .toList();
     }
 
-    public List<Game> findUpcomingByLeagueAndSeason(UUID leagueId, int seasonYear) {
+    public List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear) {
         return games.values().stream()
                 .filter(game ->
                         leagueId.equals(game.getLeagueId()) &&
@@ -54,7 +54,7 @@ public class GameRepository {
                 .toList();
     }
 
-    public List<Game> findUpcomingByLeagueSeasonAndTeam(UUID leagueId, int seasonYear, UUID teamId) {
+    public List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId) {
         return games.values().stream()
                 .filter(game ->
                         leagueId.equals(game.getLeagueId()) &&

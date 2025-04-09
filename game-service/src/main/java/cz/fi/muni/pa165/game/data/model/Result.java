@@ -9,7 +9,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@EqualsAndHashCode
 public class Result {
 
     private int firstTeamScore;

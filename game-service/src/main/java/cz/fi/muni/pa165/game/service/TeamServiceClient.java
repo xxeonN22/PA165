@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Feign client for communication with the Team Service.
@@ -21,27 +20,27 @@ public interface TeamServiceClient {
     /**
      * Retrieves all teams assigned to a specific league.
      *
-     * @param leagueId the UUID of the league
+     * @param leagueId the ID of the league
      * @return an {@link ApiResponseDto} containing a list of teams with league and manager details
      */
     @GetMapping("/teams/league/{leagueId}")
-    ApiResponseDto<List<TeamWithLeagueAndManagerDto>> getTeamsByLeague(@PathVariable("leagueId") UUID leagueId);
+    ApiResponseDto<List<TeamWithLeagueAndManagerDto>> getTeamsByLeague(@PathVariable("leagueId") Long leagueId);
 
     /**
      * Retrieves the team roster with detailed player statistics for a given team.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return an {@link ApiResponseDto} containing team player stats
      */
     @GetMapping("/teams/{teamId}/players/stats")
-    ApiResponseDto<TeamPlayersStatsResponseDto> getTeamRosterWithStats(@PathVariable("teamId") UUID teamId);
+    ApiResponseDto<TeamPlayersStatsResponseDto> getTeamRosterWithStats(@PathVariable("teamId") Long teamId);
 
     /**
      * Retrieves detailed information about a league by its ID.
      *
-     * @param leagueId the UUID of the league
+     * @param leagueId the ID of the league
      * @return an {@link ApiResponseDto} containing league details
      */
     @GetMapping("/leagues/{leagueId}")
-    ApiResponseDto<EuropeChampionsLeagueDto> getLeagueById(@PathVariable("leagueId") UUID leagueId);
+    ApiResponseDto<EuropeChampionsLeagueDto> getLeagueById(@PathVariable("leagueId") Long leagueId);
 }

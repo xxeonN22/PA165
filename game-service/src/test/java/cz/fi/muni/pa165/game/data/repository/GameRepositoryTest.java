@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,7 +33,7 @@ class GameRepositoryTest {
     void findAll_shouldReturnAllGames() {
         Game game1 = TestDataFactory.createGame();
         Game game2 = TestDataFactory.createGame().toBuilder()
-                .id(UUID.randomUUID())
+                .id(100L)
                 .build();
 
         gameRepository.save(game1);
@@ -60,7 +59,7 @@ class GameRepositoryTest {
         gameRepository.save(game);
 
         assertThat(gameRepository.existsById(game.getId())).isTrue();
-        assertThat(gameRepository.existsById(UUID.randomUUID())).isFalse();
+        assertThat(gameRepository.existsById(100L)).isFalse();
     }
 
     @Test
@@ -85,7 +84,7 @@ class GameRepositoryTest {
     void findUpcomingByLeagueAndSeason_shouldReturnFutureGamesOnly() {
         Game futureGame = TestDataFactory.createGame();
         Game pastGame = futureGame.toBuilder()
-                .id(UUID.randomUUID())
+                .id(100L)
                 .date(LocalDateTime.now().minusDays(3))
                 .build();
 
@@ -100,8 +99,8 @@ class GameRepositoryTest {
     void findUpcomingByLeagueSeasonAndTeam_shouldFilterCorrectly() {
         Game futureGame = TestDataFactory.createGame();
         Game otherGame = futureGame.toBuilder()
-                .id(UUID.randomUUID())
-                .firstTeamId(UUID.randomUUID())
+                .id(100L)
+                .firstTeamId(2L)
                 .build();
 
         gameRepository.save(futureGame);
