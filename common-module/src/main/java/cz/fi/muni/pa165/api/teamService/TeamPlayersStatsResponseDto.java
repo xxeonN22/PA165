@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -16,8 +15,8 @@ import java.util.UUID;
 @Schema(name = "TeamPlayersStatsResponseDto", description = "DTO containing team's ID, name and simplified stats for its players")
 public class TeamPlayersStatsResponseDto {
 
-    @Schema(description = "UUID of the team", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID teamId;
+    @Schema(description = "ID of the team", example = "1")
+    private Long teamId;
 
     @Schema(description = "List of simplified player stats")
     private List<PlayerWithStatsOnlyResponseDto> players;

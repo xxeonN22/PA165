@@ -5,7 +5,7 @@ import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -13,12 +13,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
-@EqualsAndHashCode(of = "id")
 @Schema(name = "PlayerResponseDto", description = "DTO representing a player in a team")
 public class PlayerResponseDto {
 
-    @Schema(description = "ID of the player", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the player", example = "1")
+    private Long id;
 
     @Schema(description = "Player's first name", example = "Samuel")
     private String firstName;
@@ -37,4 +36,15 @@ public class PlayerResponseDto {
 
     @Schema(description = "Player strength from 1 to 100", example = "85")
     private int strength;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof PlayerResponseDto that)) return false;
+        return Objects.equals(getFirstName(), that.getFirstName()) && Objects.equals(getLastName(), that.getLastName()) && Objects.equals(getTeam(), that.getTeam()) && Objects.equals(getMarketValue(), that.getMarketValue()) && getPosition() == that.getPosition();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getFirstName(), getLastName(), getTeam(), getMarketValue(), getPosition());
+    }
 }

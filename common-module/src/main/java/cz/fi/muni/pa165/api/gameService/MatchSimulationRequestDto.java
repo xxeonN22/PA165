@@ -5,17 +5,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 public class MatchSimulationRequestDto {
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "ID of the league", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID teamOneId;
+    @Schema(description = "ID of the league", example = "1")
+    private Long teamOneId;
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "ID of the league", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID teamTwoId;
+    @Schema(description = "ID of the league", example = "1")
+    private Long teamTwoId;
 }

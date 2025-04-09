@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.data.enums.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -12,12 +12,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @ToString
-@EqualsAndHashCode(of = "id")
 @Schema(name = "UserResponseDto", description = "Response DTO containing user profile info")
 public class UserResponseDto {
 
-    @Schema(description = "Unique user ID", example = "5a3dcd79-e191-4fee-b74e-2b956b9a0823")
-    private UUID id;
+    @Schema(description = "Unique user ID", example = "1")
+    private Long id;
 
     @Schema(description = "First name", example = "John")
     private String firstName;
@@ -33,4 +32,15 @@ public class UserResponseDto {
 
     @Schema(description = "User role", example = "MANAGER")
     private UserRole role;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof UserResponseDto that)) return false;
+        return Objects.equals(getEmail(), that.getEmail());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getEmail());
+    }
 }

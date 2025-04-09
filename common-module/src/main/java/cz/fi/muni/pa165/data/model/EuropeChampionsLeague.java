@@ -4,7 +4,7 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -12,14 +12,24 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
-@EqualsAndHashCode(of = "id")
 public class EuropeChampionsLeague implements Serializable {
 
-    private UUID id;
+    private Long id;
 
     private String name;
 
     private String country;
 
     private List<Team> teams;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EuropeChampionsLeague that)) return false;
+        return Objects.equals(getName(), that.getName()) && Objects.equals(getCountry(), that.getCountry());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getName(), getCountry());
+    }
 }

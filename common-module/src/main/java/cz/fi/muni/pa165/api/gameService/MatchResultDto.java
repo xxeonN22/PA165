@@ -6,22 +6,20 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 public class MatchResultDto {
 
     @NotNull
-    @Schema(description = "ID of the match result", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the match result", example = "1")
+    private Long id;
 
     @NotNull
-    @Schema(description = "ID of the match", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
+    @Schema(description = "ID of the match", example = "1")
     private Integer teamOneScore;
 
     @NotNull
-    @Schema(description = "ID of the match", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
+    @Schema(description = "ID of the match", example = "1")
     private Integer teamTwoScore;
 
     @NotNull
