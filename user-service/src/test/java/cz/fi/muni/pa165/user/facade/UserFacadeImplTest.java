@@ -14,8 +14,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -79,7 +77,7 @@ class UserFacadeImplTest {
 
     @Test
     void update_validRequest_updatesUserAndReturnsDto() {
-        UUID userId = TestDataFactory.DEFAULT_ID;
+        Long userId = TestDataFactory.DEFAULT_ID;
         UserUpdateRequestDto updateDto = TestDataFactory.createUpdateUserRequestDto();
         User updatedUser = TestDataFactory.createUserEntity();
         updatedUser.setId(userId);

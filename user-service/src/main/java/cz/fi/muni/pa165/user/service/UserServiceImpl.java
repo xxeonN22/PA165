@@ -10,8 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
-
 @Slf4j
 @Service
 public class UserServiceImpl implements UserService {
@@ -26,7 +24,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User findById(UUID id) {
+    public User findById(Long id) {
         log.info("[UserService] Finding user with ID: {}", id);
         return userRepository.findById(id)
                 .orElseThrow(() -> {
@@ -43,11 +41,9 @@ public class UserServiceImpl implements UserService {
             throw new ConflictException("User with email " + user.getEmail() + " already exists");
         }
 
-        UUID id = UUID.randomUUID();
-        user.setId(id);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
-        log.info("[UserService] User registered successfully with ID: {}", id);
+        log.info("[UserService] User registered successfully");
         return user;
     }
 
@@ -70,7 +66,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User update(UUID id, User updatedUser) {
+    public User update(Long id, User updatedUser) {
         log.info("[UserService] Updating user with ID: {}", id);
         if (userRepository.findById(id).isEmpty()) {
             log.warn("[UserService] Update failed. User with ID {} not found", id);

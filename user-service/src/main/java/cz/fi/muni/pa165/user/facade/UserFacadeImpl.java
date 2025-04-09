@@ -11,8 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
-
 @Slf4j
 @Service
 public class UserFacadeImpl implements UserFacade {
@@ -49,13 +47,13 @@ public class UserFacadeImpl implements UserFacade {
     }
 
     @Override
-    public UserResponseDto getById(UUID id) {
+    public UserResponseDto getById(Long id) {
         log.info("[UserFacade] - Fetching user by id: {}", id);
         return mapper.toDto(userService.findById(id));
     }
 
     @Override
-    public UserResponseDto update(UUID id, UserUpdateRequestDto dto) {
+    public UserResponseDto update(Long id, UserUpdateRequestDto dto) {
         log.info("[UserFacade] - Updating user with id: {}", id);
         User user = mapper.toEntity(dto);
         user.setId(id);

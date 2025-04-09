@@ -22,8 +22,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
-
 @Slf4j
 @Validated
 @RestController
@@ -73,7 +71,7 @@ public class UserController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{userId}")
     public ResponseEntity<ApiResponseDto<UserResponseDto>> getUser(
-            @Parameter(description = "User ID") @PathVariable UUID userId) {
+            @Parameter(description = "User ID") @PathVariable Long userId) {
         log.info("[UserController] GET /users/{} - Retrieving user", userId);
         UserResponseDto user = userFacade.getById(userId);
         log.debug("[UserController] User found: {}", user);
@@ -86,7 +84,7 @@ public class UserController {
     @ApiModificationResponses
     @PutMapping("/{userId}")
     public ResponseEntity<ApiResponseDto<UserResponseDto>> update(
-            @Parameter(description = "User ID") @PathVariable UUID userId,
+            @Parameter(description = "User ID") @PathVariable Long userId,
             @Valid @RequestBody UserUpdateRequestDto dto) {
         log.info("[UserController] PUT /users/{} - Attempting to update user", userId);
         UserResponseDto updated = userFacade.update(userId, dto);

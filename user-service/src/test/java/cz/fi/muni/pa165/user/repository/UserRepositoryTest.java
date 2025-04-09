@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,7 +38,7 @@ class UserRepositoryTest {
 
     @Test
     void findById_userDoesNotExist_returnsEmptyOptional() {
-        UUID unknownId = UUID.randomUUID();
+        Long unknownId = 650L;
 
         Optional<User> result = userRepository.findById(unknownId);
 
@@ -78,7 +77,7 @@ class UserRepositoryTest {
     @Test
     void save_newUser_canBeRetrieved() {
         User newUser = User.builder()
-                .id(UUID.randomUUID())
+                .id(2L)
                 .firstName("New")
                 .lastName("User")
                 .userName("newuser")

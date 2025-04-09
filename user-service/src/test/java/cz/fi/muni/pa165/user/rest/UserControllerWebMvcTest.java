@@ -19,7 +19,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,7 +39,7 @@ class UserControllerWebMvcTest {
 
     @Test
     void getUser_userExists_returnsUserResponseDto() throws Exception {
-        UUID id = TestDataFactory.DEFAULT_ID;
+        Long id = TestDataFactory.DEFAULT_ID;
         UserResponseDto expectedResponse = TestDataFactory.createUserResponseDto();
 
         Mockito.when(userFacade.getById(id)).thenReturn(expectedResponse);
@@ -59,7 +58,7 @@ class UserControllerWebMvcTest {
 
     @Test
     void getUser_userNotFound_returnsNotFound() throws Exception {
-        UUID id = UUID.randomUUID();
+        Long id = 2L;
         Mockito.when(userFacade.getById(id))
                 .thenThrow(new ResourceNotFoundException("User with ID " + id + " not found."));
 
@@ -135,7 +134,7 @@ class UserControllerWebMvcTest {
 
     @Test
     void update_validRequest_returnsUpdatedUser() throws Exception {
-        UUID userId = TestDataFactory.DEFAULT_ID;
+        Long userId = TestDataFactory.DEFAULT_ID;
         UserUpdateRequestDto request = TestDataFactory.createUpdateUserRequestDto();
         UserResponseDto updatedResponse = TestDataFactory.createUserResponseDto();
         updatedResponse.setFirstName("Johnny");
