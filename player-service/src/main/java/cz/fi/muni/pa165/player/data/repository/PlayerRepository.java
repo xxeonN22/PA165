@@ -8,9 +8,9 @@ import java.util.*;
 @Repository
 public class PlayerRepository {
 
-    private final Map<UUID, Player> players = new HashMap<>();
+    private final Map<Long, Player> players = new HashMap<>();
 
-    public Optional<Player> findById(UUID id) {
+    public Optional<Player> findById(Long id) {
         return Optional.ofNullable(players.get(id));
     }
 
@@ -22,18 +22,18 @@ public class PlayerRepository {
         players.put(player.getId(), player);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         players.remove(id);
     }
 
-    public List<Player> findByTeamId(UUID teamId) {
+    public List<Player> findByTeamId(Long teamId) {
         return players.values().stream()
                 .filter(player -> player.getTeam() != null && player.getTeam().getId().equals(teamId))
                 .toList();
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public boolean existsById(UUID id) {
+    public boolean existsById(Long id) {
         return players.containsKey(id);
     }
 }

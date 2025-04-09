@@ -11,14 +11,12 @@ import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 
-import java.util.UUID;
-
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_PLAYER_ID = UUID.fromString("d290f1ee-6c54-4b01-90e6-d701748f0851");
-    public static final UUID DEFAULT_TEAM_ID = UUID.fromString("a510c1c2-3a42-4ed4-94c4-93c9d3a45c3f");
-    public static final UUID DEFAULT_MANAGER_ID = UUID.fromString("e112ce8e-0c5e-4f01-851a-3387ea7f8f60");
-    public static final UUID DEFAULT_LEAGUE_ID = UUID.fromString("b110d7e2-5db7-4c0b-b3e2-c8327b4ffcad");
+    public static final Long DEFAULT_PLAYER_ID = 1L;
+    public static final Long DEFAULT_TEAM_ID = 2L;
+    public static final Long DEFAULT_MANAGER_ID = 3L;
+    public static final Long DEFAULT_LEAGUE_ID = 4L;
 
     public static Player createPlayerEntity() {
         return Player.builder()
@@ -32,7 +30,7 @@ public class TestDataFactory {
                 .build();
     }
 
-    public static Player createPlayerEntityWithId(UUID id) {
+    public static Player createPlayerEntityWithId(Long id) {
         return createPlayerEntity().toBuilder().id(id).build();
     }
 
@@ -51,6 +49,18 @@ public class TestDataFactory {
                 .id(DEFAULT_PLAYER_ID)
                 .firstName("Connor")
                 .lastName("McDavid")
+                .marketValue(9.5f)
+                .position(PlayerPosition.FORWARD)
+                .strength(92)
+                .team(createTeamSimpleResponseDto())
+                .build();
+    }
+
+    public static PlayerResponseDto createPlayerResponseDtoWith(Long id, String firstName, String lastName) {
+        return PlayerResponseDto.builder()
+                .id(id)
+                .firstName(firstName)
+                .lastName(lastName)
                 .marketValue(9.5f)
                 .position(PlayerPosition.FORWARD)
                 .strength(92)

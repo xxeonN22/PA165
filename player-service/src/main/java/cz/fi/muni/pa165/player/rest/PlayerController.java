@@ -20,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -50,7 +49,7 @@ public class PlayerController {
     @ApiModificationResponses
     @PutMapping("/{playerId}")
     public ResponseEntity<ApiResponseDto<PlayerResponseDto>> update(
-            @Parameter(description = "Player ID", required = true) @PathVariable UUID playerId,
+            @Parameter(description = "Player ID", required = true) @PathVariable Long playerId,
             @Valid @RequestBody UpsertPlayerRequestDto dto) {
         log.info("[PlayerController] PUT /players/{} - Updating player", playerId);
         PlayerResponseDto response = playerFacade.update(playerId, dto);
@@ -62,7 +61,7 @@ public class PlayerController {
     @ApiDeleteResponses
     @DeleteMapping("/{playerId}")
     public ResponseEntity<Void> delete(
-            @Parameter(description = "Player ID", required = true) @PathVariable UUID playerId) {
+            @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {
         log.info("[PlayerController] DELETE /players/{} - Deleting player", playerId);
         playerFacade.delete(playerId);
         return ResponseEntity.noContent().build();
@@ -74,7 +73,7 @@ public class PlayerController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{playerId}")
     public ResponseEntity<ApiResponseDto<PlayerResponseDto>> getById(
-            @Parameter(description = "Player ID", required = true) @PathVariable UUID playerId) {
+            @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {
         log.info("[PlayerController] GET /players/{} - Retrieving player", playerId);
         PlayerResponseDto response = playerFacade.findById(playerId);
         return ResponseEntity.ok(ApiResponseDto.ok("Player retrieved successfully", response));
@@ -97,7 +96,7 @@ public class PlayerController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/team/{teamId}")
     public ResponseEntity<ApiResponseDto<List<PlayerResponseDto>>> getByTeam(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
         log.info("[PlayerController] GET /players/team/{} - Retrieving players for team", teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Players by team retrieved", playerFacade.findByTeamId(teamId)));
     }

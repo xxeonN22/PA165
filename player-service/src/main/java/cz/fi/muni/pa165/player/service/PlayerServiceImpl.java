@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -21,15 +20,16 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public Player create(Player player) {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         player.setId(id);
+
         playerRepository.save(player);
-        log.info("[PlayerService] Player created with ID: {}", id);
+        log.info("[PlayerService] Player created");
         return player;
     }
 
     @Override
-    public Player update(UUID id, Player updatedPlayer) {
+    public Player update(Long id, Player updatedPlayer) {
         if (!playerRepository.existsById(id)) {
             log.warn("[PlayerService] Update failed. Player with ID {} not found", id);
             throw new ResourceNotFoundException("Player not found with ID: " + id);
@@ -41,7 +41,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public Player findById(UUID id) {
+    public Player findById(Long id) {
         log.info("[PlayerService] Finding player with ID: {}", id);
         return playerRepository.findById(id)
                 .orElseThrow(() -> {
@@ -57,7 +57,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         if (!playerRepository.existsById(id)) {
             log.warn("[PlayerService] Delete failed. Player with ID {} not found", id);
             throw new ResourceNotFoundException("Player with ID " + id + " not found.");
@@ -67,7 +67,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public List<Player> findByTeamId(UUID teamId) {
+    public List<Player> findByTeamId(Long teamId) {
         log.info("[PlayerService] Retrieving players for team ID: {}", teamId);
         return playerRepository.findByTeamId(teamId);
     }

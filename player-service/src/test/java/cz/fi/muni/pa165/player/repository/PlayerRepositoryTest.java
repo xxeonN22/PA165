@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -36,7 +35,7 @@ class PlayerRepositoryTest {
     void findAll_playersExist_returnsAllPlayers() {
         Player player1 = TestDataFactory.createPlayerEntity();
         Player player2 = TestDataFactory.createPlayerEntity().toBuilder()
-                .id(UUID.randomUUID())
+                .id(100L)
                 .firstName("Leon")
                 .lastName("Draisaitl")
                 .build();
@@ -63,7 +62,7 @@ class PlayerRepositoryTest {
 
     @Test
     void findById_nonExistingPlayer_returnsEmpty() {
-        Optional<Player> result = playerRepository.findById(UUID.randomUUID());
+        Optional<Player> result = playerRepository.findById(100L);
 
         assertThat(result).isEmpty();
     }
@@ -91,7 +90,7 @@ class PlayerRepositoryTest {
 
     @Test
     void existsById_nonExistingPlayer_returnsFalse() {
-        boolean exists = playerRepository.existsById(UUID.randomUUID());
+        boolean exists = playerRepository.existsById(100L);
 
         assertThat(exists).isFalse();
     }
@@ -109,7 +108,7 @@ class PlayerRepositoryTest {
 
     @Test
     void findByTeamId_teamHasNoPlayers_returnsEmptyList() {
-        List<Player> players = playerRepository.findByTeamId(UUID.randomUUID());
+        List<Player> players = playerRepository.findByTeamId(100L);
 
         assertThat(players).isEmpty();
     }

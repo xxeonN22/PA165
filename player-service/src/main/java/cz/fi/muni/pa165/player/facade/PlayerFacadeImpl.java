@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -36,7 +35,7 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public PlayerResponseDto update(UUID id, UpsertPlayerRequestDto dto) {
+    public PlayerResponseDto update(Long id, UpsertPlayerRequestDto dto) {
         log.info("[PlayerFacade] - Updating player with ID: {}", id);
         Player updatedPlayer = mapper.toModel(dto);
         Player updated = playerService.update(id, updatedPlayer);
@@ -46,7 +45,7 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public PlayerResponseDto findById(UUID id) {
+    public PlayerResponseDto findById(Long id) {
         log.info("[PlayerFacade] - Finding player with ID: {}", id);
         return mapper.toDto(playerService.findById(id));
     }
@@ -60,14 +59,14 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("[PlayerFacade] - Deleting player with ID: {}", id);
         playerService.delete(id);
         log.debug("[PlayerFacade] - Player with ID {} deleted", id);
     }
 
     @Override
-    public List<PlayerResponseDto> findByTeamId(UUID teamId) {
+    public List<PlayerResponseDto> findByTeamId(Long teamId) {
         log.info("[PlayerFacade] - Retrieving players by team ID: {}", teamId);
         return playerService.findByTeamId(teamId).stream()
                 .map(mapper::toDto)
