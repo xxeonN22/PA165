@@ -22,7 +22,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 public class BudgetServiceImplTest {
@@ -40,13 +39,13 @@ public class BudgetServiceImplTest {
     private BudgetServiceImpl budgetService;
 
     private Budget budget;
-    private UUID budgetId;
-    private UUID teamId;
+    private Long budgetId;
+    private Long teamId;
 
     @BeforeEach
     void setUp() {
-        teamId = UUID.randomUUID();
-        budgetId = UUID.randomUUID();
+        teamId = 10L;
+        budgetId = 1L;
         budget = Budget.builder()
                 .id(budgetId)
                 .teamId(teamId)
@@ -174,10 +173,10 @@ public class BudgetServiceImplTest {
 
     @Test
     void transferFunds_success() {
-        UUID fromId = UUID.randomUUID();
-        UUID toId = UUID.randomUUID();
-        Budget fromBudget = Budget.builder().id(UUID.randomUUID()).teamId(fromId).amount(1_000_000f).build();
-        Budget toBudget = Budget.builder().id(UUID.randomUUID()).teamId(toId).amount(500_000f).build();
+        Long fromId = 2L;
+        Long toId = 3L;
+        Budget fromBudget = Budget.builder().id(4L).teamId(fromId).amount(1_000_000f).build();
+        Budget toBudget = Budget.builder().id(5L).teamId(toId).amount(500_000f).build();
 
         when(budgetRepository.findByTeamId(fromId)).thenReturn(Optional.of(fromBudget));
         when(budgetRepository.findByTeamId(toId)).thenReturn(Optional.of(toBudget));
@@ -197,8 +196,8 @@ public class BudgetServiceImplTest {
 
     @Test
     void transferFunds_insufficientFunds_throwsException() {
-        UUID fromId = UUID.randomUUID();
-        UUID toId = UUID.randomUUID();
+        Long fromId = 6L;
+        Long toId = 7L;
         Budget fromBudget = Budget.builder().teamId(fromId).amount(100_000f).build();
         Budget toBudget = Budget.builder().teamId(toId).amount(100_000f).build();
 

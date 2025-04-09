@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -33,15 +32,16 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Override
     public Budget create(Budget budget) {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         budget.setId(id);
+
         budgetRepository.save(budget);
-        log.info("[BudgetService] Budget created with ID: {}", id);
+        log.info("[BudgetService] Budget created");
         return budget;
     }
 
     @Override
-    public Budget update(UUID id, Budget updatedBudget) {
+    public Budget update(Long id, Budget updatedBudget) {
         if (budgetRepository.findById(id).isEmpty()) {
             log.warn("[BudgetService] Update failed. Budget with ID {} not found", id);
             throw new ResourceNotFoundException("Budget not found with ID: " + id);
@@ -53,7 +53,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget findById(UUID id) {
+    public Budget findById(Long id) {
         log.info("[BudgetService] Finding budget with ID: {}", id);
         return budgetRepository.findById(id)
                 .orElseThrow(() -> {
@@ -63,7 +63,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget findByTeamId(UUID teamId) {
+    public Budget findByTeamId(Long teamId) {
         log.info("[BudgetService] Finding budget for team ID: {}", teamId);
         return budgetRepository.findByTeamId(teamId)
                 .orElseThrow(() -> {
@@ -79,7 +79,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         if (budgetRepository.findById(id).isEmpty()) {
             log.warn("[BudgetService] Delete failed. Budget with ID {} not found", id);
             throw new ResourceNotFoundException("Budget with ID " + id + " not found.");
@@ -90,7 +90,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget deduct(UUID teamId, UpdateBudgetRequestDto dto) {
+    public Budget deduct(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
@@ -104,7 +104,6 @@ public class BudgetServiceImpl implements BudgetService {
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(teamId)
                 .toTeamId(null)
                 .amount(amount)
@@ -116,7 +115,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget add(UUID teamId, UpdateBudgetRequestDto dto) {
+    public Budget add(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
@@ -126,7 +125,6 @@ public class BudgetServiceImpl implements BudgetService {
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(null)
                 .toTeamId(teamId)
                 .amount(amount)
@@ -156,7 +154,6 @@ public class BudgetServiceImpl implements BudgetService {
         budgetRepository.save(to);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(dto.getFromTeamId())
                 .toTeamId(dto.getToTeamId())
                 .amount(amount)

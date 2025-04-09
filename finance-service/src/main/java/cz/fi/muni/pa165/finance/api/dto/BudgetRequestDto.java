@@ -4,8 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,8 +14,8 @@ import java.util.UUID;
 public class BudgetRequestDto {
 
     @NotNull(message = "Associated team ID is required")
-    @Schema(description = "Team ID this budget belongs to", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID teamId;
+    @Schema(description = "Team ID this budget belongs to", example = "1")
+    private Long teamId;
 
     @NotNull(message = "Budget amount is required")
     @Schema(description = "Current budget amount", example = "1250000.0")

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
@@ -50,7 +49,7 @@ class TransactionServiceImplTest {
 
     @Test
     void findById_nonExistentTransaction_throwsException() {
-        UUID nonExistentId = UUID.randomUUID();
+        Long nonExistentId = 999L;
 
         assertThatThrownBy(() -> transactionService.findById(nonExistentId))
                 .isInstanceOf(ResourceNotFoundException.class)
@@ -61,8 +60,8 @@ class TransactionServiceImplTest {
     void findAll_returnsAllTransactions() {
         Transaction tx1 = TransactionTestDataFactory.createTransaction();
         Transaction tx2 = TransactionTestDataFactory.createTransaction();
-        tx2.setId(UUID.randomUUID());
-        tx2.setAmount(123000f);
+        tx2.setId(2L);
+        tx2.setAmount(123_000f);
         tx2.setTimestamp(Instant.now().minus(1, ChronoUnit.DAYS));
 
         transactionRepository.save(tx1);
@@ -85,7 +84,7 @@ class TransactionServiceImplTest {
 
     @Test
     void delete_nonExistentTransaction_throwsException() {
-        UUID nonExistentId = UUID.randomUUID();
+        Long nonExistentId = 999L;
 
         assertThatThrownBy(() -> transactionService.delete(nonExistentId))
                 .isInstanceOf(ResourceNotFoundException.class)

@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,16 +15,16 @@ import java.util.UUID;
 public class TransactionRequestDto {
 
     @NotNull(message = "Source team ID is required")
-    @Schema(description = "ID of the team sending the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID fromTeamId;
+    @Schema(description = "ID of the team sending the funds", example = "1")
+    private Long fromTeamId;
 
     @NotNull(message = "Target team ID is required")
-    @Schema(description = "ID of the team receiving the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID toTeamId;
+    @Schema(description = "ID of the team receiving the funds", example = "2")
+    private Long toTeamId;
 
     @NotNull(message = "Player ID is required")
-    @Schema(description = "ID of the player involved in the transfer", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID playerId;
+    @Schema(description = "ID of the player involved in the transfer", example = "3")
+    private Long playerId;
 
     @NotNull(message = "Transfer amount is required")
     @Schema(description = "Amount of money transferred", example = "250000.0")

@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.finance.data.model;
 import lombok.*;
 
 import java.io.Serializable;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -11,12 +11,22 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @ToString
-@EqualsAndHashCode(of = "id")
 public class Budget implements Serializable {
 
-    private UUID id;
+    private Long id;
 
-    private UUID teamId;
+    private Long teamId;
 
     private Float amount;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Budget budget)) return false;
+        return Objects.equals(getTeamId(), budget.getTeamId()) && Objects.equals(getAmount(), budget.getAmount());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getTeamId(), getAmount());
+    }
 }

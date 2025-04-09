@@ -1,7 +1,8 @@
-package cz.fi.muni.pa165.finance.data.repository;
+package cz.fi.muni.pa165.finance.repository;
 
 import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,7 +12,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,10 +26,10 @@ class TransactionRepositoryTest {
     void setUp() {
         repository = new TransactionRepository();
         transaction = Transaction.builder()
-                .id(UUID.randomUUID())
-                .fromTeamId(UUID.randomUUID())
-                .toTeamId(UUID.randomUUID())
-                .playerId(UUID.randomUUID())
+                .id(1L)
+                .fromTeamId(2L)
+                .toTeamId(3L)
+                .playerId(4L)
                 .amount(300_000f)
                 .transferType(TransferType.TRANSFER_IN)
                 .timestamp(Instant.now(Clock.systemUTC()))
@@ -47,7 +47,7 @@ class TransactionRepositoryTest {
 
     @Test
     void findById_nonExistingId_returnsEmpty() {
-        Optional<Transaction> found = repository.findById(UUID.randomUUID());
+        Optional<Transaction> found = repository.findById(99L);
 
         assertThat(found).isEmpty();
     }
