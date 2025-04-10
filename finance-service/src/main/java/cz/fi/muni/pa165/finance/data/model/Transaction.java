@@ -5,8 +5,7 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.time.Instant;
-
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -14,20 +13,30 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @ToString
-@EqualsAndHashCode(of = "id")
 public class Transaction implements Serializable {
 
-    private UUID id;
+    private Long id;
 
-    private UUID fromTeamId;
+    private Long fromTeamId;
 
-    private UUID toTeamId;
+    private Long toTeamId;
 
-    private UUID playerId;
+    private Long playerId;
 
     private Float amount;
 
     private TransferType transferType;
 
     private Instant timestamp;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Transaction that)) return false;
+        return Objects.equals(getFromTeamId(), that.getFromTeamId()) && Objects.equals(getToTeamId(), that.getToTeamId()) && Objects.equals(getPlayerId(), that.getPlayerId()) && Objects.equals(getAmount(), that.getAmount()) && getTransferType() == that.getTransferType();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getFromTeamId(), getToTeamId(), getPlayerId(), getAmount(), getTransferType());
+    }
 }

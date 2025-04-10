@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.player.facade;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.mappers.PlayerMapper;
@@ -13,9 +14,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,7 +37,7 @@ class PlayerFacadeImplTest {
     void create_validRequest_returnsResponse() {
         UpsertPlayerRequestDto requestDto = TestDataFactory.createPlayerRequestDto();
         Player playerEntity = TestDataFactory.createPlayerEntity();
-        Player createdPlayer = TestDataFactory.createPlayerEntityWithId(UUID.randomUUID());
+        Player createdPlayer = TestDataFactory.createPlayerEntityWithId(100L);
         PlayerResponseDto responseDto = TestDataFactory.createPlayerResponseDto();
 
         when(playerMapper.toModel(requestDto)).thenReturn(playerEntity);
@@ -50,7 +52,7 @@ class PlayerFacadeImplTest {
 
     @Test
     void update_validRequest_returnsUpdatedResponse() {
-        UUID playerId = UUID.randomUUID();
+        Long playerId = 100L;
         UpsertPlayerRequestDto requestDto = TestDataFactory.createPlayerRequestDto();
         Player playerEntity = TestDataFactory.createPlayerEntityWithId(playerId);
         PlayerResponseDto responseDto = TestDataFactory.createPlayerResponseDto();
@@ -66,7 +68,7 @@ class PlayerFacadeImplTest {
 
     @Test
     void findById_existingPlayer_returnsResponseDto() {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
         Player player = TestDataFactory.createPlayerEntity();
         PlayerResponseDto dto = TestDataFactory.createPlayerResponseDto();
 
@@ -80,15 +82,16 @@ class PlayerFacadeImplTest {
 
     @Test
     void findAll_returnsMappedList() {
-        Player p1 = TestDataFactory.createPlayerEntity();
-        Player p2 = TestDataFactory.createPlayerEntityWithId(UUID.randomUUID());
+        Player p1 = TestDataFactory.createPlayerEntityWithId(1L);
+        Player p2 = TestDataFactory.createPlayerEntityWithId(100L);
 
-        PlayerResponseDto dto1 = TestDataFactory.createPlayerResponseDto();
-        PlayerResponseDto dto2 = TestDataFactory.createPlayerResponseDto().toBuilder().id(p2.getId()).firstName("Leon").lastName("Draisaitl").build();
+        PlayerResponseDto dto1 = TestDataFactory.createPlayerResponseDtoWith(1L, "Connor", "McDavid");
+        PlayerResponseDto dto2 = TestDataFactory.createPlayerResponseDtoWith(100L, "Leon", "Draisaitl");
 
         when(playerService.findAll()).thenReturn(List.of(p1, p2));
-        when(playerMapper.toDto(p1)).thenReturn(dto1);
-        when(playerMapper.toDto(p2)).thenReturn(dto2);
+
+        when(playerMapper.toDto(argThat(p -> p != null && p.getId().equals(1L)))).thenReturn(dto1);
+        when(playerMapper.toDto(argThat(p -> p != null && p.getId().equals(100L)))).thenReturn(dto2);
 
         List<PlayerResponseDto> result = playerFacade.findAll();
 
@@ -97,7 +100,7 @@ class PlayerFacadeImplTest {
 
     @Test
     void delete_existingPlayer_deletesSuccessfully() {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
 
         playerFacade.delete(id);
 
@@ -106,7 +109,7 @@ class PlayerFacadeImplTest {
 
     @Test
     void findByTeamId_existingTeam_returnsPlayers() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
         Player p1 = TestDataFactory.createPlayerEntity();
         PlayerResponseDto dto = TestDataFactory.createPlayerResponseDto();
 

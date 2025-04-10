@@ -3,7 +3,6 @@ package cz.fi.muni.pa165.game.facade;
 import cz.fi.muni.pa165.game.api.dto.*;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Facade interface for handling game-related operations such as scheduling, updating results,
@@ -14,10 +13,10 @@ public interface GameFacade {
     /**
      * Retrieves detailed information about a game by its ID.
      *
-     * @param id the UUID of the game
+     * @param id the ID of the game
      * @return the game details
      */
-    GameDetailResponseDto findById(UUID id);
+    GameDetailResponseDto findById(Long id);
 
     /**
      * Retrieves a list of all game summaries.
@@ -37,26 +36,26 @@ public interface GameFacade {
     /**
      * Updates the result of an existing match.
      *
-     * @param id  the UUID of the match
+     * @param id  the ID of the match
      * @param dto the result update request
      * @return updated summary of the game
      */
-    GameDetailResponseDto updateGameResult(UUID id, UpdateResultRequestDto dto);
+    GameDetailResponseDto updateGameResult(Long id, UpdateResultRequestDto dto);
 
     /**
      * Deletes a game by its ID.
      *
-     * @param id the UUID of the game to delete
+     * @param id the ID of the game to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 
     /**
      * Retrieves the game history for a specific team.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return list of detailed past games for the team
      */
-    List<GameDetailResponseDto> findGameHistoryByTeamId(UUID teamId);
+    List<GameDetailResponseDto> findGameHistoryByTeamId(Long teamId);
 
     /**
      * Generates a full schedule of matches based on league and season info.
@@ -69,19 +68,19 @@ public interface GameFacade {
     /**
      * Retrieves game summaries for a given league and season year.
      *
-     * @param leagueId   the UUID of the league
+     * @param leagueId   the ID of the league
      * @param seasonYear the season year (e.g. 2025)
      * @return list of game summaries
      */
-    List<GameDetailResponseDto> findGameSummariesByLeagueAndSeason(UUID leagueId, int seasonYear);
+    List<GameDetailResponseDto> findGameSummariesByLeagueAndSeason(Long leagueId, int seasonYear);
 
     /**
      * Simulates the result of a match using predefined rules or randomization.
      *
-     * @param matchId the UUID of the match to simulate
+     * @param matchId the ID of the match to simulate
      * @return the simulated match result with full details
      */
-    GameDetailResponseDto simulateMatch(UUID matchId);
+    GameDetailResponseDto simulateMatch(Long matchId);
 
     /**
      * Retrieves upcoming matches for a specific team.

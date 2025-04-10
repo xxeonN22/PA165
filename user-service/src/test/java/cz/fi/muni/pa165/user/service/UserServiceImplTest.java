@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,7 +51,7 @@ class UserServiceImplTest {
 
     @Test
     void findById_userDoesNotExist_throwsException() {
-        UUID unknownId = UUID.randomUUID();
+        Long unknownId = 1000L;
         when(userRepository.findById(unknownId)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> userService.findById(unknownId));
@@ -61,7 +60,6 @@ class UserServiceImplTest {
     @Test
     void register_newUser_savesAndReturnsUserWithId() {
         User newUser = TestDataFactory.createUserEntity();
-        newUser.setId(null);
 
         when(userRepository.existsByEmail(newUser.getEmail())).thenReturn(false);
         when(passwordEncoder.encode(newUser.getPassword())).thenReturn("encodedPassword");
@@ -125,7 +123,7 @@ class UserServiceImplTest {
 
     @Test
     void update_userDoesNotExist_throwsResourceNotFoundException() {
-        UUID unknownId = UUID.randomUUID();
+        Long unknownId = 1000L;
         User updated = TestDataFactory.createUserEntity();
         updated.setId(unknownId);
 

@@ -5,7 +5,6 @@ import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Service interface for handling core business logic related to team budgets.
@@ -28,7 +27,7 @@ public interface BudgetService {
      * @param updatedBudget the updated budget entity
      * @return the updated budget
      */
-    Budget update(UUID id, Budget updatedBudget);
+    Budget update(Long id, Budget updatedBudget);
 
     /**
      * Finds a budget by its unique ID.
@@ -36,15 +35,15 @@ public interface BudgetService {
      * @param id the ID of the budget
      * @return the found budget
      */
-    Budget findById(UUID id);
+    Budget findById(Long id);
 
     /**
      * Finds a budget by the team ID.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return the budget assigned to the team
      */
-    Budget findByTeamId(UUID teamId);
+    Budget findByTeamId(Long teamId);
 
     /**
      * Retrieves all budgets.
@@ -58,7 +57,7 @@ public interface BudgetService {
      *
      * @param id the ID of the budget to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 
     /**
      * Deducts a specific amount from a team's budget.
@@ -67,7 +66,7 @@ public interface BudgetService {
      * @param dto    the deduction request
      * @return the updated budget after deduction
      */
-    Budget deduct(UUID teamId, UpdateBudgetRequestDto dto);
+    Budget deduct(Long teamId, UpdateBudgetRequestDto dto);
 
     /**
      * Adds a specific amount to a team's budget.
@@ -76,7 +75,7 @@ public interface BudgetService {
      * @param dto    the addition request
      * @return the updated budget after addition
      */
-    Budget add(UUID teamId, UpdateBudgetRequestDto dto);
+    Budget add(Long teamId, UpdateBudgetRequestDto dto);
 
     /**
      * Transfers funds between two team budgets.

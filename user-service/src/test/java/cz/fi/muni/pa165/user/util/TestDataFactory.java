@@ -7,11 +7,9 @@ import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 import cz.fi.muni.pa165.user.data.model.User;
 
-import java.util.UUID;
-
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_ID = UUID.fromString("5a3dcd79-e191-4fee-b74e-2b956b9a0823");
+    public static final Long DEFAULT_ID = 1L;
 
     public static User createUserEntity() {
         return User.builder()
@@ -27,7 +25,7 @@ public class TestDataFactory {
 
     public static User createAdminUserEntity() {
         return User.builder()
-                .id(UUID.randomUUID())
+                .id(2L)
                 .firstName("Alice")
                 .lastName("Wonderland")
                 .userName("alice.admin")

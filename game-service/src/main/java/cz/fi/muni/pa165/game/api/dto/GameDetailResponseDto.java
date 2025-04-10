@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -15,8 +14,8 @@ import java.util.UUID;
 @Schema(description = "Detailed response of a game with minimal nested info")
 public class GameDetailResponseDto {
 
-    @Schema(description = "Unique game identifier", example = "123e4567-e89b-12d3-a456-426614174000")
-    private UUID id;
+    @Schema(description = "Unique game identifier", example = "1")
+    private Long id;
 
     @Schema(description = "Season year of the game", example = "2025")
     private int seasonYear;

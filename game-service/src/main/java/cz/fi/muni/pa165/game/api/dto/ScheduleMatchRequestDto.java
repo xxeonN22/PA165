@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -17,19 +16,19 @@ import java.util.UUID;
 public class ScheduleMatchRequestDto {
 
     @NotNull(message = "First team ID is required")
-    @Schema(description = "UUID of the first team", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID firstTeamId;
+    @Schema(description = "ID of the first team", example = "1")
+    private Long firstTeamId;
 
     @NotNull(message = "Second team ID is required")
-    @Schema(description = "UUID of the second team", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID secondTeamId;
+    @Schema(description = "ID of the second team", example = "2")
+    private Long secondTeamId;
 
     @NotNull(message = "Scheduled time is required")
     @Schema(description = "Date and time of the scheduled match", example = "2025-04-01T15:30:00")
     private LocalDateTime scheduledTime;
 
-    @Schema(description = "Optional league ID", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID leagueId;
+    @Schema(description = "Optional league ID", example = "3")
+    private Long leagueId;
 
     @Schema(description = "Optional season year", example = "2025")
     private Integer seasonYear;

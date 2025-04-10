@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -19,8 +19,8 @@ import java.util.UUID;
 public class EuropeChampionsLeagueDto {
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "ID of the europe champions league", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the europe champions league", example = "1")
+    private Long id;
 
     @NotBlank(message = "League name is required")
     @Schema(description = "Name of the league", example = "Tipsport Extraliga")
@@ -34,4 +34,15 @@ public class EuropeChampionsLeagueDto {
     @NotNull(message = "List of teams must not be null")
     @Schema(description = "List of teams participating in this league (can be empty)")
     private List<TeamSimpleResponseDto> teams;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EuropeChampionsLeagueDto that)) return false;
+        return Objects.equals(getName(), that.getName()) && Objects.equals(getCountry(), that.getCountry());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getName(), getCountry());
+    }
 }

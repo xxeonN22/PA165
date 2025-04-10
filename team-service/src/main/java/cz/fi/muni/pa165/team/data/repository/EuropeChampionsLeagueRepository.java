@@ -8,9 +8,9 @@ import java.util.*;
 @Repository
 public class EuropeChampionsLeagueRepository {
 
-    private final Map<UUID, EuropeChampionsLeague> leagues = new HashMap<>();
+    private final Map<Long, EuropeChampionsLeague> leagues = new HashMap<>();
 
-    public Optional<EuropeChampionsLeague> findById(UUID id) {
+    public Optional<EuropeChampionsLeague> findById(Long id) {
         return Optional.ofNullable(leagues.get(id));
     }
 
@@ -22,7 +22,7 @@ public class EuropeChampionsLeagueRepository {
         leagues.put(league.getId(), league);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         leagues.remove(id);
     }
 }

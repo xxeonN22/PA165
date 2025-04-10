@@ -13,7 +13,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -49,7 +48,7 @@ class TransactionControllerWebMvcTest {
 
     @Test
     void getById_existingId_returnsTransaction() throws Exception {
-        UUID id = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
+        Long id = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
         TransactionDto response = TransactionTestDataFactory.createTransactionDto();
 
         when(transactionFacade.findById(id)).thenReturn(response);
@@ -74,7 +73,7 @@ class TransactionControllerWebMvcTest {
 
     @Test
     void delete_existingId_returnsNoContent() throws Exception {
-        UUID id = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
+        Long id = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
 
         mockMvc.perform(delete("/transactions/{id}", id))
                 .andExpect(status().isNoContent());

@@ -20,7 +20,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Validated
@@ -40,7 +39,7 @@ public class GameController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{gameId}")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> getGameById(
-            @Parameter(description = "Game ID") @PathVariable UUID gameId) {
+            @Parameter(description = "Game ID") @PathVariable Long gameId) {
         log.info("[GameController] GET /games/{} - Retrieving game", gameId);
         return ResponseEntity.ok(ApiResponseDto.ok("Game retrieved", gameFacade.findById(gameId)));
     }
@@ -61,7 +60,7 @@ public class GameController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/filter")
     public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getGamesByLeagueAndSeason(
-            @Parameter(description = "League ID") @RequestParam UUID leagueId,
+            @Parameter(description = "League ID") @RequestParam Long leagueId,
             @Parameter(description = "Season year") @RequestParam int seasonYear) {
         log.info("[GameController] GET /games/filter?leagueId={}&seasonYear={}", leagueId, seasonYear);
         return ResponseEntity.ok(ApiResponseDto.ok("Games retrieved", gameFacade.findGameSummariesByLeagueAndSeason(leagueId, seasonYear)));
@@ -86,7 +85,7 @@ public class GameController {
     @ApiModificationResponses
     @PutMapping("/{gameId}/result")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> updateGameResult(
-            @Parameter(description = "Game ID") @PathVariable UUID gameId,
+            @Parameter(description = "Game ID") @PathVariable Long gameId,
             @Valid @RequestBody UpdateResultRequestDto dto) {
         log.info("[GameController] PUT /games/{}/result - Updating game result", gameId);
         GameDetailResponseDto updatedGame = gameFacade.updateGameResult(gameId, dto);
@@ -98,7 +97,7 @@ public class GameController {
     @ApiDeleteResponses
     @DeleteMapping("/{gameId}")
     public ResponseEntity<Void> deleteGame(
-            @Parameter(description = "Game ID") @PathVariable UUID gameId) {
+            @Parameter(description = "Game ID") @PathVariable Long gameId) {
         log.info("[GameController] DELETE /games/{} - Deleting game", gameId);
         gameFacade.delete(gameId);
         return ResponseEntity.noContent().build();
@@ -110,7 +109,7 @@ public class GameController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/history")
     public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getMatchHistory(
-            @Parameter(description = "Team ID") @RequestParam UUID teamId) {
+            @Parameter(description = "Team ID") @RequestParam Long teamId) {
         log.info("[GameController] GET /games/history?teamId={} - Retrieving match history", teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Team match history retrieved", gameFacade.findGameHistoryByTeamId(teamId)));
     }
@@ -133,7 +132,7 @@ public class GameController {
     @ApiModificationResponses
     @PostMapping("/{matchId}/simulate")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> simulateMatch(
-            @Parameter(description = "Match ID") @PathVariable UUID matchId) {
+            @Parameter(description = "Match ID") @PathVariable Long matchId) {
         log.info("[GameController] POST /games/{}/simulate - Simulating match", matchId);
         GameDetailResponseDto result = gameFacade.simulateMatch(matchId);
         return ResponseEntity.ok(ApiResponseDto.ok("Match simulated", result));

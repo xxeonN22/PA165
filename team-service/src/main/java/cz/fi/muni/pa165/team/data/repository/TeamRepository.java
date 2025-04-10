@@ -8,9 +8,9 @@ import java.util.*;
 @Repository
 public class TeamRepository {
 
-    private final Map<UUID, Team> teams = new HashMap<>();
+    private final Map<Long, Team> teams = new HashMap<>();
 
-    public Optional<Team> findById(UUID id) {
+    public Optional<Team> findById(Long id) {
         return Optional.ofNullable(teams.get(id));
     }
 
@@ -22,7 +22,7 @@ public class TeamRepository {
         teams.put(team.getId(), team);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         teams.remove(id);
     }
 }

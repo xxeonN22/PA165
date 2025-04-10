@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.Instant;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -18,20 +18,20 @@ import java.util.UUID;
 public class TransactionDto {
 
     @NotNull(message = "Transaction ID is required")
-    @Schema(description = "ID of the transaction", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID id;
+    @Schema(description = "ID of the transaction", example = "1")
+    private Long id;
 
     @NotNull(message = "Source team ID is required")
-    @Schema(description = "ID of the team sending the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID fromTeamId;
+    @Schema(description = "ID of the team sending the funds", example = "1")
+    private Long fromTeamId;
 
     @NotNull(message = "Target team ID is required")
-    @Schema(description = "ID of the team receiving the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID toTeamId;
+    @Schema(description = "ID of the team receiving the funds", example = "1")
+    private Long toTeamId;
 
     @NotNull(message = "Player ID is required")
-    @Schema(description = "ID of the player involved in the transfer", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID playerId;
+    @Schema(description = "ID of the player involved in the transfer", example = "1")
+    private Long playerId;
 
     @NotNull(message = "Transfer amount is required")
     @Schema(description = "Amount of money transferred", example = "250000.0")
@@ -44,4 +44,15 @@ public class TransactionDto {
     @NotNull(message = "Timestamp is required")
     @Schema(description = "Timestamp of the transaction", example = "2025-04-02T15:30:00")
     private Instant timestamp;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TransactionDto that)) return false;
+        return Objects.equals(getFromTeamId(), that.getFromTeamId()) && Objects.equals(getToTeamId(), that.getToTeamId()) && Objects.equals(getPlayerId(), that.getPlayerId()) && Objects.equals(getAmount(), that.getAmount()) && getTransferType() == that.getTransferType();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getFromTeamId(), getToTeamId(), getPlayerId(), getAmount(), getTransferType());
+    }
 }

@@ -7,15 +7,14 @@ import cz.fi.muni.pa165.data.enums.GameResult;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_GAME_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
-    public static final UUID LEAGUE_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
-    public static final UUID FIRST_TEAM_ID = UUID.fromString("33333333-3333-3333-3333-333333333333");
-    public static final UUID SECOND_TEAM_ID = UUID.fromString("44444444-4444-4444-4444-444444444444");
-    public static final UUID PLAYER_ID = UUID.fromString("55555555-5555-5555-5555-555555555555");
+    public static final Long DEFAULT_GAME_ID = 1L;
+    public static final Long LEAGUE_ID = 2L;
+    public static final Long FIRST_TEAM_ID = 3L;
+    public static final Long SECOND_TEAM_ID = 4L;
+    public static final Long PLAYER_ID = 5L;
 
     public static Game createGame() {
         return Game.builder()
@@ -88,7 +87,7 @@ public class TestDataFactory {
                 .build();
     }
 
-    public static RetrieveUpcomingMatchesRequestDto createRetrieveUpcomingMatchesRequestDto(UUID teamId) {
+    public static RetrieveUpcomingMatchesRequestDto createRetrieveUpcomingMatchesRequestDto(Long teamId) {
         return RetrieveUpcomingMatchesRequestDto.builder()
                 .leagueId(LEAGUE_ID)
                 .seasonYear(2025)
@@ -104,7 +103,7 @@ public class TestDataFactory {
 
     public static Schedule createScheduleWithOneGame() {
         return Schedule.builder()
-                .id(UUID.randomUUID())
+                .id(1L)
                 .leagueId(LEAGUE_ID)
                 .seasonYear(2025)
                 .games(List.of(createGame()))

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -20,8 +20,8 @@ import java.util.UUID;
 public class ManagerDto {
 
     @NotNull(message = "Manager ID is required")
-    @Schema(description = "ID of the manager", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the manager", example = "1")
+    private Long id;
 
     @NotBlank(message = "First name is required")
     @Schema(description = "First name of the manager", example = "Samuel")
@@ -46,4 +46,15 @@ public class ManagerDto {
     @Valid
     @Schema(description = "Team managed by this manager (nullable if not assigned yet)")
     private TeamSimpleResponseDto team;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof ManagerDto that)) return false;
+        return Objects.equals(getEmail(), that.getEmail());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getEmail());
+    }
 }

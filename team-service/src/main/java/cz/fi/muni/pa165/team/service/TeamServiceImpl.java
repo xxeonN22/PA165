@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -63,7 +62,9 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("Team with name '" + team.getName() + "' already exists in this league.");
         }
 
-        team.setId(UUID.randomUUID());
+        Long id = 1L;
+        team.setId(id);
+
         team.setPlayers(new ArrayList<>());
         teamRepository.save(team);
         log.info("[TeamService] : Team '{}' created successfully", team.getName());
@@ -71,10 +72,10 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public Team updateTeam(UUID id, Team updatedTeam) {
+    public Team updateTeam(Long id, Team updatedTeam) {
         log.info("[TeamService] : Updating team with ID {}", id);
         Team existing = findById(id);
-        UUID leagueId = existing.getLeague() != null ? existing.getLeague().getId() : null;
+        Long leagueId = existing.getLeague() != null ? existing.getLeague().getId() : null;
 
         boolean nameConflictInLeague = teamRepository.findAll().stream()
                 .filter(other -> !other.getId().equals(id))
@@ -97,7 +98,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public Team findById(UUID id) {
+    public Team findById(Long id) {
         log.info("[TeamService] : Finding team by ID {}", id);
         return teamRepository.findById(id)
                 .orElseThrow(() -> {
@@ -121,7 +122,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public List<Team> findByLeagueId(UUID leagueId) {
+    public List<Team> findByLeagueId(Long leagueId) {
         log.info("[TeamService] : Finding teams by league ID {}", leagueId);
         return teamRepository.findAll().stream()
                 .filter(team -> team.getLeague() != null && team.getLeague().getId().equals(leagueId))
@@ -129,7 +130,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void assignManager(UUID teamId, UUID managerId) {
+    public void assignManager(Long teamId, Long managerId) {
         log.info("[TeamService] : Assigning manager {} to team {}", managerId, teamId);
 
         Team team = findById(teamId);
@@ -162,7 +163,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void removeManager(UUID teamId) {
+    public void removeManager(Long teamId) {
         log.info("[TeamService] : Removing manager from team {}", teamId);
 
         Team team = findById(teamId);
@@ -176,7 +177,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void assignPlayer(UUID teamId, UUID playerId) {
+    public void assignPlayer(Long teamId, Long playerId) {
         log.info("[TeamService] : Assigning player {} to team {}", playerId, teamId);
         findById(teamId);
 
@@ -196,7 +197,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void removePlayer(UUID teamId, UUID playerId) {
+    public void removePlayer(Long teamId, Long playerId) {
         log.info("[TeamService] : Removing player {} from team {}", playerId, teamId);
 
         findById(teamId);
@@ -217,7 +218,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void transferPlayer(UUID fromTeamId, UUID toTeamId, UUID playerId) {
+    public void transferPlayer(Long fromTeamId, Long toTeamId, Long playerId) {
         log.info("[TeamService] : Transferring player {} from team {} to team {}", playerId, fromTeamId, toTeamId);
 
         if (fromTeamId.equals(toTeamId)) {
@@ -262,7 +263,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void assignTeamToLeague(UUID teamId, UUID leagueId) {
+    public void assignTeamToLeague(Long teamId, Long leagueId) {
         log.info("[TeamService] : Assigning team {} to league {}", teamId, leagueId);
         Team team = findById(teamId);
         EuropeChampionsLeague league = leagueRepository.findById(leagueId)
@@ -277,7 +278,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void removeTeamFromLeague(UUID teamId) {
+    public void removeTeamFromLeague(Long teamId) {
         log.info("[TeamService] : Removing team {} from its league", teamId);
 
         Team team = findById(teamId);
@@ -294,7 +295,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void deleteTeam(UUID id) {
+    public void deleteTeam(Long id) {
         log.info("[TeamService] : Deleting team {}", id);
 
         Team team = findById(id);
@@ -311,7 +312,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public List<UUID> getPlayerIdsFromTeam(UUID teamId) {
+    public List<Long> getPlayerIdsFromTeam(Long teamId) {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
         List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();;
         return players.stream()
@@ -320,7 +321,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public TeamPlayersStatsResponseDto getTeamRosterWithStats(UUID teamId) {
+    public TeamPlayersStatsResponseDto getTeamRosterWithStats(Long teamId) {
         log.info("[TeamService] : Getting team roster with stats for team {}", teamId);
         Team team = findById(teamId);
 
@@ -351,7 +352,9 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("League with name '" + league.getName() + "' already exists.");
         }
 
-        league.setId(UUID.randomUUID());
+        Long id = 1L;
+        league.setId(id);
+
         league.setTeams(new ArrayList<>());
         leagueRepository.save(league);
 
@@ -360,7 +363,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public EuropeChampionsLeague updateLeague(UUID id, EuropeChampionsLeague updatedLeague) {
+    public EuropeChampionsLeague updateLeague(Long id, EuropeChampionsLeague updatedLeague) {
         log.info("[TeamService] : Updating league {}", id);
         EuropeChampionsLeague existing = findLeagueById(id);
 
@@ -382,7 +385,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public void deleteLeague(UUID id) {
+    public void deleteLeague(Long id) {
         log.info("[TeamService] : Deleting league {}", id);
         leagueRepository.findById(id)
                 .orElseThrow(() -> {
@@ -402,7 +405,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public EuropeChampionsLeague findLeagueById(UUID id) {
+    public EuropeChampionsLeague findLeagueById(Long id) {
         log.info("[TeamService] : Finding league by ID {}", id);
         return leagueRepository.findById(id)
                 .orElseThrow(() -> {

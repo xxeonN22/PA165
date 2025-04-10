@@ -22,7 +22,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Validated
@@ -54,7 +53,7 @@ public class TeamController {
     @ApiModificationResponses
     @PutMapping("/{teamId}")
     public ResponseEntity<ApiResponseDto<TeamDto>> updateTeam(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId,
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
             @Valid @RequestBody UpdateTeamRequestDto dto) {
         log.info("[TeamController] Updating team with ID: {}", teamId);
         TeamDto updated = teamFacade.updateTeam(teamId, dto);
@@ -66,7 +65,7 @@ public class TeamController {
     @ApiDeleteResponses
     @DeleteMapping("/{teamId}")
     public ResponseEntity<Void> deleteTeam(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
         log.info("[TeamController] DELETE /teams/{} - Deleting team", teamId);
         teamFacade.deleteTeam(teamId);
         return ResponseEntity.noContent().build();
@@ -80,7 +79,7 @@ public class TeamController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{teamId}")
     public ResponseEntity<ApiResponseDto<TeamDetailResponseDto>> getTeamById(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
         log.info("[TeamController] Getting team by ID: {}", teamId);
         TeamDetailResponseDto team = teamFacade.findById(teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Team retrieved", team));
@@ -115,7 +114,7 @@ public class TeamController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/league/{leagueId}")
     public ResponseEntity<ApiResponseDto<List<TeamWithLeagueAndManagerDto>>> getTeamsByLeague(
-            @Parameter(description = "League ID", required = true) @PathVariable UUID leagueId) {
+            @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Getting teams in league {}", leagueId);
         return ResponseEntity.ok(ApiResponseDto.ok("Teams by league retrieved", teamFacade.findByLeagueId(leagueId)));
     }
@@ -125,8 +124,8 @@ public class TeamController {
             content = @Content(schema = @Schema(implementation = TeamPlayersStatsResponseDto.class)))
     @ApiReadOnlyStandardResponses
     @GetMapping("/{teamId}/players/ids")
-    public ResponseEntity<ApiResponseDto<List<UUID>>> getPlayerIds(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+    public ResponseEntity<ApiResponseDto<List<Long>>> getPlayerIds(
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
         log.info("[TeamController] Getting player IDs from team {}", teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Player IDs retrieved", teamFacade.getPlayerIdsFromTeam(teamId)));
     }
@@ -137,7 +136,7 @@ public class TeamController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{teamId}/players/stats")
     public ResponseEntity<ApiResponseDto<TeamPlayersStatsResponseDto>> getRosterWithStats(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
         log.info("[TeamController] Getting player stats for team {}", teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Player stats retrieved", teamFacade.getTeamRosterWithStats(teamId)));
     }
@@ -147,8 +146,8 @@ public class TeamController {
     @ApiModificationResponses
     @PostMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> assignPlayer(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId,
-            @Parameter(description = "Player ID", required = true) @PathVariable UUID playerId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
+            @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {
 
         log.info("[TeamController] Assigning player {} to team {}", playerId, teamId);
         teamFacade.assignPlayer(teamId, playerId);
@@ -161,8 +160,8 @@ public class TeamController {
     @ApiDeleteResponses
     @DeleteMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> removePlayer(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId,
-            @Parameter(description = "Player ID", required = true) @PathVariable UUID playerId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
+            @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {
         log.info("[TeamController] Removing player {} from team {}", playerId, teamId);
         teamFacade.removePlayer(teamId, playerId);
         return ResponseEntity.noContent().build();
@@ -187,8 +186,8 @@ public class TeamController {
     @ApiModificationResponses
     @PostMapping("/{teamId}/manager/{managerId}")
     public ResponseEntity<Void> assignManager(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId,
-            @Parameter(description = "Manager ID", required = true) @PathVariable UUID managerId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
+            @Parameter(description = "Manager ID", required = true) @PathVariable Long managerId) {
         log.info("[TeamController] Assigning manager {} to team {}", managerId, teamId);
         teamFacade.assignManager(teamId, managerId);
         return ResponseEntity.noContent().build();
@@ -199,7 +198,7 @@ public class TeamController {
     @ApiDeleteResponses
     @DeleteMapping("/{teamId}/manager")
     public ResponseEntity<Void> removeManager(
-            @PathVariable UUID teamId) {
+            @PathVariable Long teamId) {
         log.info("[TeamController] Removing manager from team {}", teamId);
         teamFacade.removeManager(teamId);
         return ResponseEntity.noContent().build();
@@ -222,7 +221,7 @@ public class TeamController {
     @ApiModificationResponses
     @PutMapping("/leagues/{leagueId}")
     public ResponseEntity<ApiResponseDto<EuropeChampionsLeagueDto>> updateLeague(
-            @PathVariable UUID leagueId,
+            @PathVariable Long leagueId,
             @Valid @RequestBody UpdateLeagueRequestDto dto) {
         log.info("[TeamController] Updating league {}", leagueId);
         EuropeChampionsLeagueDto updated = teamFacade.updateLeague(leagueId, dto);
@@ -233,7 +232,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "League deleted")
     @ApiDeleteResponses
     @DeleteMapping("/leagues/{leagueId}")
-    public ResponseEntity<Void> deleteLeague(@PathVariable UUID leagueId) {
+    public ResponseEntity<Void> deleteLeague(@PathVariable Long leagueId) {
         log.info("[TeamController] Deleting league {}", leagueId);
         teamFacade.deleteLeague(leagueId);
         return ResponseEntity.noContent().build();
@@ -252,7 +251,7 @@ public class TeamController {
     @Operation(summary = "Get league by ID", tags = {"League Management"})
     @ApiResponse(responseCode = "200", description = "League retrieved")
     @GetMapping("/leagues/{leagueId}")
-    public ResponseEntity<ApiResponseDto<EuropeChampionsLeagueDto>> getLeagueById(@PathVariable UUID leagueId) {
+    public ResponseEntity<ApiResponseDto<EuropeChampionsLeagueDto>> getLeagueById(@PathVariable Long leagueId) {
         log.info("[TeamController] Getting league by ID {}", leagueId);
         return ResponseEntity.ok(ApiResponseDto.ok("League retrieved", teamFacade.findLeagueById(leagueId)));
     }
@@ -261,7 +260,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Team assigned to league")
     @ApiModificationResponses
     @PostMapping("/{teamId}/league/{leagueId}")
-    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable UUID teamId, @Parameter(description = "Player ID", required = true) @PathVariable UUID leagueId) {
+    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable Long teamId, @Parameter(description = "Player ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Assigning team {} to league {}", teamId, leagueId);
         teamFacade.assignTeamToLeague(teamId, leagueId);
         return ResponseEntity.noContent().build();
@@ -272,7 +271,7 @@ public class TeamController {
     @ApiDeleteResponses
     @DeleteMapping("/{teamId}/league")
     public ResponseEntity<Void> removeTeamFromLeague(
-            @Parameter(description = "Team ID", required = true) @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
 
         log.info("[TeamController] Removing team {} from league", teamId);
         teamFacade.removeTeamFromLeague(teamId);

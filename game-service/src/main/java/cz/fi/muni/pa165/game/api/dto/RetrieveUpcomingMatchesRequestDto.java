@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -18,14 +17,14 @@ import java.util.UUID;
 public class RetrieveUpcomingMatchesRequestDto {
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "UUID of the league", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID leagueId;
+    @Schema(description = "ID of the league", example = "1")
+    private Long leagueId;
 
     @Min(value = 1900, message = "Season year must be realistic")
     @Max(value = 2100, message = "Season year must be realistic")
     @Schema(description = "Year of the season", example = "2025")
     private int seasonYear;
 
-    @Schema(description = "Optional team ID to filter upcoming matches", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID teamId;
+    @Schema(description = "Optional team ID to filter upcoming matches", example = "1")
+    private Long teamId;
 }

@@ -5,8 +5,6 @@ import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 
-import java.util.UUID;
-
 /**
  * Facade interface for user-related operations.
  * Provides a simplified interface to manage user registration, authentication, retrieval, and update.
@@ -35,7 +33,7 @@ public interface UserFacade {
      * @param id the unique identifier of the user
      * @return the response containing the user's information
      */
-    UserResponseDto getById(UUID id);
+    UserResponseDto getById(Long id);
 
     /**
      * Updates an existing user's information.
@@ -44,5 +42,5 @@ public interface UserFacade {
      * @param dto the update request data
      * @return the updated user response
      */
-    UserResponseDto update(UUID id, UserUpdateRequestDto dto);
+    UserResponseDto update(Long id, UserUpdateRequestDto dto);
 }

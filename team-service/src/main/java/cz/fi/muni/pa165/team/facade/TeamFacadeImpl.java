@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -40,14 +39,14 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public TeamDto updateTeam(UUID id, UpdateTeamRequestDto teamDto) {
+    public TeamDto updateTeam(Long id, UpdateTeamRequestDto teamDto) {
         log.info("[TeamFacade] : Updating team ID '{}'", id);
         Team updated = teamService.updateTeam(id, teamMapper.toEntity(teamDto));
         return teamMapper.toDto(updated);
     }
 
     @Override
-    public TeamDetailResponseDto findById(UUID id) {
+    public TeamDetailResponseDto findById(Long id) {
         log.info("[TeamFacade] : Finding team by ID '{}'", id);
         return teamMapper.toTeamDetailDto(teamService.findById(id));
     }
@@ -69,7 +68,7 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public List<TeamWithLeagueAndManagerDto> findByLeagueId(UUID leagueId) {
+    public List<TeamWithLeagueAndManagerDto> findByLeagueId(Long leagueId) {
         log.info("[TeamFacade] : Finding teams in league '{}'", leagueId);
         return teamService.findByLeagueId(leagueId).stream()
                 .map(teamMapper::toTeamWithLeagueAndManagerDto)
@@ -77,61 +76,61 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public void assignManager(UUID teamId, UUID managerId) {
+    public void assignManager(Long teamId, Long managerId) {
         log.info("[TeamFacade] : Assigning manager '{}' to team '{}'", managerId, teamId);
         teamService.assignManager(teamId, managerId);
     }
 
     @Override
-    public void removeManager(UUID teamId) {
+    public void removeManager(Long teamId) {
         log.info("[TeamFacade] : Removing manager from team '{}'", teamId);
         teamService.removeManager(teamId);
     }
 
     @Override
-    public void assignPlayer(UUID teamId, UUID playerId) {
+    public void assignPlayer(Long teamId, Long playerId) {
         log.info("[TeamFacade] : Assigning player '{}' to team '{}'", playerId, teamId);
         teamService.assignPlayer(teamId, playerId);
     }
 
     @Override
-    public void removePlayer(UUID teamId, UUID playerId) {
+    public void removePlayer(Long teamId, Long playerId) {
         log.info("[TeamFacade] : Removing player '{}' from team '{}'", playerId, teamId);
         teamService.removePlayer(teamId, playerId);
     }
 
     @Override
-    public void transferPlayer(UUID fromTeamId, UUID toTeamId, UUID playerId) {
+    public void transferPlayer(Long fromTeamId, Long toTeamId, Long playerId) {
         log.info("[TeamFacade] : Transferring player '{}' from team '{}' to team '{}'", playerId, fromTeamId, toTeamId);
         teamService.transferPlayer(fromTeamId, toTeamId, playerId);
     }
 
     @Override
-    public void assignTeamToLeague(UUID teamId, UUID leagueId) {
+    public void assignTeamToLeague(Long teamId, Long leagueId) {
         log.info("[TeamFacade] : Assigning team '{}' to league '{}'", teamId, leagueId);
         teamService.assignTeamToLeague(teamId, leagueId);
     }
 
     @Override
-    public void removeTeamFromLeague(UUID teamId) {
+    public void removeTeamFromLeague(Long teamId) {
         log.info("[TeamFacade] : Removing team {} from league", teamId);
         teamService.removeTeamFromLeague(teamId);
     }
 
     @Override
-    public void deleteTeam(UUID teamId) {
+    public void deleteTeam(Long teamId) {
         log.info("[TeamFacade] : Deleting team '{}'", teamId);
         teamService.deleteTeam(teamId);
     }
 
     @Override
-    public List<UUID> getPlayerIdsFromTeam(UUID teamId) {
+    public List<Long> getPlayerIdsFromTeam(Long teamId) {
         log.info("[TeamFacade] : Getting player IDs from team '{}'", teamId);
         return teamService.getPlayerIdsFromTeam(teamId);
     }
 
     @Override
-    public TeamPlayersStatsResponseDto getTeamRosterWithStats(UUID teamId) {
+    public TeamPlayersStatsResponseDto getTeamRosterWithStats(Long teamId) {
         log.info("[TeamFacade] : Getting roster with stats for team '{}'", teamId);
         return teamService.getTeamRosterWithStats(teamId);
     }
@@ -144,14 +143,14 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public EuropeChampionsLeagueDto updateLeague(UUID id, UpdateLeagueRequestDto leagueDto) {
+    public EuropeChampionsLeagueDto updateLeague(Long id, UpdateLeagueRequestDto leagueDto) {
         log.info("[TeamFacade] : Updating league ID '{}'", id);
         EuropeChampionsLeague updated = teamService.updateLeague(id, leagueMapper.toEntity(leagueDto));
         return leagueMapper.toDto(updated);
     }
 
     @Override
-    public EuropeChampionsLeagueDto findLeagueById(UUID id) {
+    public EuropeChampionsLeagueDto findLeagueById(Long id) {
         log.info("[TeamFacade] : Finding league by ID '{}'", id);
         return leagueMapper.toDto(teamService.findLeagueById(id));
     }
@@ -165,7 +164,7 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public void deleteLeague(UUID id) {
+    public void deleteLeague(Long id) {
         log.info("[TeamFacade] : Deleting league '{}'", id);
         teamService.deleteLeague(id);
     }

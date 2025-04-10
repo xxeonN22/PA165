@@ -12,7 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -48,7 +47,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void update_existingId_budgetUpdated() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         UpdateBudgetRequestDto updateDto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         Budget updatedBudget = BudgetTestDataFactory.createBudget();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
@@ -65,7 +64,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void findById_existingId_returnsBudget() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         Budget budget = BudgetTestDataFactory.createBudget();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
@@ -79,7 +78,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void findByTeamId_existingTeam_returnsBudget() {
-        UUID teamId = UUID.randomUUID();
+        Long teamId = 2L;
         Budget budget = BudgetTestDataFactory.createBudget();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
@@ -106,7 +105,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void delete_existingId_success() {
-        UUID id = UUID.randomUUID();
+        Long id = 3L;
 
         budgetFacade.delete(id);
 
@@ -115,7 +114,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void deduct_validRequest_budgetDeducted() {
-        UUID teamId = UUID.randomUUID();
+        Long teamId = 4L;
         UpdateBudgetRequestDto dto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         Budget updated = BudgetTestDataFactory.createBudget();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
@@ -130,7 +129,7 @@ public class BudgetFacadeImplTest {
 
     @Test
     void add_validRequest_budgetAdded() {
-        UUID teamId = UUID.randomUUID();
+        Long teamId = 5L;
         UpdateBudgetRequestDto dto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         Budget updated = BudgetTestDataFactory.createBudget();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();

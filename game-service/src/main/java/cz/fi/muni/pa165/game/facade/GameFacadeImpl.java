@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Year;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -27,7 +26,7 @@ public class GameFacadeImpl implements GameFacade {
     }
 
     @Override
-    public GameDetailResponseDto findById(UUID id) {
+    public GameDetailResponseDto findById(Long id) {
         log.info("[GameFacade] Getting game by ID: {}", id);
         Game game = gameService.findById(id);
         return gameMapper.toDetailDto(game);
@@ -45,7 +44,6 @@ public class GameFacadeImpl implements GameFacade {
         log.info("[GameFacade] Scheduling match: {}", request);
 
         Game game = Game.builder()
-                .id(UUID.randomUUID())
                 .firstTeamId(request.getFirstTeamId())
                 .secondTeamId(request.getSecondTeamId())
                 .date(request.getScheduledTime())
@@ -58,7 +56,7 @@ public class GameFacadeImpl implements GameFacade {
     }
 
     @Override
-    public GameDetailResponseDto updateGameResult(UUID id, UpdateResultRequestDto dto) {
+    public GameDetailResponseDto updateGameResult(Long id, UpdateResultRequestDto dto) {
         log.info("[GameFacade] Updating result for game ID: {}", id);
         Result result = gameMapper.toEntity(dto.getResult());
         gameService.updateGameResult(id, result);
@@ -68,13 +66,13 @@ public class GameFacadeImpl implements GameFacade {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("[GameFacade] Deleting game with ID: {}", id);
         gameService.delete(id);
     }
 
     @Override
-    public List<GameDetailResponseDto> findGameHistoryByTeamId(UUID teamId) {
+    public List<GameDetailResponseDto> findGameHistoryByTeamId(Long teamId) {
         List<Game> games = gameService.findByTeamId(teamId);
         return games.stream()
                 .map(gameMapper::toDetailDto)
@@ -90,7 +88,7 @@ public class GameFacadeImpl implements GameFacade {
     }
 
     @Override
-    public List<GameDetailResponseDto> findGameSummariesByLeagueAndSeason(UUID leagueId, int seasonYear) {
+    public List<GameDetailResponseDto> findGameSummariesByLeagueAndSeason(Long leagueId, int seasonYear) {
         List<Game> games = gameService.findByLeagueAndSeason(leagueId, seasonYear);
         return games.stream()
                 .map(gameMapper::toDetailDto)
@@ -98,7 +96,7 @@ public class GameFacadeImpl implements GameFacade {
     }
 
     @Override
-    public GameDetailResponseDto simulateMatch(UUID matchId) {
+    public GameDetailResponseDto simulateMatch(Long matchId) {
         log.info("[GameFacade] Simulating match with ID: {}", matchId);
         Game simulated = gameService.simulateMatch(matchId);
         return gameMapper.toDetailDto(simulated);

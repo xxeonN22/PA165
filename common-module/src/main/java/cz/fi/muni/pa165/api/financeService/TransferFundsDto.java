@@ -5,8 +5,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,12 +15,12 @@ import java.util.UUID;
 public class TransferFundsDto {
 
     @NotNull(message = "Source team ID is required")
-    @Schema(description = "Team ID from which funds are taken", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID fromTeamId;
+    @Schema(description = "Team ID from which funds are taken", example = "1")
+    private Long fromTeamId;
 
     @NotNull(message = "Target team ID is required")
-    @Schema(description = "Team ID which receives the funds", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID toTeamId;
+    @Schema(description = "Team ID which receives the funds", example = "2")
+    private Long toTeamId;
 
     @NotNull(message = "Transfer amount is required")
     @Min(value = 0, message = "Amount must be positive")

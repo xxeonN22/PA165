@@ -3,8 +3,6 @@ package cz.fi.muni.pa165.user.service;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.user.data.model.User;
 
-import java.util.UUID;
-
 /**
  * Service interface for handling core user-related business logic.
  */
@@ -30,19 +28,19 @@ public interface UserService {
     /**
      * Finds a user by their unique identifier.
      *
-     * @param id the UUID of the user
+     * @param id the ID of the user
      * @return the corresponding user entity
      * @throws ResourceNotFoundException if no user is found with the given ID
      */
-    User findById(UUID id);
+    User findById(Long id);
 
     /**
      * Updates an existing user's information.
      *
-     * @param id          the UUID of the user to update
+     * @param id          the ID of the user to update
      * @param updatedUser the user entity containing updated values
      * @return the updated user entity
      * @throws ResourceNotFoundException if no user is found with the given ID
      */
-    User update(UUID id, User updatedUser);
+    User update(Long id, User updatedUser);
 }

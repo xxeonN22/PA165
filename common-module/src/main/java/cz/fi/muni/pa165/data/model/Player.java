@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import lombok.*;
 
 import java.io.Serializable;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -12,10 +12,9 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
-@EqualsAndHashCode(of = "id")
 public class Player implements Serializable {
 
-    private UUID id;
+    private Long id;
 
     private String firstName;
 
@@ -28,4 +27,15 @@ public class Player implements Serializable {
     private PlayerPosition position;
 
     private int strength;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Player player)) return false;
+        return Objects.equals(getFirstName(), player.getFirstName()) && Objects.equals(getLastName(), player.getLastName()) && Objects.equals(getTeam(), player.getTeam()) && Objects.equals(getMarketValue(), player.getMarketValue()) && getPosition() == player.getPosition();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getFirstName(), getLastName(), getTeam(), getMarketValue(), getPosition());
+    }
 }

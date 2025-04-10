@@ -14,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -62,7 +61,7 @@ class GameFacadeImplTest {
     @Test
     void scheduleMatch_shouldMapRequestToGameAndReturnSummary() {
         ScheduleMatchRequestDto request = TestDataFactory.createScheduleMatchRequestDto();
-        Game scheduledGame = game.toBuilder().id(UUID.randomUUID()).build();
+        Game scheduledGame = game.toBuilder().id(1L).build();
         GameDetailResponseDto summary = mock(GameDetailResponseDto.class);
 
         when(gameService.scheduleMatch(any())).thenReturn(scheduledGame);
@@ -76,7 +75,7 @@ class GameFacadeImplTest {
 
     @Test
     void updateGameResult_shouldCallServiceAndReturnUpdatedSummary() {
-        UUID gameId = game.getId();
+        Long gameId = game.getId();
         ResultDto resultDto = TestDataFactory.createResultDto();
         UpdateResultRequestDto requestDto = UpdateResultRequestDto.builder().result(resultDto).build();
         Result result = TestDataFactory.createResult();

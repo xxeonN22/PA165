@@ -3,8 +3,6 @@ package cz.fi.muni.pa165.finance.api.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -14,11 +12,11 @@ import java.util.UUID;
 @Schema(name = "BudgetResponseDto", description = "DTO representing a team's budget")
 public class BudgetResponseDto {
 
-    @Schema(description = "Budget ID", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID budgetId;
+    @Schema(description = "Budget ID", example = "1")
+    private Long budgetId;
 
-    @Schema(description = "Team ID this budget belongs to", example = "a1b2c3d4-e5f6-7890-abcd-1234567890ef")
-    private UUID teamId;
+    @Schema(description = "Team ID this budget belongs to", example = "1")
+    private Long teamId;
 
     @Schema(description = "Current budget amount", example = "1250000.0")
     private Float amount;

@@ -3,8 +3,6 @@ package cz.fi.muni.pa165.api.playerService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.util.UUID;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -14,8 +12,8 @@ import java.util.UUID;
 @Schema(name = "PlayerWithStatsOnlyResponseDto", description = "DTO containing only player's ID and strength")
 public class PlayerWithStatsOnlyResponseDto {
 
-    @Schema(description = "ID of the player", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the player", example = "1")
+    private Long id;
 
     @Schema(description = "Strength value between 1 and 100", example = "85")
     private int strength;

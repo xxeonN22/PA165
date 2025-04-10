@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,7 +32,7 @@ class TeamRepositoryTest {
 
     @Test
     void findById_shouldReturnEmptyIfNotExists() {
-        Optional<Team> result = teamRepository.findById(UUID.randomUUID());
+        Optional<Team> result = teamRepository.findById(1000L);
         assertThat(result).isEmpty();
     }
 
@@ -41,7 +40,7 @@ class TeamRepositoryTest {
     void findAll_shouldReturnAllTeams() {
         Team team1 = TestDataFactory.createTeam();
         Team team2 = TestDataFactory.createTeam().toBuilder()
-                .id(UUID.randomUUID())
+                .id(1000L)
                 .name("HC Slovan Bratislava")
                 .build();
 

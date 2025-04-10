@@ -4,7 +4,6 @@ import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Facade interface for handling high-level operations related to players.
@@ -23,19 +22,19 @@ public interface PlayerFacade {
     /**
      * Updates an existing player by ID.
      *
-     * @param id  the UUID of the player to update
+     * @param id  the ID of the player to update
      * @param dto the player request DTO with updated information
      * @return the updated player response DTO
      */
-    PlayerResponseDto update(UUID id, UpsertPlayerRequestDto dto);
+    PlayerResponseDto update(Long id, UpsertPlayerRequestDto dto);
 
     /**
      * Finds a player by their unique ID.
      *
-     * @param id the UUID of the player
+     * @param id the ID of the player
      * @return the player response DTO
      */
-    PlayerResponseDto findById(UUID id);
+    PlayerResponseDto findById(Long id);
 
     /**
      * Retrieves a list of all players.
@@ -47,17 +46,17 @@ public interface PlayerFacade {
     /**
      * Deletes a player by their unique ID.
      *
-     * @param id the UUID of the player to delete
+     * @param id the ID of the player to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 
     /**
      * Retrieves all players assigned to a specific team.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return list of players in the team
      */
-    List<PlayerResponseDto> findByTeamId(UUID teamId);
+    List<PlayerResponseDto> findByTeamId(Long teamId);
 
     /**
      * Retrieves all players who are not assigned to any team (free agents).

@@ -13,7 +13,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,7 +45,7 @@ class PlayerServiceTest {
 
     @Test
     void update_existingPlayer_updatesSuccessfully() {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
         Player updatedPlayer = TestDataFactory.createPlayerEntity();
         updatedPlayer.setFirstName("Leon");
 
@@ -61,7 +60,7 @@ class PlayerServiceTest {
 
     @Test
     void update_nonExistingPlayer_throwsResourceNotFoundException() {
-        UUID id = UUID.randomUUID();
+        Long id = 100L;
         Player updatedPlayer = TestDataFactory.createPlayerEntity();
 
         when(playerRepository.existsById(id)).thenReturn(false);
@@ -81,7 +80,7 @@ class PlayerServiceTest {
 
     @Test
     void findById_nonExistingPlayer_throwsResourceNotFoundException() {
-        UUID id = UUID.randomUUID();
+        Long id = 100L;
         when(playerRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> playerService.findById(id));
@@ -90,7 +89,7 @@ class PlayerServiceTest {
     @Test
     void findAll_playersExist_returnsList() {
         Player player1 = TestDataFactory.createPlayerEntity();
-        Player player2 = TestDataFactory.createPlayerEntityWithId(UUID.randomUUID());
+        Player player2 = TestDataFactory.createPlayerEntityWithId(100L);
 
         when(playerRepository.findAll()).thenReturn(List.of(player1, player2));
 
@@ -101,7 +100,7 @@ class PlayerServiceTest {
 
     @Test
     void delete_existingPlayer_deletesSuccessfully() {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
         when(playerRepository.existsById(id)).thenReturn(true);
 
         playerService.delete(id);
@@ -111,7 +110,7 @@ class PlayerServiceTest {
 
     @Test
     void delete_nonExistingPlayer_throwsResourceNotFoundException() {
-        UUID id = UUID.randomUUID();
+        Long id = 100L;
         when(playerRepository.existsById(id)).thenReturn(false);
 
         assertThrows(ResourceNotFoundException.class, () -> playerService.delete(id));
@@ -119,7 +118,7 @@ class PlayerServiceTest {
 
     @Test
     void findByTeamId_teamHasPlayers_returnsPlayers() {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
         Player player = TestDataFactory.createPlayerEntity();
 
         when(playerRepository.findByTeamId(teamId)).thenReturn(List.of(player));

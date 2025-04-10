@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -15,8 +15,8 @@ import java.util.UUID;
 @Schema(name = "TeamDetailResponseDto", description = "Detailed info about a team including manager and players")
 public class TeamDetailResponseDto {
 
-    @Schema(description = "ID of the team", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+    @Schema(description = "ID of the team", example = "1")
+    private Long id;
 
     @Schema(description = "Name of the team", example = "HC Košice")
     private String name;
@@ -32,4 +32,15 @@ public class TeamDetailResponseDto {
 
     @Schema(description = "List of players in the team")
     private List<PlayerShortDto> players;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TeamDetailResponseDto that)) return false;
+        return Objects.equals(getName(), that.getName()) && Objects.equals(getLeague(), that.getLeague()) && Objects.equals(getManager(), that.getManager());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getName(), getLeague(), getManager());
+    }
 }

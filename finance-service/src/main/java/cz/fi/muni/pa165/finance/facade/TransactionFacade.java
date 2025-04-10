@@ -4,7 +4,6 @@ import cz.fi.muni.pa165.api.financeService.TransactionDto;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Facade interface for managing financial transactions.
@@ -23,10 +22,10 @@ public interface TransactionFacade {
     /**
      * Finds a transaction by its unique ID.
      *
-     * @param id the UUID of the transaction
+     * @param id the ID of the transaction
      * @return the corresponding transaction
      */
-    TransactionDto findById(UUID id);
+    TransactionDto findById(Long id);
 
     /**
      * Retrieves all transactions.
@@ -38,7 +37,7 @@ public interface TransactionFacade {
     /**
      * Deletes a transaction by its unique ID.
      *
-     * @param id the UUID of the transaction to delete
+     * @param id the ID of the transaction to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 }

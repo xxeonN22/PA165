@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -23,13 +22,13 @@ public class CreateTeamRequestDto {
     private TeamWithoutIdDto team;
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "ID of the league the team belongs to", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID leagueId;
+    @Schema(description = "ID of the league the team belongs to", example = "1")
+    private Long leagueId;
 
-    @Schema(description = "ID of the manager assigned to the team (nullable)", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID managerId;
+    @Schema(description = "ID of the manager assigned to the team (nullable)", example = "1")
+    private Long managerId;
 
     @NotNull(message = "List of player IDs must be provided")
-    @Schema(description = "List of player IDs to be assigned to the team", example = "[\"d290f1ee-6c54-4b01-90e6-d701748f0851\"]")
-    private List<@NotNull(message = "Player ID cannot be null") UUID> playerIds;
+    @Schema(description = "List of player IDs to be assigned to the team", example = "[\"1\"]")
+    private List<@NotNull(message = "Player ID cannot be null") Long> playerIds;
 }

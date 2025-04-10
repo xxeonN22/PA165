@@ -8,9 +8,9 @@ import java.util.*;
 @Repository
 public class UserRepository {
 
-    private final Map<UUID, User> users = new HashMap<>();
+    private final Map<Long, User> users = new HashMap<>();
 
-    public Optional<User> findById(UUID id) {
+    public Optional<User> findById(Long id) {
         return Optional.ofNullable(users.get(id));
     }
 

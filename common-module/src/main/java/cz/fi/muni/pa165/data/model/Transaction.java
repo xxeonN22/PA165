@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.data.enums.TransferType;
 import lombok.*;
 
 import java.io.Serializable;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -12,10 +12,9 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
-@EqualsAndHashCode(of = "id")
 public class Transaction implements Serializable {
 
-    private UUID id;
+    private Long id;
 
     private Player player;
 
@@ -26,4 +25,15 @@ public class Transaction implements Serializable {
     private Float amount;
 
     private TransferType transferType;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Transaction that)) return false;
+        return Objects.equals(getPlayer(), that.getPlayer()) && Objects.equals(getFromTeam(), that.getFromTeam()) && Objects.equals(getToTeam(), that.getToTeam()) && Objects.equals(getAmount(), that.getAmount()) && getTransferType() == that.getTransferType();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getPlayer(), getFromTeam(), getToTeam(), getAmount(), getTransferType());
+    }
 }

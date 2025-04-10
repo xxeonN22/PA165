@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -55,12 +54,15 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<PlayerResponseDto> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).isEqualTo(responseDto);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(responseDto);
+
     }
 
     @Test
     void update_validRequest_returnsUpdatedPlayer() throws Exception {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
         UpsertPlayerRequestDto requestDto = TestDataFactory.createPlayerRequestDto();
         PlayerResponseDto responseDto = TestDataFactory.createPlayerResponseDto();
 
@@ -77,12 +79,15 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<PlayerResponseDto> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).isEqualTo(responseDto);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(responseDto);
+
     }
 
     @Test
     void delete_validId_returnsNoContent() throws Exception {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
 
         mockMvc.perform(delete("/players/{id}", id))
                 .andExpect(status().isNoContent());
@@ -92,7 +97,7 @@ class PlayerControllerWebMvcTest {
 
     @Test
     void getById_validId_returnsPlayer() throws Exception {
-        UUID id = TestDataFactory.DEFAULT_PLAYER_ID;
+        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
         PlayerResponseDto responseDto = TestDataFactory.createPlayerResponseDto();
 
         Mockito.when(playerFacade.findById(id)).thenReturn(responseDto);
@@ -104,7 +109,10 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<PlayerResponseDto> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).isEqualTo(responseDto);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(responseDto);
+
     }
 
     @Test
@@ -112,7 +120,7 @@ class PlayerControllerWebMvcTest {
         List<PlayerResponseDto> players = List.of(
                 TestDataFactory.createPlayerResponseDto(),
                 TestDataFactory.createPlayerResponseDto().toBuilder()
-                        .id(UUID.randomUUID())
+                        .id(100L)
                         .firstName("Leon")
                         .lastName("Draisaitl")
                         .build()
@@ -127,12 +135,14 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<List<PlayerResponseDto>> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).containsExactlyInAnyOrderElementsOf(players);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(players);
     }
 
     @Test
     void getByTeam_playersExist_returnsList() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
         List<PlayerResponseDto> players = List.of(TestDataFactory.createPlayerResponseDto());
 
         Mockito.when(playerFacade.findByTeamId(teamId)).thenReturn(players);
@@ -144,7 +154,9 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<List<PlayerResponseDto>> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).isEqualTo(players);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(players);
     }
 
     @Test
@@ -160,6 +172,8 @@ class PlayerControllerWebMvcTest {
         String json = result.getResponse().getContentAsString();
         ApiResponseDto<List<PlayerResponseDto>> response = ObjectConverter.convertJsonToObject(json, new TypeReference<>() {
         });
-        assertThat(response.getData()).isEqualTo(players);
+        assertThat(response.getData())
+                .usingRecursiveComparison()
+                .isEqualTo(players);
     }
 }

@@ -8,15 +8,15 @@ import java.util.*;
 @Repository
 public class BudgetRepository {
 
-    private final Map<UUID, Budget> budgets = new HashMap<>();
+    private final Map<Long, Budget> budgets = new HashMap<>();
 
-    public Optional<Budget> findByTeamId(UUID teamId) {
+    public Optional<Budget> findByTeamId(Long teamId) {
         return budgets.values().stream()
                 .filter(b -> b.getTeamId().equals(teamId))
                 .findFirst();
     }
 
-    public Optional<Budget> findById(UUID id) {
+    public Optional<Budget> findById(Long id) {
         return Optional.ofNullable(budgets.get(id));
     }
 
@@ -28,7 +28,7 @@ public class BudgetRepository {
         budgets.put(budget.getId(), budget);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         budgets.remove(id);
     }
 }
