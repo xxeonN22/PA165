@@ -23,8 +23,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -90,11 +92,11 @@ class TeamServiceImplTest {
         when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
         when(teamRepository.findAll()).thenReturn(List.of(team));
 
-        Team updated = team.toBuilder().name("New Name").budget(3_000_000f).build();
+        Team updated = team.toBuilder().name("New Name").budget(BigDecimal.valueOf(3_000_000)).build();
         Team result = teamService.updateTeam(teamId, updated);
 
         assertThat(result.getName()).isEqualTo("New Name");
-        assertThat(result.getBudget()).isEqualTo(3_000_000f);
+        assertThat(result.getBudget()).isEqualTo(BigDecimal.valueOf(3_000_000));
         verify(teamRepository).save(result);
     }
 
@@ -331,7 +333,7 @@ class TeamServiceImplTest {
         Long toId = 100L;
         Long playerId = 101L;
 
-        team.setPlayers(List.of(TestDataFactory.createPlayer()));
+        team.setPlayers(Set.of(TestDataFactory.createPlayer()));
         when(teamRepository.findById(fromId)).thenReturn(Optional.of(team));
         when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 
@@ -352,7 +354,7 @@ class TeamServiceImplTest {
         Long toId = 100L;
         Long playerId = 101L;
 
-        team.setPlayers(List.of());
+        team.setPlayers(Set.of());
         when(teamRepository.findById(fromId)).thenReturn(Optional.of(team));
         when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 

@@ -8,8 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.Clock;
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,7 +29,7 @@ class TransactionRepositoryTest {
                 .fromTeamId(2L)
                 .toTeamId(3L)
                 .playerId(4L)
-                .amount(300_000f)
+                .amount(BigDecimal.valueOf(300_000))
                 .transferType(TransferType.TRANSFER_IN)
                 .build();
         repository.save(transaction);
@@ -41,7 +40,7 @@ class TransactionRepositoryTest {
         Optional<Transaction> found = repository.findById(transaction.getId());
 
         assertThat(found).isPresent();
-        assertThat(found.get().getAmount()).isEqualTo(300_000f);
+        assertThat(found.get().getAmount()).isEqualTo(BigDecimal.valueOf(300_000));
     }
 
     @Test

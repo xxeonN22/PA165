@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 @Slf4j
@@ -65,7 +65,7 @@ public class TeamServiceImpl implements TeamService {
         Long id = 1L;
         team.setId(id);
 
-        team.setPlayers(new ArrayList<>());
+        team.setPlayers(new HashSet<>());
         teamRepository.save(team);
         log.info("[TeamService] : Team '{}' created successfully", team.getName());
         return team;
@@ -181,7 +181,7 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Assigning player {} to team {}", playerId, teamId);
         findById(teamId);
 
-        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();;
+        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();
 
         if (player.getTeam() != null && player.getTeam().getId() != null) {
             log.warn("[TeamService] : Player already assigned to a team");
@@ -202,7 +202,7 @@ public class TeamServiceImpl implements TeamService {
 
         findById(teamId);
 
-        PlayerResponseDto playerDto = playerService.getPlayerById(playerId).getData();;
+        PlayerResponseDto playerDto = playerService.getPlayerById(playerId).getData();
 
         if (playerDto.getTeam() == null || !playerDto.getTeam().getId().equals(teamId)) {
             log.warn("[TeamService] : Player {} is not part of team {}", playerId, teamId);
@@ -229,7 +229,7 @@ public class TeamServiceImpl implements TeamService {
         Team fromTeam = findById(fromTeamId);
         findById(toTeamId);
 
-        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();;
+        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();
 
         if (player.getTeam() == null || player.getTeam().getId() == null) {
             log.warn("[TeamService] : Player is not assigned to any team");
@@ -314,7 +314,8 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public List<Long> getPlayerIdsFromTeam(Long teamId) {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();;
+        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();
+
         return players.stream()
                 .map(PlayerResponseDto::getId)
                 .toList();
@@ -355,7 +356,7 @@ public class TeamServiceImpl implements TeamService {
         Long id = 1L;
         league.setId(id);
 
-        league.setTeams(new ArrayList<>());
+        league.setTeams(new HashSet<>());
         leagueRepository.save(league);
 
         log.info("[TeamService] : League '{}' created successfully", league.getName());

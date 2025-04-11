@@ -1,10 +1,13 @@
 package cz.fi.muni.pa165.data.model;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.io.Serializable;
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -12,18 +15,32 @@ import java.util.Objects;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
+@Entity
+@Table(name = "teams")
 public class Team implements Serializable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
-    private Float budget;
+    @Column(nullable = false)
+    private BigDecimal budget;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id", unique = true)
+    @ToString.Exclude
     private Manager manager;
 
-    private List<Player> players;
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    private Set<Player> players = new HashSet<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "league_id")
+    @ToString.Exclude
     private EuropeChampionsLeague league;
 
     @Override

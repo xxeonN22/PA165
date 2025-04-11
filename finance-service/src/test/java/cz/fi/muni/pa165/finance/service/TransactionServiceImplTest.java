@@ -7,6 +7,7 @@ import cz.fi.muni.pa165.finance.util.TransactionTestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,7 +60,7 @@ class TransactionServiceImplTest {
         Transaction tx1 = TransactionTestDataFactory.createTransaction();
         Transaction tx2 = TransactionTestDataFactory.createTransaction();
         tx2.setId(2L);
-        tx2.setAmount(123_000f);
+        tx2.setAmount(BigDecimal.valueOf(123_000));
 
         transactionRepository.save(tx1);
         transactionRepository.save(tx2);

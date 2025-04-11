@@ -1,9 +1,11 @@
 package cz.fi.muni.pa165.data.model;
 
 import cz.fi.muni.pa165.data.enums.TransferType;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 @Getter
@@ -12,32 +14,42 @@ import java.util.Objects;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @ToString
+@Entity
+@Table(name = "transactions")
 public class Transaction implements Serializable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "from_team_id", nullable = false)
     private Long fromTeamId;
 
+    @Column(name = "to_team_id", nullable = false)
     private Long toTeamId;
 
+    @Column(name = "player_id", nullable = false)
     private Long playerId;
 
-    private Float amount;
+    @Column(nullable = false)
+    private BigDecimal amount;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transfer_type", nullable = false)
     private TransferType transferType;
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Transaction that)) return false;
-        return Objects.equals(getPlayerId(), that.getPlayerId()) &&
-                Objects.equals(getFromTeamId(), that.getFromTeamId()) &&
+        return Objects.equals(getFromTeamId(), that.getFromTeamId()) &&
                 Objects.equals(getToTeamId(), that.getToTeamId()) &&
+                Objects.equals(getPlayerId(), that.getPlayerId()) &&
                 Objects.equals(getAmount(), that.getAmount()) &&
                 getTransferType() == that.getTransferType();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getPlayerId(), getFromTeamId(), getToTeamId(), getAmount(), getTransferType());
+        return Objects.hash(getFromTeamId(), getToTeamId(), getPlayerId(), getAmount(), getTransferType());
     }
 }

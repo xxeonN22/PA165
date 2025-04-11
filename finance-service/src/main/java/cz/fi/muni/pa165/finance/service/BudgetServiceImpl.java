@@ -10,6 +10,7 @@ import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -106,7 +107,7 @@ public class BudgetServiceImpl implements BudgetService {
         transactionService.create(Transaction.builder()
                 .fromTeamId(teamId)
                 .toTeamId(null)
-                .amount(amount)
+                .amount(BigDecimal.valueOf(amount))
                 .transferType(TransferType.TRANSFER_OUT)
                 .build());
 
@@ -126,7 +127,7 @@ public class BudgetServiceImpl implements BudgetService {
         transactionService.create(Transaction.builder()
                 .fromTeamId(null)
                 .toTeamId(teamId)
-                .amount(amount)
+                .amount(BigDecimal.valueOf(amount))
                 .transferType(TransferType.TRANSFER_IN)
                 .build());
 
@@ -154,7 +155,7 @@ public class BudgetServiceImpl implements BudgetService {
         transactionService.create(Transaction.builder()
                 .fromTeamId(dto.getFromTeamId())
                 .toTeamId(dto.getToTeamId())
-                .amount(amount)
+                .amount(BigDecimal.valueOf(amount))
                 .playerId(null)
                 .transferType(TransferType.TEAM_TRANSFER)
                 .build());

@@ -9,7 +9,9 @@ import cz.fi.muni.pa165.team.api.dto.TeamWithoutIdDto;
 import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 public class TestDataFactory {
 
@@ -23,7 +25,7 @@ public class TestDataFactory {
                 .id(DEFAULT_PLAYER_ID)
                 .firstName("Peter")
                 .lastName("Puk")
-                .marketValue(1_500_000f)
+                .marketValue(BigDecimal.valueOf(1_500_000))
                 .position(PlayerPosition.DEFENDER)
                 .strength(85)
                 .build();
@@ -45,7 +47,7 @@ public class TestDataFactory {
                 .id(DEFAULT_LEAGUE_ID)
                 .name("Tipsport Extraliga")
                 .country("Slovakia")
-                .teams(List.of())
+                .teams(Set.of())
                 .build();
     }
 
@@ -53,9 +55,9 @@ public class TestDataFactory {
         return Team.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("HC Košice")
-                .budget(2_000_000f)
+                .budget(BigDecimal.valueOf(1_500_000))
                 .manager(createManager())
-                .players(List.of(createPlayer()))
+                .players(Set.of(createPlayer()))
                 .league(createLeague())
                 .build();
     }

@@ -11,6 +11,8 @@ import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 
+import java.math.BigDecimal;
+
 public class TestDataFactory {
 
     public static final Long DEFAULT_PLAYER_ID = 1L;
@@ -23,7 +25,7 @@ public class TestDataFactory {
                 .id(DEFAULT_PLAYER_ID)
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPosition.FORWARD)
                 .strength(92)
                 .team(createTeamEntityWithoutPlayers())
@@ -72,7 +74,7 @@ public class TestDataFactory {
         return Team.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("Edmonton Oilers")
-                .budget(120.0f)
+                .budget(BigDecimal.valueOf(120.0f))
                 .manager(createManagerEntity())
                 .league(createLeagueEntity())
                 .players(null)

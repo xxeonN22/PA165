@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
@@ -21,7 +22,7 @@ public class TransactionTestDataFactory {
                 .fromTeamId(FROM_TEAM_ID)
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .transferType(TransferType.TRANSFER_OUT)
                 .build();
     }
