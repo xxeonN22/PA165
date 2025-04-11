@@ -3,6 +3,8 @@ package cz.fi.muni.pa165.finance.api.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,5 +21,5 @@ public class BudgetResponseDto {
     private Long teamId;
 
     @Schema(description = "Current budget amount", example = "1250000.0")
-    private Float amount;
+    private BigDecimal amount;
 }

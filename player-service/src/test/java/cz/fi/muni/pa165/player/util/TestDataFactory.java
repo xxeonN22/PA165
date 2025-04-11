@@ -40,7 +40,7 @@ public class TestDataFactory {
         return UpsertPlayerRequestDto.builder()
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPositionDto.FORWARD)
                 .strength(92)
                 .build();
@@ -51,7 +51,7 @@ public class TestDataFactory {
                 .id(DEFAULT_PLAYER_ID)
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPosition.FORWARD)
                 .strength(92)
                 .team(createTeamSimpleResponseDto())
@@ -63,7 +63,7 @@ public class TestDataFactory {
                 .id(id)
                 .firstName(firstName)
                 .lastName(lastName)
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPosition.FORWARD)
                 .strength(92)
                 .team(createTeamSimpleResponseDto())
@@ -74,7 +74,7 @@ public class TestDataFactory {
         return Team.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("Edmonton Oilers")
-                .budget(BigDecimal.valueOf(120.0f))
+                .budget(BigDecimal.valueOf(120.0))
                 .manager(createManagerEntity())
                 .league(createLeagueEntity())
                 .players(null)
@@ -104,7 +104,7 @@ public class TestDataFactory {
         return TeamSimpleResponseDto.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("Edmonton Oilers")
-                .budget(120.0f)
+                .budget(BigDecimal.valueOf(120.0))
                 .build();
     }
 }

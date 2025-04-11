@@ -20,6 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,13 +50,13 @@ public class BudgetServiceImplTest {
         budget = Budget.builder()
                 .id(budgetId)
                 .teamId(teamId)
-                .amount(1_000_000f)
+                .amount(BigDecimal.valueOf(1_000_000))
                 .build();
     }
 
     @Test
     void create_validBudget_returnsBudgetWithGeneratedId() {
-        Budget created = budgetService.create(Budget.builder().teamId(teamId).amount(1_000_000f).build());
+        Budget created = budgetService.create(Budget.builder().teamId(teamId).amount(BigDecimal.valueOf(1_000_000)).build());
 
         assertThat(created.getId()).isNotNull();
         verify(budgetRepository).save(any(Budget.class));
@@ -63,13 +64,13 @@ public class BudgetServiceImplTest {
 
     @Test
     void update_existingBudget_success() {
-        Budget updated = Budget.builder().teamId(teamId).amount(1_500_000f).build();
+        Budget updated = Budget.builder().teamId(teamId).amount(BigDecimal.valueOf(1_500_000)).build();
 
         when(budgetRepository.findById(budgetId)).thenReturn(Optional.of(budget));
 
         Budget result = budgetService.update(budgetId, updated);
 
-        assertThat(result.getAmount()).isEqualTo(1_500_000f);
+        assertThat(result.getAmount()).isEqualTo(BigDecimal.valueOf(1_500_000));
         verify(budgetRepository).save(updated);
     }
 
@@ -146,9 +147,9 @@ public class BudgetServiceImplTest {
     void deduct_validAmount_success() {
         when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
 
-        Budget result = budgetService.deduct(teamId, new UpdateBudgetRequestDto(200_000f));
+        Budget result = budgetService.deduct(teamId, new UpdateBudgetRequestDto(BigDecimal.valueOf(200_000)));
 
-        assertThat(result.getAmount()).isEqualTo(800_000f);
+        assertThat(result.getAmount().compareTo(BigDecimal.valueOf(800_000))).isZero();
         verify(transactionService).create(any(Transaction.class));
     }
 
@@ -156,7 +157,7 @@ public class BudgetServiceImplTest {
     void deduct_insufficientFunds_throwsException() {
         when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
 
-        assertThatThrownBy(() -> budgetService.deduct(teamId, new UpdateBudgetRequestDto(2_000_000f)))
+        assertThatThrownBy(() -> budgetService.deduct(teamId, new UpdateBudgetRequestDto(BigDecimal.valueOf(2_000_000))))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Insufficient funds for deduction.");
     }
@@ -165,9 +166,9 @@ public class BudgetServiceImplTest {
     void add_validAmount_success() {
         when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
 
-        Budget result = budgetService.add(teamId, new UpdateBudgetRequestDto(500_000f));
+        Budget result = budgetService.add(teamId, new UpdateBudgetRequestDto(BigDecimal.valueOf(500_000)));
 
-        assertThat(result.getAmount()).isEqualTo(1_500_000f);
+        assertThat(result.getAmount().compareTo(BigDecimal.valueOf(1_500_000))).isZero();
         verify(transactionService).create(any(Transaction.class));
     }
 
@@ -175,8 +176,8 @@ public class BudgetServiceImplTest {
     void transferFunds_success() {
         Long fromId = 2L;
         Long toId = 3L;
-        Budget fromBudget = Budget.builder().id(4L).teamId(fromId).amount(1_000_000f).build();
-        Budget toBudget = Budget.builder().id(5L).teamId(toId).amount(500_000f).build();
+        Budget fromBudget = Budget.builder().id(4L).teamId(fromId).amount(BigDecimal.valueOf(1_000_000)).build();
+        Budget toBudget = Budget.builder().id(5L).teamId(toId).amount(BigDecimal.valueOf(500_000)).build();
 
         when(budgetRepository.findByTeamId(fromId)).thenReturn(Optional.of(fromBudget));
         when(budgetRepository.findByTeamId(toId)).thenReturn(Optional.of(toBudget));
@@ -184,13 +185,15 @@ public class BudgetServiceImplTest {
         TransferFundsDto dto = TransferFundsDto.builder()
                 .fromTeamId(fromId)
                 .toTeamId(toId)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .build();
 
         budgetService.transferFunds(dto);
 
-        assertThat(fromBudget.getAmount()).isEqualTo(750_000f);
-        assertThat(toBudget.getAmount()).isEqualTo(750_000f);
+
+        assertThat(fromBudget.getAmount().compareTo(BigDecimal.valueOf(750_000))).isZero();
+        assertThat(toBudget.getAmount().compareTo(BigDecimal.valueOf(750_000))).isZero();
+
         verify(transactionService).create(any(Transaction.class));
     }
 
@@ -198,8 +201,8 @@ public class BudgetServiceImplTest {
     void transferFunds_insufficientFunds_throwsException() {
         Long fromId = 6L;
         Long toId = 7L;
-        Budget fromBudget = Budget.builder().teamId(fromId).amount(100_000f).build();
-        Budget toBudget = Budget.builder().teamId(toId).amount(100_000f).build();
+        Budget fromBudget = Budget.builder().teamId(fromId).amount(BigDecimal.valueOf(100_000)).build();
+        Budget toBudget = Budget.builder().teamId(toId).amount(BigDecimal.valueOf(100_000)).build();
 
         when(budgetRepository.findByTeamId(fromId)).thenReturn(Optional.of(fromBudget));
         when(budgetRepository.findByTeamId(toId)).thenReturn(Optional.of(toBudget));
@@ -207,7 +210,7 @@ public class BudgetServiceImplTest {
         TransferFundsDto dto = TransferFundsDto.builder()
                 .fromTeamId(fromId)
                 .toTeamId(toId)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .build();
 
         assertThatThrownBy(() -> budgetService.transferFunds(dto))

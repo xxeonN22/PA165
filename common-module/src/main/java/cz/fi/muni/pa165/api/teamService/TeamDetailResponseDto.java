@@ -3,6 +3,7 @@ package cz.fi.muni.pa165.api.teamService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,7 +23,7 @@ public class TeamDetailResponseDto {
     private String name;
 
     @Schema(description = "Budget of the team", example = "1200000.0")
-    private Float budget;
+    private BigDecimal budget;
 
     @Schema(description = "League the team participates in")
     private LeagueWithoutTeamsDto league;

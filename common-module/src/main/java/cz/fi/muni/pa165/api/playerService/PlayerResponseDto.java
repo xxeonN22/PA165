@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 @Getter
@@ -29,7 +30,7 @@ public class PlayerResponseDto {
     private TeamSimpleResponseDto team;
 
     @Schema(description = "Estimated market value in EUR", example = "500000.0")
-    private Float marketValue;
+    private BigDecimal marketValue;
 
     @Schema(description = "Position of the player on the field", example = "FORWARD")
     private PlayerPosition position;

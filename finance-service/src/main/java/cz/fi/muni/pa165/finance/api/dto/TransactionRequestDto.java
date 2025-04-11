@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,7 +30,7 @@ public class TransactionRequestDto {
 
     @NotNull(message = "Transfer amount is required")
     @Schema(description = "Amount of money transferred", example = "250000.0")
-    private Float amount;
+    private BigDecimal amount;
 
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of the transfer (e.g., TRANSFER_IN, TRANSFER_OUT)", example = "TRANSFER_IN")

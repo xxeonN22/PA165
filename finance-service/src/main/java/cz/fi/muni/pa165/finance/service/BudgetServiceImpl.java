@@ -11,8 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -95,19 +93,19 @@ public class BudgetServiceImpl implements BudgetService {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        if (budget.getAmount() < amount) {
+        if (budget.getAmount().compareTo(amount) < 0) {
             throw new IllegalArgumentException("Insufficient funds for deduction.");
         }
 
-        budget.setAmount(budget.getAmount() - amount);
+        budget.setAmount(budget.getAmount().subtract(amount));
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
                 .fromTeamId(teamId)
                 .toTeamId(null)
-                .amount(BigDecimal.valueOf(amount))
+                .amount(amount)
                 .transferType(TransferType.TRANSFER_OUT)
                 .build());
 
@@ -119,15 +117,15 @@ public class BudgetServiceImpl implements BudgetService {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        budget.setAmount(budget.getAmount() + amount);
+        budget.setAmount(budget.getAmount().add(amount));
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
                 .fromTeamId(null)
                 .toTeamId(teamId)
-                .amount(BigDecimal.valueOf(amount))
+                .amount(amount)
                 .transferType(TransferType.TRANSFER_IN)
                 .build());
 
@@ -141,21 +139,21 @@ public class BudgetServiceImpl implements BudgetService {
 
         Budget from = findByTeamId(dto.getFromTeamId());
         Budget to = findByTeamId(dto.getToTeamId());
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        if (from.getAmount() < amount) {
+        if (from.getAmount().compareTo(amount) < 0) {
             throw new IllegalArgumentException("Insufficient funds in source team.");
         }
 
-        from.setAmount(from.getAmount() - amount);
-        to.setAmount(to.getAmount() + amount);
+        from.setAmount(from.getAmount().subtract(amount));
+        to.setAmount(to.getAmount().add(amount));
         budgetRepository.save(from);
         budgetRepository.save(to);
 
         transactionService.create(Transaction.builder()
                 .fromTeamId(dto.getFromTeamId())
                 .toTeamId(dto.getToTeamId())
-                .amount(BigDecimal.valueOf(amount))
+                .amount(amount)
                 .playerId(null)
                 .transferType(TransferType.TEAM_TRANSFER)
                 .build());

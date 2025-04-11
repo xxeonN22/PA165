@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,5 +27,5 @@ public class TransferFundsDto {
     @NotNull(message = "Transfer amount is required")
     @Min(value = 0, message = "Amount must be positive")
     @Schema(description = "Amount of money to transfer", example = "90000.0")
-    private Float amount;
+    private BigDecimal amount;
 }

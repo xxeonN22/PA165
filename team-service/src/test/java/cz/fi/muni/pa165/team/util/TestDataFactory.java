@@ -65,7 +65,7 @@ public class TestDataFactory {
     public static TeamWithoutIdDto createTeamWithoutIdDto() {
         return TeamWithoutIdDto.builder()
                 .name("HC Košice")
-                .budget(2_000_000f)
+                .budget(BigDecimal.valueOf(2_000_000))
                 .build();
     }
 
@@ -83,7 +83,7 @@ public class TestDataFactory {
                 .team(BaseTeamDto.builder()
                         .id(DEFAULT_TEAM_ID)
                         .name("HC Košice Updated")
-                        .budget(2_200_000f)
+                        .budget(BigDecimal.valueOf(2_200_000))
                         .build())
                 .leagueId(DEFAULT_LEAGUE_ID)
                 .managerId(DEFAULT_MANAGER_ID)
@@ -112,7 +112,7 @@ public class TestDataFactory {
                 .team(BaseTeamDto.builder()
                         .id(DEFAULT_TEAM_ID)
                         .name("HC Košice")
-                        .budget(2_000_000f)
+                        .budget(BigDecimal.valueOf(2_000_000))
                         .build())
                 .league(LeagueWithoutTeamsDto.builder()
                         .id(DEFAULT_LEAGUE_ID)
@@ -140,7 +140,7 @@ public class TestDataFactory {
                 .team(BaseTeamDto.builder()
                         .id(DEFAULT_TEAM_ID)
                         .name("HC Košice")
-                        .budget(2_000_000f)
+                        .budget(BigDecimal.valueOf(2_000_000))
                         .build())
                 .league(LeagueWithoutTeamsDto.builder()
                         .id(DEFAULT_LEAGUE_ID)
@@ -159,7 +159,7 @@ public class TestDataFactory {
         return TeamDetailResponseDto.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("HC Košice")
-                .budget(2_000_000f)
+                .budget(BigDecimal.valueOf(2_000_000))
                 .league(LeagueWithoutTeamsDto.builder()
                         .id(DEFAULT_LEAGUE_ID)
                         .name("Tipsport Extraliga")

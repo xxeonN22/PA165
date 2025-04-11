@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 
@@ -246,7 +247,7 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("Player is not assigned to the specified source team.");
         }
 
-        float price = player.getMarketValue();
+        BigDecimal price = player.getMarketValue();
         TransferFundsDto transferDto = TransferFundsDto.builder()
                 .fromTeamId(fromTeamId)
                 .toTeamId(toTeamId)

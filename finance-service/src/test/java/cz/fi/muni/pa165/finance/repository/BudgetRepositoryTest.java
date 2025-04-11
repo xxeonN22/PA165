@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +28,7 @@ class BudgetRepositoryTest {
         budget = Budget.builder()
                 .id(1L)
                 .teamId(teamId)
-                .amount(500000f)
+                .amount(BigDecimal.valueOf(500000))
                 .build();
         repository.save(budget);
     }
@@ -37,7 +38,7 @@ class BudgetRepositoryTest {
         Optional<Budget> found = repository.findByTeamId(teamId);
 
         assertThat(found).isPresent();
-        assertThat(found.get().getAmount()).isEqualTo(500000f);
+        assertThat(found.get().getAmount()).isEqualTo(BigDecimal.valueOf(500000));
     }
 
     @Test

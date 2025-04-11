@@ -32,7 +32,7 @@ public class TransactionTestDataFactory {
                 .fromTeamId(FROM_TEAM_ID)
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .transferType(TransferType.TRANSFER_OUT)
                 .build();
     }
@@ -43,7 +43,7 @@ public class TransactionTestDataFactory {
                 .fromTeamId(FROM_TEAM_ID)
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .transferType(TransferType.TRANSFER_OUT)
                 .timestamp(
                         LocalDateTime.of(2025, 4, 3, 12, 0)

@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,7 +27,7 @@ public class AssignPlayerTeamRequestDto {
 
     @PositiveOrZero
     @Schema(description = "Market value in millions", example = "9.5")
-    private float marketValue;
+    private BigDecimal marketValue;
 
     @NotNull
     @Schema(description = "Player position")

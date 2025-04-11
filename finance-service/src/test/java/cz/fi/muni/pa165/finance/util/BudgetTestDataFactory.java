@@ -6,6 +6,8 @@ import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
 import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 
+import java.math.BigDecimal;
+
 public class BudgetTestDataFactory {
 
     public static final Long DEFAULT_BUDGET_ID = 1L;
@@ -16,14 +18,14 @@ public class BudgetTestDataFactory {
         return Budget.builder()
                 .id(DEFAULT_BUDGET_ID)
                 .teamId(DEFAULT_TEAM_ID)
-                .amount(1_000_000f)
+                .amount(BigDecimal.valueOf(1_000_000))
                 .build();
     }
 
     public static BudgetRequestDto createBudgetRequestDto() {
         return BudgetRequestDto.builder()
                 .teamId(DEFAULT_TEAM_ID)
-                .amount(1_000_000f)
+                .amount(BigDecimal.valueOf(1_000_000))
                 .build();
     }
 
@@ -31,13 +33,13 @@ public class BudgetTestDataFactory {
         return BudgetResponseDto.builder()
                 .budgetId(DEFAULT_BUDGET_ID)
                 .teamId(DEFAULT_TEAM_ID)
-                .amount(1_000_000f)
+                .amount(BigDecimal.valueOf(1_000_000))
                 .build();
     }
 
     public static UpdateBudgetRequestDto createUpdateBudgetRequestDto() {
         return UpdateBudgetRequestDto.builder()
-                .amount(100_000f)
+                .amount(BigDecimal.valueOf(100_000))
                 .build();
     }
 
@@ -45,7 +47,7 @@ public class BudgetTestDataFactory {
         return TransferFundsDto.builder()
                 .fromTeamId(DEFAULT_TEAM_ID)
                 .toTeamId(TARGET_TEAM_ID)
-                .amount(250_000f)
+                .amount(BigDecimal.valueOf(250_000))
                 .build();
     }
 }

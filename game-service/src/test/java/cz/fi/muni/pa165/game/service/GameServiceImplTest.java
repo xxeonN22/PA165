@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -128,11 +129,11 @@ class GameServiceImplTest {
         int seasonYear = 2025;
 
         TeamWithLeagueAndManagerDto team1 = TeamWithLeagueAndManagerDto.builder()
-                .team(BaseTeamDto.builder().id(1L).name("Team A").budget(1_000_000f).build())
+                .team(BaseTeamDto.builder().id(1L).name("Team A").budget(BigDecimal.valueOf(1_000_000)).build())
                 .build();
 
         TeamWithLeagueAndManagerDto team2 = TeamWithLeagueAndManagerDto.builder()
-                .team(BaseTeamDto.builder().id(2L).name("Team B").budget(1_000_000f).build())
+                .team(BaseTeamDto.builder().id(2L).name("Team B").budget(BigDecimal.valueOf(1_000_000)).build())
                 .build();
 
         EuropeChampionsLeagueDto league = EuropeChampionsLeagueDto.builder()
