@@ -8,6 +8,20 @@ services:
     container_name: team-service
     ports:
       - "8081:8081"
+    depends_on:
+      - team-service-db
+
+  team-service-db:
+    image: postgres:latest
+    container_name: team-service-db
+    environment:
+      POSTGRES_DB: team_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - team_service_data:/var/lib/postgresql/data
 
   player-service:
     build:
@@ -16,6 +30,20 @@ services:
     container_name: player-service
     ports:
       - "8082:8082"
+    depends_on:
+      - player-service-db
+
+  player-service-db:
+    image: postgres:latest
+    container_name: player-service-db
+    environment:
+      POSTGRES_DB: player_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5434:5432"
+    volumes:
+      - player_service_data:/var/lib/postgresql/data
 
   game-service:
     build:
@@ -24,6 +52,20 @@ services:
     container_name: game-service
     ports:
       - "8083:8083"
+    depends_on:
+      - game-service-db
+
+  game-service-db:
+    image: postgres:latest
+    container_name: game-service-db
+    environment:
+      POSTGRES_DB: game_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5435:5432"
+    volumes:
+      - game_service_data:/var/lib/postgresql/data
 
   finance-service:
     build:
@@ -32,6 +74,20 @@ services:
     container_name: finance-service
     ports:
       - "8086:8086"
+    depends_on:
+      - finance-service-db
+
+  finance-service-db:
+    image: postgres:latest
+    container_name: finance-service-db
+    environment:
+      POSTGRES_DB: finance_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5436:5432"
+    volumes:
+      - finance_service_data:/var/lib/postgresql/data
 
   user-service:
     build:
@@ -40,3 +96,24 @@ services:
     container_name: user-service
     ports:
       - "8085:8085"
+    depends_on:
+      - user-service-db
+
+  user-service-db:
+    image: postgres:latest
+    container_name: user-service-db
+    environment:
+      POSTGRES_DB: user_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5437:5432"
+    volumes:
+      - user_service_data:/var/lib/postgresql/data
+
+volumes:
+  team_service_data:
+  player_service_data:
+  game_service_data:
+  finance_service_data:
+  user_service_data:
