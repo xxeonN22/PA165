@@ -1,8 +1,10 @@
 package cz.fi.muni.pa165.api.userService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.Objects;
 
@@ -10,13 +12,10 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder
+@ToString(callSuper = true)
 @Schema(name = "UserResponseDto", description = "Response DTO containing user profile info")
-public class UserResponseDto {
-
-    @Schema(description = "Unique user ID", example = "1")
-    private Long id;
+public class UserResponseDto extends ReferenceEntityDto {
 
     @Schema(description = "First name", example = "John")
     private String firstName;

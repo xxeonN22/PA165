@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.user.data.model;
 
 import cz.fi.muni.pa165.data.enums.UserRole;
+import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,11 +16,7 @@ import java.util.Objects;
 @ToString
 @Entity
 @Table(name = "users")
-public class User implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class User extends BaseEntity implements Serializable {
 
     @Column(name = "first_name", nullable = false)
     private String firstName;

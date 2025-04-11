@@ -12,8 +12,7 @@ public class TestDataFactory {
     public static final Long DEFAULT_ID = 1L;
 
     public static User createUserEntity() {
-        return User.builder()
-                .id(DEFAULT_ID)
+        User user = User.builder()
                 .firstName("John")
                 .lastName("Doe")
                 .userName("johndoe")
@@ -21,11 +20,12 @@ public class TestDataFactory {
                 .password("secret123")
                 .role(UserRole.MANAGER)
                 .build();
+        user.setId(DEFAULT_ID);
+        return user;
     }
 
     public static User createAdminUserEntity() {
-        return User.builder()
-                .id(2L)
+        User user = User.builder()
                 .firstName("Alice")
                 .lastName("Wonderland")
                 .userName("alice.admin")
@@ -33,6 +33,8 @@ public class TestDataFactory {
                 .password("admin123")
                 .role(UserRole.ADMIN)
                 .build();
+        user.setId(2L);
+        return user;
     }
 
     public static UserRegisterRequestDto createUserRegisterRequestDto() {

@@ -77,7 +77,6 @@ class UserRepositoryTest {
     @Test
     void save_newUser_canBeRetrieved() {
         User newUser = User.builder()
-                .id(2L)
                 .firstName("New")
                 .lastName("User")
                 .userName("newuser")
@@ -85,6 +84,7 @@ class UserRepositoryTest {
                 .password("newpass")
                 .role(defaultUser.getRole())
                 .build();
+        newUser.setId(2L);
 
         userRepository.save(newUser);
 
