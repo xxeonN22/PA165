@@ -7,7 +7,7 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
   liquibase:
-    change-log: classpath:/db/changelog/main-changelog.xml
+    change-log: classpath:/db/changelog/finance/main-changelog.xml
     enabled: true
 team:
   service:

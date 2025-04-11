@@ -13,7 +13,7 @@ spring:
       ddl-auto: validate
     database-platform: org.hibernate.dialect.PostgreSQLDialect
   liquibase:
-    change-log: classpath:/db/changelog/main-changelog.xml
+    change-log: classpath:/db/changelog/game/main-changelog.xml
     enabled: true
 team:
   service:
