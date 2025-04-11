@@ -29,7 +29,11 @@ public class Transaction implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Transaction that)) return false;
-        return Objects.equals(getPlayer(), that.getPlayer()) && Objects.equals(getFromTeam(), that.getFromTeam()) && Objects.equals(getToTeam(), that.getToTeam()) && Objects.equals(getAmount(), that.getAmount()) && getTransferType() == that.getTransferType();
+        return Objects.equals(getPlayer(), that.getPlayer()) &&
+                Objects.equals(getFromTeam(), that.getFromTeam()) &&
+                Objects.equals(getToTeam(), that.getToTeam()) &&
+                Objects.equals(getAmount(), that.getAmount()) &&
+                getTransferType() == that.getTransferType();
     }
 
     @Override

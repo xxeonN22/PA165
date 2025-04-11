@@ -25,11 +25,11 @@ public class EuropeChampionsLeague implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EuropeChampionsLeague that)) return false;
-        return Objects.equals(getName(), that.getName()) && Objects.equals(getCountry(), that.getCountry());
+        return Objects.equals(getName(), that.getName());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getName(), getCountry());
+        return Objects.hashCode(getName());
     }
 }

@@ -31,7 +31,11 @@ public class Player implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Player player)) return false;
-        return Objects.equals(getFirstName(), player.getFirstName()) && Objects.equals(getLastName(), player.getLastName()) && Objects.equals(getTeam(), player.getTeam()) && Objects.equals(getMarketValue(), player.getMarketValue()) && getPosition() == player.getPosition();
+        return Objects.equals(getFirstName(), player.getFirstName()) &&
+                Objects.equals(getLastName(), player.getLastName()) &&
+                Objects.equals(getTeam(), player.getTeam()) &&
+                Objects.equals(getMarketValue(), player.getMarketValue()) &&
+                getPosition() == player.getPosition();
     }
 
     @Override

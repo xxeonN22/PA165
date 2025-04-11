@@ -29,7 +29,9 @@ public class Team implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Team team)) return false;
-        return Objects.equals(getName(), team.getName()) && Objects.equals(getManager(), team.getManager()) && Objects.equals(getLeague(), team.getLeague());
+        return Objects.equals(getName(), team.getName()) &&
+                Objects.equals(getManager(), team.getManager()) &&
+                Objects.equals(getLeague(), team.getLeague());
     }
 
     @Override
