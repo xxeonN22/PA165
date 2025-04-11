@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.service;
 
-import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.data.model.Transaction;
 
 import java.util.List;
 

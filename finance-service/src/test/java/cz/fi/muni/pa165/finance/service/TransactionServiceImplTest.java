@@ -1,14 +1,12 @@
 package cz.fi.muni.pa165.finance.service;
 
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import cz.fi.muni.pa165.finance.util.TransactionTestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,7 +60,6 @@ class TransactionServiceImplTest {
         Transaction tx2 = TransactionTestDataFactory.createTransaction();
         tx2.setId(2L);
         tx2.setAmount(123_000f);
-        tx2.setTimestamp(Instant.now().minus(1, ChronoUnit.DAYS));
 
         transactionRepository.save(tx1);
         transactionRepository.save(tx2);

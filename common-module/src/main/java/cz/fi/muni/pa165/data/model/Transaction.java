@@ -16,11 +16,11 @@ public class Transaction implements Serializable {
 
     private Long id;
 
-    private Player player;
+    private Long fromTeamId;
 
-    private Team fromTeam;
+    private Long toTeamId;
 
-    private Team toTeam;
+    private Long playerId;
 
     private Float amount;
 
@@ -29,15 +29,15 @@ public class Transaction implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Transaction that)) return false;
-        return Objects.equals(getPlayer(), that.getPlayer()) &&
-                Objects.equals(getFromTeam(), that.getFromTeam()) &&
-                Objects.equals(getToTeam(), that.getToTeam()) &&
+        return Objects.equals(getPlayerId(), that.getPlayerId()) &&
+                Objects.equals(getFromTeamId(), that.getFromTeamId()) &&
+                Objects.equals(getToTeamId(), that.getToTeamId()) &&
                 Objects.equals(getAmount(), that.getAmount()) &&
                 getTransferType() == that.getTransferType();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getPlayer(), getFromTeam(), getToTeam(), getAmount(), getTransferType());
+        return Objects.hash(getPlayerId(), getFromTeamId(), getToTeamId(), getAmount(), getTransferType());
     }
 }

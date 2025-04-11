@@ -2,10 +2,10 @@ package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -108,7 +108,6 @@ public class BudgetServiceImpl implements BudgetService {
                 .toTeamId(null)
                 .amount(amount)
                 .transferType(TransferType.TRANSFER_OUT)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         return budget;
@@ -129,7 +128,6 @@ public class BudgetServiceImpl implements BudgetService {
                 .toTeamId(teamId)
                 .amount(amount)
                 .transferType(TransferType.TRANSFER_IN)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         return budget;
@@ -159,7 +157,6 @@ public class BudgetServiceImpl implements BudgetService {
                 .amount(amount)
                 .playerId(null)
                 .transferType(TransferType.TEAM_TRANSFER)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         log.info("[BudgetService] Transferred {} from team {} to team {}", amount, dto.getFromTeamId(), dto.getToTeamId());

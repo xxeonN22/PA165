@@ -2,7 +2,6 @@ package cz.fi.muni.pa165.team.util;
 
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.data.model.*;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
@@ -18,7 +17,6 @@ public class TestDataFactory {
     public static final Long DEFAULT_PLAYER_ID = 2L;
     public static final Long DEFAULT_MANAGER_ID = 3L;
     public static final Long DEFAULT_LEAGUE_ID = 4L;
-    public static final Long DEFAULT_TRANSACTION_ID = 5L;
 
     public static Player createPlayer() {
         return Player.builder()
@@ -59,17 +57,6 @@ public class TestDataFactory {
                 .manager(createManager())
                 .players(List.of(createPlayer()))
                 .league(createLeague())
-                .build();
-    }
-
-    public static Transaction createTransaction() {
-        return Transaction.builder()
-                .id(DEFAULT_TRANSACTION_ID)
-                .player(createPlayer())
-                .fromTeam(createTeam())
-                .toTeam(createTeam().toBuilder().id(100L).name("HC Slovan Bratislava").build())
-                .amount(500_000f)
-                .transferType(TransferType.TRANSFER_OUT)
                 .build();
     }
 
