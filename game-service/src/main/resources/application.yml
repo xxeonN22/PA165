@@ -3,6 +3,18 @@ server:
 spring:
   application:
     name: game-service
+  datasource:
+    url: jdbc:postgresql://game-service-db:5432/game_service_db
+    username: user
+    password: secret
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    change-log: classpath:/db/changelog/main-changelog.xml
+    enabled: true
 team:
   service:
     url: http://team-service:8081

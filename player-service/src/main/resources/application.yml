@@ -3,3 +3,15 @@ server:
 spring:
   application:
     name: player-service
+  datasource:
+    url: jdbc:postgresql://player-service-db:5432/player_service_db
+    username: user
+    password: secret
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    change-log: classpath:/db/changelog/main-changelog.xml
+    enabled: true
