@@ -1,7 +1,9 @@
 package cz.fi.muni.pa165.game.data.model;
 
+import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -11,15 +13,11 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "games")
-public class Game implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Game extends BaseEntity implements Serializable {
 
     @Column(name = "league_id", nullable = false)
     private Long leagueId;

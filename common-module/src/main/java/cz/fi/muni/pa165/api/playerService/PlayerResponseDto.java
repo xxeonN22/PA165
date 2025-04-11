@@ -1,9 +1,11 @@
 package cz.fi.muni.pa165.api.playerService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -12,13 +14,10 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(name = "PlayerResponseDto", description = "DTO representing a player in a team")
-public class PlayerResponseDto {
-
-    @Schema(description = "ID of the player", example = "1")
-    private Long id;
+public class PlayerResponseDto extends ReferenceEntityDto {
 
     @Schema(description = "Player's first name", example = "Samuel")
     private String firstName;

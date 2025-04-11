@@ -1,7 +1,9 @@
 package cz.fi.muni.pa165.finance.data.model;
 
+import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -11,15 +13,11 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "budgets")
-public class Budget implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Budget extends BaseEntity implements Serializable {
 
     @Column(name = "team_id", nullable = false, unique = true)
     private Long teamId;

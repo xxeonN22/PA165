@@ -1,9 +1,11 @@
 package cz.fi.muni.pa165.api.financeService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -13,14 +15,10 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(name = "TransactionDto", description = "DTO representing a transfer or release of a player")
-public class TransactionDto {
-
-    @NotNull(message = "Transaction ID is required")
-    @Schema(description = "ID of the transaction", example = "1")
-    private Long id;
+public class TransactionDto extends ReferenceEntityDto {
 
     @NotNull(message = "Source team ID is required")
     @Schema(description = "ID of the team sending the funds", example = "1")

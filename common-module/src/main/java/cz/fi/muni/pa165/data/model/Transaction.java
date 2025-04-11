@@ -3,6 +3,7 @@ package cz.fi.muni.pa165.data.model;
 import cz.fi.muni.pa165.data.enums.TransferType;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -12,15 +13,11 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "transactions")
-public class Transaction implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Transaction extends BaseEntity implements Serializable {
 
     @Column(name = "from_team_id", nullable = false)
     private Long fromTeamId;
