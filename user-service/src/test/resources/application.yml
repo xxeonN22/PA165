@@ -4,8 +4,6 @@ spring:
     driverClassName: org.h2.Driver
     username: user-service-test
     password:
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
   liquibase:
     change-log: classpath:/db/changelog/user/main-changelog.xml
     enabled: true
