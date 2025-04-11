@@ -4,6 +4,7 @@ import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -12,8 +13,8 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder
+@ToString(callSuper = true)
 @Entity
 @Table(name = "users")
 public class User extends BaseEntity implements Serializable {

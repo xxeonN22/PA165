@@ -3,6 +3,7 @@ package cz.fi.muni.pa165.data.model;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,15 +12,11 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "managers")
-public class Manager implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Manager extends BaseEntity implements Serializable {
 
     @Column(name = "first_name", nullable = false)
     private String firstName;
@@ -41,13 +38,11 @@ public class Manager implements Serializable {
     @ToString.Exclude
     private Team team;
 
-    @Override
     public boolean equals(Object o) {
         if (!(o instanceof Manager manager)) return false;
         return Objects.equals(getEmail(), manager.getEmail());
     }
 
-    @Override
     public int hashCode() {
         return Objects.hashCode(getEmail());
     }

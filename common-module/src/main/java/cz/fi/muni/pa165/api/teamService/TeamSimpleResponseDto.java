@@ -1,7 +1,9 @@
 package cz.fi.muni.pa165.api.teamService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 
@@ -9,13 +11,10 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(name = "TeamSimpleResponseDto", description = "Lightweight summary of a hockey team without nested references")
-public class TeamSimpleResponseDto {
-
-    @Schema(description = "ID of the team", example = "1")
-    private Long id;
+public class TeamSimpleResponseDto extends ReferenceEntityDto {
 
     @Schema(description = "Name of the team", example = "HC Košice")
     private String name;

@@ -3,6 +3,7 @@ package cz.fi.muni.pa165.data.model;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -12,15 +13,11 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "players")
-public class Player implements Serializable {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Player extends BaseEntity implements Serializable {
 
     @Column(name = "first_name", nullable = false)
     private String firstName;
@@ -43,7 +40,6 @@ public class Player implements Serializable {
     @Column(nullable = false)
     private int strength;
 
-    @Override
     public boolean equals(Object o) {
         if (!(o instanceof Player player)) return false;
         return Objects.equals(getFirstName(), player.getFirstName()) &&
@@ -53,7 +49,6 @@ public class Player implements Serializable {
                 getPosition() == player.getPosition();
     }
 
-    @Override
     public int hashCode() {
         return Objects.hash(getFirstName(), getLastName(), getTeam(), getMarketValue(), getPosition());
     }

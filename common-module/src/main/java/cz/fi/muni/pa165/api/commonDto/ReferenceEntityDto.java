@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 @ToString(callSuper = true)
 @Schema(name = "ReferenceEntityDto", description = "Lightweight DTO with just an ID reference")
 public class ReferenceEntityDto {

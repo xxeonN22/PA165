@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.data.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,14 +12,11 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Entity
 @Table(name = "europe_champions_leagues")
-public class EuropeChampionsLeague implements Serializable {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class EuropeChampionsLeague extends BaseEntity implements Serializable {
 
     @Column(nullable = false, unique = true)
     private String name;
@@ -30,13 +28,11 @@ public class EuropeChampionsLeague implements Serializable {
     @ToString.Exclude
     private Set<Team> teams;
 
-    @Override
     public boolean equals(Object o) {
         if (!(o instanceof EuropeChampionsLeague that)) return false;
         return Objects.equals(getName(), that.getName());
     }
 
-    @Override
     public int hashCode() {
         return Objects.hashCode(getName());
     }
