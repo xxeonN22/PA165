@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.team.mappers;
 import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
 import cz.fi.muni.pa165.api.teamService.LeagueWithoutTeamsDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import org.mapstruct.Mapper;
 
 /**
@@ -29,13 +29,13 @@ public interface EuropeChampionsLeagueMapper {
     EuropeChampionsLeague toEntity(EuropeChampionsLeagueDto dto);
 
     /**
-     * Converts an {@link UpdateLeagueRequestDto} to a {@link EuropeChampionsLeague} entity.
+     * Converts an {@link UpsertLeagueRequestDto} to a {@link EuropeChampionsLeague} entity.
      * Typically used for updating an existing league.
      *
      * @param dto the DTO containing updated league fields
      * @return the corresponding league entity with updated data
      */
-    EuropeChampionsLeague toEntity(UpdateLeagueRequestDto dto);
+    EuropeChampionsLeague toEntity(UpsertLeagueRequestDto dto);
 
     /**
      * Converts a {@link EuropeChampionsLeague} entity to a simplified {@link LeagueWithoutTeamsDto}.
@@ -54,3 +54,4 @@ public interface EuropeChampionsLeagueMapper {
      */
     EuropeChampionsLeague toEntity(LeagueWithoutTeamsDto dto);
 }
+

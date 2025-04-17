@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
 import org.mapstruct.Mapper;
@@ -37,4 +38,13 @@ public interface PlayerMapper {
      * @return the corresponding PlayerRequestDto
      */
     AssignPlayerTeamRequestDto toRequestDto(PlayerResponseDto dto);
+
+    /**
+     * Converts a {@link PlayerResponseDto} to a {@link PlayerShortDto}.
+     * This is useful when only brief information about the player is needed.
+     *
+     * @param player the full player response DTO
+     * @return a short version of the player DTO
+     */
+    PlayerShortDto toShortDto(PlayerResponseDto player);
 }
