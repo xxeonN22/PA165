@@ -1,6 +1,5 @@
 package cz.fi.muni.pa165.team.api.dto;
 
-
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
