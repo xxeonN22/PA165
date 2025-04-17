@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.team.facade;
 
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
 import java.util.List;
@@ -19,7 +19,7 @@ public interface TeamFacade {
      * @param teamDto the request DTO containing team creation data
      * @return the created team's details
      */
-    TeamDto createTeam(CreateTeamRequestDto teamDto);
+    BaseTeamDto createTeam(CreateTeamRequestDto teamDto);
 
     /**
      * Updates an existing team by ID.
@@ -28,7 +28,7 @@ public interface TeamFacade {
      * @param teamDto the DTO containing updated team data
      * @return the updated team's details
      */
-    TeamDto updateTeam(Long id, UpdateTeamRequestDto teamDto);
+    BaseTeamDto updateTeam(Long id, UpdateTeamRequestDto teamDto);
 
     /**
      * Finds detailed information about a team by its ID.
@@ -141,10 +141,10 @@ public interface TeamFacade {
     /**
      * Creates a new league based on the provided data.
      *
-     * @param leagueDto the DTO containing league information
+     * @param dto the DTO containing league information
      * @return the created league's details
      */
-    EuropeChampionsLeagueDto createLeague(LeagueWithoutTeamsDto leagueDto);
+    LeagueWithoutTeamsDto createLeague(UpsertLeagueRequestDto dto);
 
     /**
      * Updates an existing league by ID.
@@ -153,7 +153,7 @@ public interface TeamFacade {
      * @param leagueDto the DTO containing updated league data
      * @return the updated league's details
      */
-    EuropeChampionsLeagueDto updateLeague(Long id, UpdateLeagueRequestDto leagueDto);
+    LeagueWithoutTeamsDto updateLeague(Long id, UpsertLeagueRequestDto leagueDto);
 
     /**
      * Finds a league by its ID.

@@ -1,61 +1,123 @@
 package cz.fi.muni.pa165.team.facade;
 
+import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
+import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
+import cz.fi.muni.pa165.team.mappers.ManagerMapper;
+import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import cz.fi.muni.pa165.team.mappers.TeamMapper;
+import cz.fi.muni.pa165.team.service.FinanceServiceClient;
+import cz.fi.muni.pa165.team.service.PlayerServiceClient;
 import cz.fi.muni.pa165.team.service.TeamService;
+import cz.fi.muni.pa165.team.service.UserServiceClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class TeamFacadeImpl implements TeamFacade {
 
     private final TeamService teamService;
+    private final FinanceServiceClient financeService;
+    private final UserServiceClient userService;
+    private final PlayerServiceClient playerService;
     private final TeamMapper teamMapper;
     private final EuropeChampionsLeagueMapper leagueMapper;
+    private final ManagerMapper managerMapper;
+    private final PlayerMapper playerMapper;
 
     @Autowired
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public TeamFacadeImpl(TeamService teamService, TeamMapper teamMapper, EuropeChampionsLeagueMapper leagueMapper) {
+    public TeamFacadeImpl(TeamService teamService, FinanceServiceClient financeService, UserServiceClient userService, PlayerServiceClient playerService, TeamMapper teamMapper, EuropeChampionsLeagueMapper leagueMapper, ManagerMapper managerMapper, PlayerMapper playerMapper) {
         this.teamService = teamService;
+        this.financeService = financeService;
+        this.userService = userService;
+        this.playerService = playerService;
         this.teamMapper = teamMapper;
         this.leagueMapper = leagueMapper;
+        this.managerMapper = managerMapper;
+        this.playerMapper = playerMapper;
     }
 
     @Override
-    public TeamDto createTeam(CreateTeamRequestDto teamDto) {
-        log.info("[TeamFacade] : Creating team '{}'", teamDto.getTeam().getName());
-        Team created = teamService.createTeam(teamMapper.toEntity(teamDto));
-        return teamMapper.toDto(created);
+    public BaseTeamDto createTeam(CreateTeamRequestDto teamDto) {
+        log.info("[TeamFacade] : Creating team '{}'", teamDto.getName());
+
+        Team team = Team.builder()
+                .name(teamDto.getName())
+                .build();
+
+        Team created = teamService.createTeam(team, teamDto.getLeagueId(), teamDto.getInitialBudgetAmount());
+
+        BaseTeamDto dto = teamMapper.toDto(created).getTeam();
+
+        BudgetResponseDto budget = financeService.getByTeamId(created.getId()).getData();
+        dto.setBudget(budget.getAmount());
+
+        return dto;
     }
 
     @Override
-    public TeamDto updateTeam(Long id, UpdateTeamRequestDto teamDto) {
+    public BaseTeamDto updateTeam(Long id, UpdateTeamRequestDto dto) {
         log.info("[TeamFacade] : Updating team ID '{}'", id);
-        Team updated = teamService.updateTeam(id, teamMapper.toEntity(teamDto));
-        return teamMapper.toDto(updated);
+        Team updated = teamService.updateTeam(id, dto);
+        return teamMapper.toBaseTeamDto(updated);
     }
 
     @Override
     public TeamDetailResponseDto findById(Long id) {
         log.info("[TeamFacade] : Finding team by ID '{}'", id);
-        return teamMapper.toTeamDetailDto(teamService.findById(id));
+
+        Team team = teamService.findById(id);
+
+        TeamDetailResponseDto dto = teamMapper.toTeamDetailDto(team);
+
+        Long managerId = team.getManagerId();
+        if (managerId != null) {
+            UserResponseDto manager = userService.getUserById(managerId).getData();
+            dto.setManager(managerMapper.toShortDto(manager));
+        } else {
+            dto.setManager(null);
+        }
+
+        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(team.getId()).getData();
+        dto.setPlayers(players.stream()
+                .map(playerMapper::toShortDto)
+                .collect(Collectors.toList()));
+
+        return dto;
     }
 
     @Override
     public List<TeamWithLeagueAndManagerDto> findAll() {
         log.info("[TeamFacade] : Fetching all teams");
-        return teamService.findAll().stream()
-                .map(teamMapper::toTeamWithLeagueAndManagerDto)
+        List<Team> teams = teamService.findAll();
+
+        return teams.stream()
+                .map(team -> {
+                    TeamWithLeagueAndManagerDto dto = teamMapper.toTeamWithLeagueAndManagerDto(team);
+
+                    if (team.getManagerId() != null) {
+                        ApiResponseDto<UserResponseDto> response = userService.getUserById(team.getManagerId());
+                        UserResponseDto userDto = response.getData();
+
+                        dto.setManager(managerMapper.toShortDto(userDto));
+                    }
+
+                    return dto;
+                })
                 .toList();
     }
 
@@ -71,7 +133,19 @@ public class TeamFacadeImpl implements TeamFacade {
     public List<TeamWithLeagueAndManagerDto> findByLeagueId(Long leagueId) {
         log.info("[TeamFacade] : Finding teams in league '{}'", leagueId);
         return teamService.findByLeagueId(leagueId).stream()
-                .map(teamMapper::toTeamWithLeagueAndManagerDto)
+                .map(team -> {
+                    TeamWithLeagueAndManagerDto dto = teamMapper.toTeamWithLeagueAndManagerDto(team);
+
+                    Long managerId = team.getManagerId();
+                    if (managerId != null) {
+                        UserResponseDto manager = userService.getUserById(managerId).getData();
+                        dto.setManager(managerMapper.toShortDto(manager));
+                    } else {
+                        dto.setManager(null);
+                    }
+
+                    return dto;
+                })
                 .toList();
     }
 
@@ -136,17 +210,16 @@ public class TeamFacadeImpl implements TeamFacade {
     }
 
     @Override
-    public EuropeChampionsLeagueDto createLeague(LeagueWithoutTeamsDto leagueDto) {
-        log.info("[TeamFacade] : Creating league '{}'", leagueDto.getName());
-        EuropeChampionsLeague created = teamService.createLeague(leagueMapper.toEntity(leagueDto));
-        return leagueMapper.toDto(created);
+    public LeagueWithoutTeamsDto createLeague(UpsertLeagueRequestDto dto) {
+        EuropeChampionsLeague league = leagueMapper.toEntity(dto);
+        EuropeChampionsLeague created = teamService.createLeague(league);
+        return leagueMapper.toShortDto(created);
     }
 
     @Override
-    public EuropeChampionsLeagueDto updateLeague(Long id, UpdateLeagueRequestDto leagueDto) {
-        log.info("[TeamFacade] : Updating league ID '{}'", id);
+    public LeagueWithoutTeamsDto updateLeague(Long id, UpsertLeagueRequestDto leagueDto) {
         EuropeChampionsLeague updated = teamService.updateLeague(id, leagueMapper.toEntity(leagueDto));
-        return leagueMapper.toDto(updated);
+        return leagueMapper.toShortDto(updated);
     }
 
     @Override
