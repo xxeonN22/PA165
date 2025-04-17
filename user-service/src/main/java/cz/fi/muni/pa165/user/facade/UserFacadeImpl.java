@@ -1,10 +1,12 @@
 package cz.fi.muni.pa165.user.facade;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
-import cz.fi.muni.pa165.user.data.model.User;
+import cz.fi.muni.pa165.data.model.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
 import cz.fi.muni.pa165.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -28,23 +30,30 @@ public class UserFacadeImpl implements UserFacade {
     @Override
     public UserResponseDto register(UserRegisterRequestDto dto) {
         log.info("[UserFacade] - Registering user with email: {}", dto.getEmail());
-        User user = mapper.toEntity(dto);
-        UserResponseDto response = mapper.toDto(userService.register(user));
+
+        Manager manager = Manager.builder()
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
+                .userName(dto.getUserName())
+                .email(dto.getEmail())
+                .password(dto.getPassword())
+                .build();
+
+        User saved = userService.register(manager);
+
+        UserResponseDto response = mapper.toDto(saved);
         log.debug("[UserFacade] - Successfully registered user with id: {}", response.getId());
         return response;
     }
 
     @Override
-    public boolean authenticate(UserLoginRequestDto dto) {
+    public UserLoginResponseDto authenticate(UserLoginRequestDto dto) {
         log.info("[UserFacade] - Authenticating user with email: {}", dto.getEmail());
-        boolean authenticated = userService.authenticate(dto.getEmail(), dto.getPassword());
-        if (authenticated) {
-            log.debug("[UserFacade] - Authentication successful for email: {}", dto.getEmail());
-        } else {
-            log.warn("[UserFacade] - Authentication failed for email: {}", dto.getEmail());
-        }
-        return authenticated;
+        User user = userService.authenticate(dto.getEmail(), dto.getPassword());
+        log.debug("[UserFacade] - Authentication successful for email: {}", user.getEmail());
+        return new UserLoginResponseDto("Login successful", user.getUserName());
     }
+
 
     @Override
     public UserResponseDto getById(Long id) {

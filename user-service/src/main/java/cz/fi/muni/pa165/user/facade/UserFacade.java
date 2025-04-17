@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.user.facade;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 
@@ -25,7 +26,7 @@ public interface UserFacade {
      * @param dto the user login data containing username/email and password
      * @return {@code true} if authentication is successful, {@code false} otherwise
      */
-    boolean authenticate(UserLoginRequestDto dto);
+    UserLoginResponseDto authenticate(UserLoginRequestDto dto);
 
     /**
      * Retrieves a user's details by their unique identifier.
