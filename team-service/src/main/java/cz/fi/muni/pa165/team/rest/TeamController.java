@@ -37,12 +37,12 @@ public class TeamController {
 
     @Operation(summary = "Create a new team", tags = {"Team Management"})
     @ApiResponse(responseCode = "201", description = "Team successfully created",
-            content = @Content(schema = @Schema(implementation = TeamDto.class)))
+            content = @Content(schema = @Schema(implementation = BaseTeamDto.class)))
     @ApiModificationResponses
     @PostMapping
-    public ResponseEntity<ApiResponseDto<TeamDto>> createTeam(@Valid @RequestBody CreateTeamRequestDto dto) {
-        log.info("[TeamController] Creating team: {}", dto.getTeam().getName());
-        TeamDto created = teamFacade.createTeam(dto);
+    public ResponseEntity<ApiResponseDto<BaseTeamDto>> createTeam(@Valid @RequestBody CreateTeamRequestDto dto) {
+        log.info("[TeamController] Creating team: {}", dto.getName());
+        BaseTeamDto created = teamFacade.createTeam(dto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("Team created", created));
     }
@@ -52,15 +52,15 @@ public class TeamController {
             content = @Content(schema = @Schema(implementation = TeamDto.class)))
     @ApiModificationResponses
     @PutMapping("/{teamId}")
-    public ResponseEntity<ApiResponseDto<TeamDto>> updateTeam(
+    public ResponseEntity<ApiResponseDto<BaseTeamDto>> updateTeam(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
             @Valid @RequestBody UpdateTeamRequestDto dto) {
         log.info("[TeamController] Updating team with ID: {}", teamId);
-        TeamDto updated = teamFacade.updateTeam(teamId, dto);
+        BaseTeamDto updated = teamFacade.updateTeam(teamId, dto);
         return ResponseEntity.ok(ApiResponseDto.ok("Team updated", updated));
     }
 
-    @Operation(summary = "Delete team by ID", tags = {"Team Management"})
+    @Operation(summary = "Soft delete a team by ID", description = "Marks the team as deleted by setting deletedAt. Does not remove from DB.", tags = {"Team Management"})
     @ApiResponse(responseCode = "204", description = "Team successfully deleted")
     @ApiDeleteResponses
     @DeleteMapping("/{teamId}")
@@ -208,10 +208,10 @@ public class TeamController {
     @ApiResponse(responseCode = "201", description = "League created")
     @ApiModificationResponses
     @PostMapping("/leagues")
-    public ResponseEntity<ApiResponseDto<EuropeChampionsLeagueDto>> createLeague(
-            @Valid @RequestBody LeagueWithoutTeamsDto dto) {
+    public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> createLeague(
+            @Valid @RequestBody UpsertLeagueRequestDto dto) {
         log.info("[TeamController] Creating league {}", dto.getName());
-        EuropeChampionsLeagueDto created = teamFacade.createLeague(dto);
+        LeagueWithoutTeamsDto created = teamFacade.createLeague(dto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("League created", created));
     }
@@ -220,15 +220,15 @@ public class TeamController {
     @ApiResponse(responseCode = "200", description = "League updated")
     @ApiModificationResponses
     @PutMapping("/leagues/{leagueId}")
-    public ResponseEntity<ApiResponseDto<EuropeChampionsLeagueDto>> updateLeague(
+    public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> updateLeague(
             @PathVariable Long leagueId,
-            @Valid @RequestBody UpdateLeagueRequestDto dto) {
+            @Valid @RequestBody UpsertLeagueRequestDto dto) {
         log.info("[TeamController] Updating league {}", leagueId);
-        EuropeChampionsLeagueDto updated = teamFacade.updateLeague(leagueId, dto);
+        LeagueWithoutTeamsDto updated = teamFacade.updateLeague(leagueId, dto);
         return ResponseEntity.ok(ApiResponseDto.ok("League updated", updated));
     }
 
-    @Operation(summary = "Delete league", tags = {"League Management"})
+    @Operation(summary = "Soft delete a league", description = "Marks the league as deleted without removing it from the database", tags = {"League Management"})
     @ApiResponse(responseCode = "204", description = "League deleted")
     @ApiDeleteResponses
     @DeleteMapping("/leagues/{leagueId}")
