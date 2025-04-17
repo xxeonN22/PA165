@@ -3,6 +3,7 @@ package cz.fi.muni.pa165.user.rest;
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.exceptions.UnauthorizedException;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
@@ -36,15 +37,15 @@ class UserControllerWebMvcTest {
     @MockitoBean
     private UserFacade userFacade;
 
+    private final Long userId = TestDataFactory.DEFAULT_ID;
 
     @Test
     void getUser_userExists_returnsUserResponseDto() throws Exception {
-        Long id = TestDataFactory.DEFAULT_ID;
         UserResponseDto expectedResponse = TestDataFactory.createUserResponseDto();
 
-        Mockito.when(userFacade.getById(id)).thenReturn(expectedResponse);
+        Mockito.when(userFacade.getById(userId)).thenReturn(expectedResponse);
 
-        String json = mockMvc.perform(get("/users/{userId}", id)
+        String json = mockMvc.perform(get("/users/{userId}", userId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -58,17 +59,16 @@ class UserControllerWebMvcTest {
 
     @Test
     void getUser_userNotFound_returnsNotFound() throws Exception {
-        Long id = 2L;
-        Mockito.when(userFacade.getById(id))
-                .thenThrow(new ResourceNotFoundException("User with ID " + id + " not found."));
+        Mockito.when(userFacade.getById(userId))
+                .thenThrow(new ResourceNotFoundException("User with ID " + userId + " not found."));
 
-        mockMvc.perform(get("/users/{userId}", id)
+        mockMvc.perform(get("/users/{userId}", userId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.statusCode").value(404))
                 .andExpect(jsonPath("$.error").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("User with ID " + id + " not found."))
-                .andExpect(jsonPath("$.path").value("/users/" + id));
+                .andExpect(jsonPath("$.message").value("User with ID " + userId + " not found."))
+                .andExpect(jsonPath("$.path").value("/users/" + userId));
     }
 
     @Test
@@ -96,8 +96,9 @@ class UserControllerWebMvcTest {
     @Test
     void login_validCredentials_returnsSuccessResponse() throws Exception {
         UserLoginRequestDto request = TestDataFactory.createUserLoginDto();
+        UserLoginResponseDto expectedResponse = new UserLoginResponseDto("Login successful", "johndoe");
 
-        Mockito.when(userFacade.authenticate(any())).thenReturn(true);
+        Mockito.when(userFacade.authenticate(any())).thenReturn(expectedResponse);
 
         String requestJson = ObjectConverter.convertObjectToJson(request);
 
@@ -111,15 +112,17 @@ class UserControllerWebMvcTest {
         ApiResponseDto<UserLoginResponseDto> response = ObjectConverter.convertJsonToObject(responseJson,
                 new com.fasterxml.jackson.core.type.TypeReference<>() {
                 });
+
         assertThat(response.getMessage()).isEqualTo("Login successful");
-        assertThat(response.getData().getUserName()).isEqualTo(request.getEmail());
+        assertThat(response.getData().getUserName()).isEqualTo("johndoe");
     }
 
     @Test
     void login_invalidCredentials_returnsUnauthorized() throws Exception {
         UserLoginRequestDto request = TestDataFactory.createUserLoginDto();
 
-        Mockito.when(userFacade.authenticate(any())).thenReturn(false);
+        Mockito.when(userFacade.authenticate(any()))
+                .thenThrow(new UnauthorizedException("Invalid email or password"));
 
         String requestJson = ObjectConverter.convertObjectToJson(request);
 
@@ -128,13 +131,12 @@ class UserControllerWebMvcTest {
                         .content(requestJson)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid credentials"))
+                .andExpect(jsonPath("$.message").value("Invalid email or password"))
                 .andExpect(jsonPath("$.statusCode").value(401));
     }
 
     @Test
     void update_validRequest_returnsUpdatedUser() throws Exception {
-        Long userId = TestDataFactory.DEFAULT_ID;
         UserUpdateRequestDto request = TestDataFactory.createUpdateUserRequestDto();
         UserResponseDto updatedResponse = TestDataFactory.createUserResponseDto();
         updatedResponse.setFirstName("Johnny");

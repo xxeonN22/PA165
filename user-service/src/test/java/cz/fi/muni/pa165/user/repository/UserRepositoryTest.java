@@ -1,27 +1,30 @@
 package cz.fi.muni.pa165.user.repository;
 
-import cz.fi.muni.pa165.user.data.model.User;
+import cz.fi.muni.pa165.data.model.User;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DataJpaTest
 class UserRepositoryTest {
 
+    @Autowired
     private UserRepository userRepository;
 
     private User defaultUser;
     private User adminUser;
+    private final String nonExistentEmail = "nonexistent@gmail.com";
 
     @BeforeEach
     void setUp() {
-        userRepository = new UserRepository();
-
         defaultUser = TestDataFactory.createUserEntity();
         adminUser = TestDataFactory.createAdminUserEntity();
 
@@ -38,9 +41,9 @@ class UserRepositoryTest {
 
     @Test
     void findById_userDoesNotExist_returnsEmptyOptional() {
-        Long unknownId = 650L;
+        Long nonExistentId = 650L;
 
-        Optional<User> result = userRepository.findById(unknownId);
+        Optional<User> result = userRepository.findById(nonExistentId);
 
         assertThat(result).isEmpty();
     }
@@ -55,7 +58,7 @@ class UserRepositoryTest {
 
     @Test
     void findByEmail_userDoesNotExist_returnsEmptyOptional() {
-        Optional<User> result = userRepository.findByEmail("missing@example.com");
+        Optional<User> result = userRepository.findByEmail(nonExistentEmail);
 
         assertThat(result).isEmpty();
     }
@@ -69,22 +72,14 @@ class UserRepositoryTest {
 
     @Test
     void existsByEmail_emailDoesNotExist_returnsFalse() {
-        boolean exists = userRepository.existsByEmail("unknown@email.com");
+        boolean exists = userRepository.existsByEmail(nonExistentEmail);
 
         assertThat(exists).isFalse();
     }
 
     @Test
     void save_newUser_canBeRetrieved() {
-        User newUser = User.builder()
-                .firstName("New")
-                .lastName("User")
-                .userName("newuser")
-                .email("new.user@example.com")
-                .password("newpass")
-                .role(defaultUser.getRole())
-                .build();
-        newUser.setId(2L);
+        User newUser = TestDataFactory.createAnotherUserEntity();
 
         userRepository.save(newUser);
 
