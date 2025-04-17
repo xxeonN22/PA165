@@ -3,7 +3,9 @@ package cz.fi.muni.pa165.team.service;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -15,18 +17,19 @@ public interface TeamService {
      * Creates a new team.
      *
      * @param team the team entity to create
+     * @param leagueId the id of the league team should be part of
+     * @param initialBudgetAmount initial budget amount
      * @return the created team
      */
-    Team createTeam(Team team);
+    Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount);
 
     /**
      * Updates an existing team by ID.
      *
      * @param id          the ID of the team to update
-     * @param updatedTeam the updated team entity
      * @return the updated team
      */
-    Team updateTeam(Long id, Team updatedTeam);
+    Team updateTeam(Long id, UpdateTeamRequestDto dto);
 
     /**
      * Finds a team by its ID.
