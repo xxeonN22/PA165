@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.player.facade;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.mappers.PlayerMapper;
@@ -25,11 +26,11 @@ public class PlayerFacadeImpl implements PlayerFacade {
     }
 
     @Override
-    public PlayerResponseDto create(UpsertPlayerRequestDto dto) {
+    public PlayerShortDto create(UpsertPlayerRequestDto dto) {
         log.info("[PlayerFacade] - Creating new player: {} {}", dto.getFirstName(), dto.getLastName());
         Player player = mapper.toModel(dto);
         Player created = playerService.create(player);
-        PlayerResponseDto response = mapper.toDto(created);
+        PlayerShortDto response = mapper.toShortDto(created);
         log.debug("[PlayerFacade] - Successfully created player with ID: {}", response.getId());
         return response;
     }

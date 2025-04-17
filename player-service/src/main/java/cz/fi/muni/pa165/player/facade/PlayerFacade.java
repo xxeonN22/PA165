@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.player.facade;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface PlayerFacade {
      * @param dto the player request DTO containing player information
      * @return the created player response DTO
      */
-    PlayerResponseDto create(UpsertPlayerRequestDto dto);
+    PlayerShortDto create(UpsertPlayerRequestDto dto);
 
     /**
      * Updates an existing player by ID.
