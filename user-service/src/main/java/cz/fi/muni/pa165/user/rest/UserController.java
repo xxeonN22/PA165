@@ -54,15 +54,9 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponseDto<UserLoginResponseDto>> login(@Valid @RequestBody UserLoginRequestDto dto) {
         log.info("[UserController] POST /users/login - Login attempt for email: {}", dto.getEmail());
-        if (userFacade.authenticate(dto)) {
-            log.info("[UserController] Login successful for user: {}", dto.getEmail());
-            UserLoginResponseDto response = new UserLoginResponseDto("Login successful", dto.getEmail());
-            return ResponseEntity.ok(ApiResponseDto.ok("Login successful", response));
-        } else {
-            log.warn("[UserController] Login failed for user: {}", dto.getEmail());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponseDto.fail("Invalid credentials", HttpStatus.UNAUTHORIZED.value()));
-        }
+        UserLoginResponseDto response = userFacade.authenticate(dto);
+        log.info("[UserController] Login successful for user: {}", response.getUserName());
+        return ResponseEntity.ok(ApiResponseDto.ok("Login successful", response));
     }
 
     @Operation(summary = "Get user by ID", tags = {"User Retrieval"})
