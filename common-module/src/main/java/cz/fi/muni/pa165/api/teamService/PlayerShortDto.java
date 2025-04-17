@@ -34,7 +34,10 @@ public class PlayerShortDto extends ReferenceEntityDto {
 
     public boolean equals(Object o) {
         if (!(o instanceof PlayerShortDto that)) return false;
-        return Objects.equals(getFirstName(), that.getFirstName()) && Objects.equals(getLastName(), that.getLastName()) && Objects.equals(getMarketValue(), that.getMarketValue()) && Objects.equals(getStrength(), that.getStrength());
+        return Objects.equals(getFirstName(), that.getFirstName()) &&
+                Objects.equals(getLastName(), that.getLastName()) &&
+                Objects.equals(getMarketValue(), that.getMarketValue()) &&
+                Objects.equals(getStrength(), that.getStrength());
     }
 
     public int hashCode() {
