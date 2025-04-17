@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;

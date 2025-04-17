@@ -2,9 +2,9 @@ package cz.fi.muni.pa165.finance.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetRequestDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import cz.fi.muni.pa165.finance.util.BudgetTestDataFactory;
 import org.junit.jupiter.api.Test;
