@@ -4,9 +4,9 @@ import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.player.util.TestDataFactory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,51 +26,56 @@ class PlayerServiceTest {
     @Mock
     private PlayerRepository playerRepository;
 
+    @Mock
+    private TeamServiceClient teamService;
+
     @InjectMocks
     private PlayerServiceImpl playerService;
 
+    private Player player;
+    private final Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+    private final Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+    private final Long nonExistentId = 100L;
+
+    @BeforeEach
+    void setUp() {
+        this.player = TestDataFactory.createPlayerEntity();
+    }
+
     @Test
     void create_validPlayer_returnsSavedPlayer() {
-        Player player = TestDataFactory.createPlayerEntity();
-        player.setId(null);
-
-        ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
+        Player savedPlayer = TestDataFactory.createPlayerEntityWithId(playerId);
+        when(playerRepository.save(player)).thenReturn(savedPlayer);
 
         Player created = playerService.create(player);
 
-        verify(playerRepository).save(captor.capture());
-        assertThat(captor.getValue().getId()).isNotNull();
-        assertThat(created).isEqualTo(captor.getValue());
+        assertThat(created.getId()).isEqualTo(playerId);
+        assertThat(created).isEqualTo(savedPlayer);
+        verify(playerRepository).save(player);
     }
 
     @Test
     void update_existingPlayer_updatesSuccessfully() {
-        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
-        Player updatedPlayer = TestDataFactory.createPlayerEntity();
-        updatedPlayer.setFirstName("Leon");
+        player.setFirstName("Samuel");
 
-        when(playerRepository.existsById(id)).thenReturn(true);
+        when(playerRepository.existsById(playerId)).thenReturn(true);
 
-        Player result = playerService.update(id, updatedPlayer);
+        Player result = playerService.update(playerId, player);
 
-        verify(playerRepository).save(updatedPlayer);
-        assertThat(result.getId()).isEqualTo(id);
-        assertThat(result.getFirstName()).isEqualTo("Leon");
+        verify(playerRepository).save(player);
+        assertThat(result.getId()).isEqualTo(playerId);
+        assertThat(result.getFirstName()).isEqualTo("Samuel");
     }
 
     @Test
     void update_nonExistingPlayer_throwsResourceNotFoundException() {
-        Long id = 100L;
-        Player updatedPlayer = TestDataFactory.createPlayerEntity();
+        when(playerRepository.existsById(nonExistentId)).thenReturn(false);
 
-        when(playerRepository.existsById(id)).thenReturn(false);
-
-        assertThrows(ResourceNotFoundException.class, () -> playerService.update(id, updatedPlayer));
+        assertThrows(ResourceNotFoundException.class, () -> playerService.update(nonExistentId, player));
     }
 
     @Test
     void findById_existingPlayer_returnsPlayer() {
-        Player player = TestDataFactory.createPlayerEntity();
         when(playerRepository.findById(player.getId())).thenReturn(Optional.of(player));
 
         Player result = playerService.findById(player.getId());
@@ -80,47 +85,41 @@ class PlayerServiceTest {
 
     @Test
     void findById_nonExistingPlayer_throwsResourceNotFoundException() {
-        Long id = 100L;
-        when(playerRepository.findById(id)).thenReturn(Optional.empty());
+        when(playerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> playerService.findById(id));
+        assertThrows(ResourceNotFoundException.class, () -> playerService.findById(nonExistentId));
     }
 
     @Test
     void findAll_playersExist_returnsList() {
-        Player player1 = TestDataFactory.createPlayerEntity();
-        Player player2 = TestDataFactory.createPlayerEntityWithId(100L);
+        Player playerOne = player;
+        Player playerTwo = player;
 
-        when(playerRepository.findAll()).thenReturn(List.of(player1, player2));
+        when(playerRepository.findAll()).thenReturn(List.of(playerOne, playerTwo));
 
         List<Player> result = playerService.findAll();
 
-        assertThat(result).containsExactlyInAnyOrder(player1, player2);
+        assertThat(result).containsExactlyInAnyOrder(playerOne, playerTwo);
     }
 
     @Test
     void delete_existingPlayer_deletesSuccessfully() {
-        Long id = TestDataFactory.DEFAULT_PLAYER_ID;
-        when(playerRepository.existsById(id)).thenReturn(true);
+        when(playerRepository.existsById(playerId)).thenReturn(true);
 
-        playerService.delete(id);
+        playerService.delete(playerId);
 
-        verify(playerRepository).delete(id);
+        verify(playerRepository).deleteById(playerId);
     }
 
     @Test
     void delete_nonExistingPlayer_throwsResourceNotFoundException() {
-        Long id = 100L;
-        when(playerRepository.existsById(id)).thenReturn(false);
+        when(playerRepository.existsById(nonExistentId)).thenReturn(false);
 
-        assertThrows(ResourceNotFoundException.class, () -> playerService.delete(id));
+        assertThrows(ResourceNotFoundException.class, () -> playerService.delete(nonExistentId));
     }
 
     @Test
     void findByTeamId_teamHasPlayers_returnsPlayers() {
-        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        Player player = TestDataFactory.createPlayerEntity();
-
         when(playerRepository.findByTeamId(teamId)).thenReturn(List.of(player));
 
         List<Player> result = playerService.findByTeamId(teamId);
@@ -130,8 +129,12 @@ class PlayerServiceTest {
 
     @Test
     void findFreeAgents_playersWithoutTeam_returnsList() {
-        Player freeAgent = TestDataFactory.createPlayerEntity().toBuilder().team(null).build();
-        Player assigned = TestDataFactory.createPlayerEntity();
+        Player freeAgent = TestDataFactory.createPlayerEntity().toBuilder().teamId(null).build();
+
+        freeAgent.setId(playerId);
+
+        Player assigned = TestDataFactory.createPlayerEntity().toBuilder().teamId(teamId).build();
+        assigned.setId(playerId);
 
         when(playerRepository.findAll()).thenReturn(List.of(freeAgent, assigned));
 
