@@ -5,49 +5,42 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
+@Entity
+@Table(name = "teams")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
 @ToString(callSuper = true)
-@Entity
-@Table(name = "teams")
 public class Team extends BaseEntity implements Serializable {
 
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private BigDecimal budget;
+    @Column(name = "budget_id")
+    private Long budgetId;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "manager_id", unique = true)
-    @ToString.Exclude
-    private Manager manager;
-
-    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private Set<Player> players = new HashSet<>();
+    @Column(name = "manager_id", nullable = false)
+    private Long managerId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "league_id")
     @ToString.Exclude
     private EuropeChampionsLeague league;
 
+    @Override
     public boolean equals(Object o) {
         if (!(o instanceof Team team)) return false;
         return Objects.equals(getName(), team.getName()) &&
-                Objects.equals(getManager(), team.getManager()) &&
+                Objects.equals(getManagerId(), team.getManagerId()) &&
                 Objects.equals(getLeague(), team.getLeague());
     }
 
+    @Override
     public int hashCode() {
-        return Objects.hash(getName(), getManager(), getLeague());
+        return Objects.hash(getName(), getManagerId(), getLeague());
     }
 }

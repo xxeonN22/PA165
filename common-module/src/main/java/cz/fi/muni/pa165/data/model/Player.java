@@ -25,10 +25,8 @@ public class Player extends BaseEntity implements Serializable {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "team_id")
-    @ToString.Exclude
-    private Team team;
+    @Column(name = "team_id")
+    private Long teamId;
 
     @Column(name = "market_value", nullable = false)
     private BigDecimal marketValue;
@@ -44,12 +42,12 @@ public class Player extends BaseEntity implements Serializable {
         if (!(o instanceof Player player)) return false;
         return Objects.equals(getFirstName(), player.getFirstName()) &&
                 Objects.equals(getLastName(), player.getLastName()) &&
-                Objects.equals(getTeam(), player.getTeam()) &&
+                Objects.equals(getTeamId(), player.getTeamId()) &&
                 Objects.equals(getMarketValue(), player.getMarketValue()) &&
                 getPosition() == player.getPosition();
     }
 
     public int hashCode() {
-        return Objects.hash(getFirstName(), getLastName(), getTeam(), getMarketValue(), getPosition());
+        return Objects.hash(getFirstName(), getLastName(), getTeamId(), getMarketValue(), getPosition());
     }
 }
