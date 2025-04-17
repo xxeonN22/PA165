@@ -1,13 +1,13 @@
 package cz.fi.muni.pa165.team.util;
 
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
+import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.data.model.*;
-import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
-import cz.fi.muni.pa165.team.api.dto.TeamWithoutIdDto;
-import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,75 +19,62 @@ public class TestDataFactory {
     public static final Long DEFAULT_PLAYER_ID = 2L;
     public static final Long DEFAULT_MANAGER_ID = 3L;
     public static final Long DEFAULT_LEAGUE_ID = 4L;
+    public static final Long DEFAULT_BUDGET_ID = 5L;
 
-    public static Player createPlayer() {
-        return Player.builder()
-                .id(DEFAULT_PLAYER_ID)
-                .firstName("Peter")
-                .lastName("Puk")
-                .marketValue(BigDecimal.valueOf(1_500_000))
-                .position(PlayerPosition.DEFENDER)
-                .strength(85)
-                .build();
-    }
+    public static final String DEFAULT_TEAM_NAME = "HC Košice";
+    public static final BigDecimal DEFAULT_BUDGET = BigDecimal.valueOf(2_000_000);
+
+    public static final String DEFAULT_MANAGER_FIRST_NAME = "Samuel";
+    public static final String DEFAULT_MANAGER_LAST_NAME = "Tuka";
+    public static final String DEFAULT_MANAGER_USERNAME = "sam22";
+    public static final String DEFAULT_MANAGER_EMAIL = "samueltuka1@gmail.com";
+
+    public static final String DEFAULT_PLAYER_FIRST_NAME = "Samuel";
+    public static final String DEFAULT_PLAYER_LAST_NAME = "Tuka";
+
+    public static final String DEFAULT_LEAGUE_NAME = "Tipsport Extraliga";
+    public static final String DEFAULT_COUNTRY = "Slovakia";
+
+    public static final String DEFAULT_PASSWORD = "test123";
+    public static final int DEFAULT_STRENGTH = 85;
 
     public static Manager createManager() {
         return Manager.builder()
-                .id(DEFAULT_MANAGER_ID)
-                .firstName("Jakub")
-                .lastName("Tréner")
-                .userName("j.trener")
-                .email("jakub.trener@hokej.sk")
+                .firstName(DEFAULT_MANAGER_FIRST_NAME)
+                .lastName(DEFAULT_MANAGER_LAST_NAME)
+                .userName(DEFAULT_MANAGER_USERNAME)
+                .email(DEFAULT_MANAGER_EMAIL)
+                .password(DEFAULT_PASSWORD)
                 .role(UserRole.MANAGER)
                 .build();
     }
 
     public static EuropeChampionsLeague createLeague() {
         return EuropeChampionsLeague.builder()
-                .id(DEFAULT_LEAGUE_ID)
-                .name("Tipsport Extraliga")
-                .country("Slovakia")
+                .name(DEFAULT_LEAGUE_NAME)
+                .country(DEFAULT_COUNTRY)
                 .teams(Set.of())
                 .build();
     }
 
-    public static Team createTeam() {
+    public static Team createTeam(String name) {
         return Team.builder()
-                .id(DEFAULT_TEAM_ID)
-                .name("HC Košice")
-                .budget(BigDecimal.valueOf(1_500_000))
-                .manager(createManager())
-                .players(Set.of(createPlayer()))
-                .league(createLeague())
+                .name(name)
                 .build();
     }
 
-    public static TeamWithoutIdDto createTeamWithoutIdDto() {
-        return TeamWithoutIdDto.builder()
-                .name("HC Košice")
-                .budget(BigDecimal.valueOf(2_000_000))
-                .build();
-    }
-
-    public static CreateTeamRequestDto createCreateTeamRequestDto() {
+    public static CreateTeamRequestDto createSimpleCreateTeamRequestDto() {
         return CreateTeamRequestDto.builder()
-                .team(createTeamWithoutIdDto())
+                .name(DEFAULT_TEAM_NAME)
+                .initialBudgetAmount(DEFAULT_BUDGET)
                 .leagueId(DEFAULT_LEAGUE_ID)
-                .managerId(DEFAULT_MANAGER_ID)
-                .playerIds(List.of(DEFAULT_PLAYER_ID))
                 .build();
     }
 
-    public static UpdateTeamRequestDto createUpdateTeamRequestDto() {
+    public static UpdateTeamRequestDto createUpdateTeamRequestDto(String name, BigDecimal budget) {
         return UpdateTeamRequestDto.builder()
-                .team(BaseTeamDto.builder()
-                        .id(DEFAULT_TEAM_ID)
-                        .name("HC Košice Updated")
-                        .budget(BigDecimal.valueOf(2_200_000))
-                        .build())
-                .leagueId(DEFAULT_LEAGUE_ID)
-                .managerId(DEFAULT_MANAGER_ID)
-                .playerIds(List.of(DEFAULT_PLAYER_ID))
+                .name(name)
+                .budget(budget)
                 .build();
     }
 
@@ -99,87 +86,118 @@ public class TestDataFactory {
                 .build();
     }
 
-    public static LeagueWithoutTeamsDto createLeagueWithoutTeamsDto() {
+    public static LeagueWithoutTeamsDto createLeagueWithoutTeamsDto(Long id, String name, String country) {
         return LeagueWithoutTeamsDto.builder()
-                .id(DEFAULT_LEAGUE_ID)
-                .name("Tipsport Extraliga")
-                .country("Slovakia")
+                .id(id)
+                .name(name)
+                .country(country)
                 .build();
     }
 
-    public static TeamDto createTeamDto() {
-        return TeamDto.builder()
-                .team(BaseTeamDto.builder()
-                        .id(DEFAULT_TEAM_ID)
-                        .name("HC Košice")
-                        .budget(BigDecimal.valueOf(2_000_000))
-                        .build())
-                .league(LeagueWithoutTeamsDto.builder()
-                        .id(DEFAULT_LEAGUE_ID)
-                        .name("Tipsport Extraliga")
-                        .country("Slovakia")
-                        .build())
-                .manager(ManagerShortDto.builder()
-                        .id(DEFAULT_MANAGER_ID)
-                        .firstName("Jakub")
-                        .lastName("Tréner")
-                        .build())
-                .players(List.of(PlayerShortDto.builder()
-                        .id(DEFAULT_PLAYER_ID)
-                        .firstName("Peter")
-                        .lastName("Puk")
-                        .marketValue(1_500)
-                        .position(PlayerPosition.DEFENDER)
-                        .strength(85)
-                        .build()))
+    public static LeagueWithoutTeamsDto createDefaultLeagueDto() {
+        return createLeagueWithoutTeamsDto(DEFAULT_LEAGUE_ID, DEFAULT_LEAGUE_NAME, DEFAULT_COUNTRY);
+    }
+
+    public static BaseTeamDto createBaseTeamDto(Long id, String name, BigDecimal budget) {
+        return BaseTeamDto.builder()
+                .id(id)
+                .name(name)
+                .budget(budget)
+                .build();
+    }
+
+    public static BaseTeamDto createBaseTeamDto() {
+        return createBaseTeamDto(DEFAULT_TEAM_ID, DEFAULT_TEAM_NAME, DEFAULT_BUDGET);
+    }
+
+    public static BaseTeamDto createBaseTeamDtoFromCreateRequest(CreateTeamRequestDto requestDto) {
+        return createBaseTeamDto(DEFAULT_TEAM_ID, requestDto.getName(), requestDto.getInitialBudgetAmount());
+    }
+
+    public static ManagerShortDto createDefaultManagerShortDto() {
+        return ManagerShortDto.builder()
+                .id(DEFAULT_MANAGER_ID)
+                .firstName(DEFAULT_MANAGER_FIRST_NAME)
+                .lastName(DEFAULT_MANAGER_LAST_NAME)
+                .build();
+    }
+
+    public static PlayerShortDto createDefaultPlayerShortDto() {
+        return PlayerShortDto.builder()
+                .id(DEFAULT_PLAYER_ID)
+                .firstName(DEFAULT_PLAYER_FIRST_NAME)
+                .lastName(DEFAULT_PLAYER_LAST_NAME)
+                .marketValue(1_500)
+                .position(PlayerPosition.DEFENDER)
+                .strength(DEFAULT_STRENGTH)
                 .build();
     }
 
     public static TeamWithLeagueAndManagerDto createTeamWithLeagueAndManagerDto() {
         return TeamWithLeagueAndManagerDto.builder()
-                .team(BaseTeamDto.builder()
-                        .id(DEFAULT_TEAM_ID)
-                        .name("HC Košice")
-                        .budget(BigDecimal.valueOf(2_000_000))
-                        .build())
-                .league(LeagueWithoutTeamsDto.builder()
-                        .id(DEFAULT_LEAGUE_ID)
-                        .name("Tipsport Extraliga")
-                        .country("Slovakia")
-                        .build())
-                .manager(ManagerShortDto.builder()
-                        .id(DEFAULT_MANAGER_ID)
-                        .firstName("Jakub")
-                        .lastName("Tréner")
-                        .build())
+                .team(createBaseTeamDto())
+                .league(createDefaultLeagueDto())
+                .manager(createDefaultManagerShortDto())
                 .build();
     }
 
     public static TeamDetailResponseDto createTeamDetailDto() {
         return TeamDetailResponseDto.builder()
                 .id(DEFAULT_TEAM_ID)
-                .name("HC Košice")
-                .budget(BigDecimal.valueOf(2_000_000))
-                .league(LeagueWithoutTeamsDto.builder()
-                        .id(DEFAULT_LEAGUE_ID)
-                        .name("Tipsport Extraliga")
-                        .country("Slovakia")
-                        .build())
-                .manager(ManagerShortDto.builder()
-                        .id(DEFAULT_MANAGER_ID)
-                        .firstName("Jakub")
-                        .lastName("Tréner")
-                        .build())
-                .players(List.of(
-                        PlayerShortDto.builder()
-                                .id(DEFAULT_PLAYER_ID)
-                                .firstName("Peter")
-                                .lastName("Puk")
-                                .marketValue(1_500)
-                                .position(PlayerPosition.DEFENDER)
-                                .strength(85)
-                                .build()
-                ))
+                .name(DEFAULT_TEAM_NAME)
+                .budget(DEFAULT_BUDGET)
+                .league(createDefaultLeagueDto())
+                .manager(createDefaultManagerShortDto())
+                .players(List.of(createDefaultPlayerShortDto()))
+                .build();
+    }
+
+    public static BudgetResponseDto createBudgetResponseDto(Long budgetId, Long teamId, BigDecimal amount) {
+        return BudgetResponseDto.builder()
+                .budgetId(budgetId)
+                .teamId(teamId)
+                .amount(amount)
+                .build();
+    }
+
+    public static UserResponseDto createUserResponseDto(Long id) {
+        return UserResponseDto.builder()
+                .id(id)
+                .firstName(DEFAULT_MANAGER_FIRST_NAME)
+                .lastName(DEFAULT_MANAGER_LAST_NAME)
+                .build();
+    }
+
+    public static PlayerResponseDto createPlayerResponseDto(Long id) {
+        return PlayerResponseDto.builder()
+                .id(id)
+                .firstName(DEFAULT_PLAYER_FIRST_NAME)
+                .lastName(DEFAULT_PLAYER_LAST_NAME)
+                .marketValue(BigDecimal.valueOf(1_500_000))
+                .position(PlayerPosition.DEFENDER)
+                .strength(DEFAULT_STRENGTH)
+                .build();
+    }
+
+    public static UpsertLeagueRequestDto createUpsertLeagueRequestDto(String name, String country) {
+        return UpsertLeagueRequestDto.builder()
+                .name(name)
+                .country(country)
+                .build();
+    }
+
+    public static TeamPlayersStatsResponseDto createTeamPlayersStatsResponseDto(Long teamId) {
+        return TeamPlayersStatsResponseDto.builder()
+                .teamId(teamId)
+                .players(List.of())
+                .build();
+    }
+
+    public static EuropeChampionsLeagueDto createEuropeChampionsLeagueDto(Long id, String name, String country) {
+        return EuropeChampionsLeagueDto.builder()
+                .id(id)
+                .name(name)
+                .country(country)
                 .build();
     }
 }
