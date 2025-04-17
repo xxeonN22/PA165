@@ -1,37 +1,14 @@
 package cz.fi.muni.pa165.user.data.repository;
 
-import cz.fi.muni.pa165.user.data.model.User;
+import cz.fi.muni.pa165.data.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.Optional;
 
 @Repository
-public class UserRepository {
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByEmail(String email);
 
-    private final Map<Long, User> users = new HashMap<>();
-
-    public Optional<User> findById(Long id) {
-        return Optional.ofNullable(users.get(id));
-    }
-
-    public Optional<User> findByEmail(String email) {
-        return users.values().stream()
-                .filter(user -> user.getEmail().equalsIgnoreCase(email))
-                .findFirst();
-    }
-
-    public boolean existsByEmail(String email) {
-        return users.values().stream()
-                .anyMatch(user -> user.getEmail().equalsIgnoreCase(email));
-    }
-
-    public void save(User user) {
-        users.put(user.getId(), user);
-    }
-
-    public void saveAll(List<User> userList) {
-        for (User user : userList) {
-            users.put(user.getId(), user);
-        }
-    }
+    boolean existsByEmail(String email);
 }
