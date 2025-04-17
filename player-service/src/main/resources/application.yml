@@ -15,3 +15,6 @@ spring:
   liquibase:
     change-log: classpath:/db/changelog/player/main-changelog.xml
     enabled: true
+team:
+  service:
+    url: http://team-service:8081
