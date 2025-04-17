@@ -14,18 +14,18 @@ public class PlayerServiceImpl implements PlayerService {
 
     private final PlayerRepository playerRepository;
 
-    public PlayerServiceImpl(PlayerRepository playerRepository) {
+    private final TeamServiceClient teamService;
+
+    public PlayerServiceImpl(PlayerRepository playerRepository, TeamServiceClient teamService) {
         this.playerRepository = playerRepository;
+        this.teamService = teamService;
     }
 
     @Override
     public Player create(Player player) {
-        Long id = 1L;
-        player.setId(id);
-
-        playerRepository.save(player);
-        log.info("[PlayerService] Player created");
-        return player;
+        Player saved = playerRepository.save(player);
+        log.info("[PlayerService] Player created with ID: {}", saved.getId());
+        return saved;
     }
 
     @Override
@@ -62,13 +62,15 @@ public class PlayerServiceImpl implements PlayerService {
             log.warn("[PlayerService] Delete failed. Player with ID {} not found", id);
             throw new ResourceNotFoundException("Player with ID " + id + " not found.");
         }
-        playerRepository.delete(id);
+        playerRepository.deleteById(id);
         log.info("[PlayerService] Player with ID {} deleted", id);
     }
 
     @Override
     public List<Player> findByTeamId(Long teamId) {
         log.info("[PlayerService] Retrieving players for team ID: {}", teamId);
+        teamService.getTeamById(teamId);
+
         return playerRepository.findByTeamId(teamId);
     }
 
@@ -76,7 +78,7 @@ public class PlayerServiceImpl implements PlayerService {
     public List<Player> findFreeAgents() {
         log.info("[PlayerService] Retrieving free agent players (unassigned)");
         return playerRepository.findAll().stream()
-                .filter(player -> player.getTeam() == null)
+                .filter(player -> player.getTeamId() == null)
                 .toList();
     }
 }
