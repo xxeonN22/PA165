@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.facade.PlayerFacade;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,9 +37,9 @@ public class PlayerController {
     @ApiResponse(responseCode = "201", description = "Player successfully created")
     @ApiModificationResponses
     @PostMapping
-    public ResponseEntity<ApiResponseDto<PlayerResponseDto>> create(@Valid @RequestBody UpsertPlayerRequestDto dto) {
+    public ResponseEntity<ApiResponseDto<PlayerShortDto>> create(@Valid @RequestBody UpsertPlayerRequestDto dto) {
         log.info("[PlayerController] POST /players - Creating player: {} {}", dto.getFirstName(), dto.getLastName());
-        PlayerResponseDto response = playerFacade.create(dto);
+        PlayerShortDto response = playerFacade.create(dto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("Player created successfully", response));
