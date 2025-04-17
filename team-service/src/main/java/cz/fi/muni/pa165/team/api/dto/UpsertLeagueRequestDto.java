@@ -10,8 +10,8 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "UpdateLeagueRequestDto", description = "DTO used for updating a league's basic info")
-public class UpdateLeagueRequestDto {
+@Schema(name = "UpsertLeagueRequestDto", description = "DTO used for creating and updating a league's basic info")
+public class UpsertLeagueRequestDto {
 
     @NotBlank(message = "League name is required")
     @Schema(description = "Name of the league", example = "Tipsport Extraliga")
