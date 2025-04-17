@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.user.service;
 
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.user.data.model.User;
+import cz.fi.muni.pa165.data.model.User;
 
 /**
  * Service interface for handling core user-related business logic.
@@ -23,7 +23,7 @@ public interface UserService {
      * @param password the user's plain-text password
      * @return {@code true} if authentication is successful, {@code false} otherwise
      */
-    boolean authenticate(String email, String password);
+    User authenticate(String email, String password);
 
     /**
      * Finds a user by their unique identifier.

@@ -1,11 +1,13 @@
 package cz.fi.muni.pa165.user.service;
 
+import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.exceptions.UnauthorizedException;
-import cz.fi.muni.pa165.user.data.model.User;
+import cz.fi.muni.pa165.data.model.User;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -42,13 +44,14 @@ public class UserServiceImpl implements UserService {
         }
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
+        User saved = userRepository.save(user);
         log.info("[UserService] User registered successfully");
-        return user;
+        return saved;
     }
 
+
     @Override
-    public boolean authenticate(String email, String password) {
+    public User authenticate(String email, String password) {
         log.info("[UserService] Authenticating user with email: {}", email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> {
@@ -62,21 +65,30 @@ public class UserServiceImpl implements UserService {
         }
 
         log.info("[UserService] Authentication successful for email: {}", email);
-        return true;
+        return user;
     }
 
     @Override
     public User update(Long id, User updatedUser) {
         log.info("[UserService] Updating user with ID: {}", id);
-        if (userRepository.findById(id).isEmpty()) {
-            log.warn("[UserService] Update failed. User with ID {} not found", id);
-            throw new ResourceNotFoundException("User not found with id: " + id);
+        User existingUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+
+        String currentPassword = existingUser.getPassword();
+        UserRole currentRole = existingUser.getRole();
+
+        BeanUtils.copyProperties(updatedUser, existingUser, "id", "password", "role");
+
+        if (updatedUser.getPassword() == null || updatedUser.getPassword().isBlank()) {
+            existingUser.setPassword(currentPassword);
+        } else {
+            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
         }
 
-        updatedUser.setId(id);
-        updatedUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
-        userRepository.save(updatedUser);
+        existingUser.setRole(currentRole);
+
+        User saved = userRepository.save(existingUser);
         log.info("[UserService] User with ID {} updated successfully", id);
-        return updatedUser;
+        return saved;
     }
 }
