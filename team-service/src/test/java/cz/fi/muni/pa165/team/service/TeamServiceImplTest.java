@@ -680,7 +680,7 @@ class TeamServiceImplTest {
         when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
-        player.setTeam(new TeamSimpleResponseDto()); // id null intentionally
+        player.setTeam(new TeamSimpleResponseDto());
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
 
