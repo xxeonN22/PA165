@@ -2,7 +2,6 @@ package cz.fi.muni.pa165.team.facade;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
-import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
@@ -22,7 +21,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -81,21 +82,22 @@ public class TeamFacadeImpl implements TeamFacade {
         log.info("[TeamFacade] : Finding team by ID '{}'", id);
 
         Team team = teamService.findById(id);
-
         TeamDetailResponseDto dto = teamMapper.toTeamDetailDto(team);
 
-        Long managerId = team.getManagerId();
-        if (managerId != null) {
-            UserResponseDto manager = userService.getUserById(managerId).getData();
-            dto.setManager(managerMapper.toShortDto(manager));
-        } else {
-            dto.setManager(null);
+        if (team.getManagerId() != null) {
+            dto.setManager(managerMapper.toShortDto(
+                    userService.getUserById(team.getManagerId()).getData()
+            ));
         }
 
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(team.getId()).getData();
-        dto.setPlayers(players.stream()
-                .map(playerMapper::toShortDto)
-                .collect(Collectors.toList()));
+        dto.setPlayers(
+                Optional.ofNullable(playerService.getPlayersByTeamId(team.getId()))
+                        .map(ApiResponseDto::getData)
+                        .orElse(Collections.emptyList())
+                        .stream()
+                        .map(playerMapper::toShortDto)
+                        .collect(Collectors.toList())
+        );
 
         return dto;
     }

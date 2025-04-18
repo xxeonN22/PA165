@@ -64,10 +64,14 @@ public class TestDataFactory {
     }
 
     public static CreateTeamRequestDto createSimpleCreateTeamRequestDto() {
+        return createSimpleCreateTeamRequestDto(DEFAULT_LEAGUE_ID);
+    }
+
+    public static CreateTeamRequestDto createSimpleCreateTeamRequestDto(Long leagueId) {
         return CreateTeamRequestDto.builder()
                 .name(DEFAULT_TEAM_NAME)
                 .initialBudgetAmount(DEFAULT_BUDGET)
-                .leagueId(DEFAULT_LEAGUE_ID)
+                .leagueId(leagueId)
                 .build();
     }
 
@@ -165,6 +169,7 @@ public class TestDataFactory {
                 .id(id)
                 .firstName(DEFAULT_MANAGER_FIRST_NAME)
                 .lastName(DEFAULT_MANAGER_LAST_NAME)
+                .role(UserRole.MANAGER)
                 .build();
     }
 

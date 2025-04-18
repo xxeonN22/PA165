@@ -57,11 +57,11 @@ class LeagueControllerIT {
 
     @Test
     void updateLeague_existingLeague_returnsOk() throws Exception {
-        createLeague();
+        Long leagueId = createLeague();
 
         UpsertLeagueRequestDto updateDto = TestDataFactory.createUpsertLeagueRequestDto("Updated League", "Czech Republic");
 
-        mockMvc.perform(put("/teams/leagues/{leagueId}", TestDataFactory.DEFAULT_LEAGUE_ID)
+        mockMvc.perform(put("/teams/leagues/{leagueId}", leagueId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
@@ -71,9 +71,9 @@ class LeagueControllerIT {
 
     @Test
     void findLeagueById_existingLeague_returnsLeague() throws Exception {
-        createLeague();
+        Long leagueId = createLeague();
 
-        mockMvc.perform(get("/teams/leagues/{leagueId}", TestDataFactory.DEFAULT_LEAGUE_ID))
+        mockMvc.perform(get("/teams/leagues/{leagueId}", leagueId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("League retrieved"))
                 .andExpect(jsonPath("$.data.name").value(TestDataFactory.DEFAULT_LEAGUE_NAME));
@@ -90,46 +90,76 @@ class LeagueControllerIT {
 
     @Test
     void deleteLeague_existingLeague_returnsNoContent() throws Exception {
-        createLeague();
-
-        mockMvc.perform(delete("/teams/leagues/{leagueId}", TestDataFactory.DEFAULT_LEAGUE_ID))
+        Long leagueId = createLeague();
+        mockMvc.perform(delete("/teams/leagues/{leagueId}", leagueId))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void assignTeamToLeague_validRequest_returnsNoContent() throws Exception {
-        createLeague();
-        createTeam();
+        Long leagueId = createLeague();
+        Long teamId = createTeamWithoutLeague(); // <<< voláme createTeamWithoutLeague()!
 
-        mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", TestDataFactory.DEFAULT_TEAM_ID, TestDataFactory.DEFAULT_LEAGUE_ID))
+        mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", teamId, leagueId))
                 .andExpect(status().isNoContent());
+    }
+
+    private Long createTeamWithoutLeague() throws Exception {
+        CreateTeamRequestDto teamDto = TestDataFactory.createSimpleCreateTeamRequestDto();
+        teamDto.setLeagueId(null);
+
+        BudgetResponseDto budget = TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, TestDataFactory.DEFAULT_TEAM_ID, teamDto.getInitialBudgetAmount());
+
+        when(financeServiceClient.create(any())).thenReturn(ApiResponseDto.ok("Budget created", budget));
+        when(financeServiceClient.getByTeamId(any())).thenReturn(ApiResponseDto.ok("Budget retrieved", budget));
+
+        String response = mockMvc.perform(post("/teams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(teamDto)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(response).path("data").path("id").asLong();
     }
 
     @Test
     void removeTeamFromLeague_validRequest_returnsNoContent() throws Exception {
-        createLeague();
-        createTeam();
+        Long leagueId = createLeague();
+        Long teamId = createTeam(leagueId);
 
-        mockMvc.perform(delete("/teams/{teamId}/league", TestDataFactory.DEFAULT_TEAM_ID))
+        mockMvc.perform(delete("/teams/{teamId}/league", teamId))
                 .andExpect(status().isNoContent());
     }
 
-    private void createLeague() throws Exception {
+    private Long createLeague() throws Exception {
         UpsertLeagueRequestDto requestDto = TestDataFactory.createUpsertLeagueRequestDto(TestDataFactory.DEFAULT_LEAGUE_NAME, TestDataFactory.DEFAULT_COUNTRY);
-        mockMvc.perform(post("/teams/leagues")
+        String response = mockMvc.perform(post("/teams/leagues")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(response).path("data").path("id").asLong();
     }
 
-    private void createTeam() throws Exception {
+    private Long createTeam(Long leagueId) throws Exception {
         CreateTeamRequestDto teamDto = TestDataFactory.createSimpleCreateTeamRequestDto();
-        BudgetResponseDto budget = TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, TestDataFactory.DEFAULT_TEAM_ID, teamDto.getInitialBudgetAmount());
-        when(financeServiceClient.create(any())).thenReturn(ApiResponseDto.ok("Budget created", budget));
+        teamDto.setLeagueId(leagueId);
 
-        mockMvc.perform(post("/teams")
+        BudgetResponseDto budget = TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, TestDataFactory.DEFAULT_TEAM_ID, teamDto.getInitialBudgetAmount());
+
+        when(financeServiceClient.create(any())).thenReturn(ApiResponseDto.ok("Budget created", budget));
+        when(financeServiceClient.getByTeamId(any())).thenReturn(ApiResponseDto.ok("Budget retrieved", budget)); // MOCK AJ getByTeamId()
+
+        String response = mockMvc.perform(post("/teams")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(teamDto)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(response).path("data").path("id").asLong();
     }
 }
