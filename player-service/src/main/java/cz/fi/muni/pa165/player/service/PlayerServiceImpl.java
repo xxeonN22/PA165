@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional
     public Player create(Player player) {
         Player saved = playerRepository.save(player);
         log.info("[PlayerService] Player created with ID: {}", saved.getId());
@@ -29,6 +31,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional
     public Player update(Long id, Player updatedPlayer) {
         if (!playerRepository.existsById(id)) {
             log.warn("[PlayerService] Update failed. Player with ID {} not found", id);
@@ -41,6 +44,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Player findById(Long id) {
         log.info("[PlayerService] Finding player with ID: {}", id);
         return playerRepository.findById(id)
@@ -51,12 +55,14 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Player> findAll() {
         log.info("[PlayerService] Retrieving all players");
         return playerRepository.findAll();
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         if (!playerRepository.existsById(id)) {
             log.warn("[PlayerService] Delete failed. Player with ID {} not found", id);
@@ -67,6 +73,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Player> findByTeamId(Long teamId) {
         log.info("[PlayerService] Retrieving players for team ID: {}", teamId);
         teamService.getTeamById(teamId);
@@ -75,6 +82,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Player> findFreeAgents() {
         log.info("[PlayerService] Retrieving free agent players (unassigned)");
         return playerRepository.findAll().stream()

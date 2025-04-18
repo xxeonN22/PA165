@@ -23,6 +23,7 @@ import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -56,6 +57,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount) {
         log.info("[TeamService] : Creating team {}", team.getName());
 
@@ -96,6 +98,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public Team updateTeam(Long id, UpdateTeamRequestDto dto) {
         log.info("[TeamService] : Updating team with ID {}", id);
         Team existing = findById(id);
@@ -132,6 +135,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Team findById(Long id) {
         log.info("[TeamService] : Finding team by ID {}", id);
         return teamRepository.findById(id)
@@ -143,6 +147,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Team> findAll() {
         log.info("[TeamService] : Fetching all active teams");
         return teamRepository.findAll().stream()
@@ -151,6 +156,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Team> findAvailableTeams() {
         log.info("[TeamService] : Fetching available teams without managers");
         return teamRepository.findAll().stream()
@@ -160,6 +166,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Team> findByLeagueId(Long leagueId) {
         log.info("[TeamService] : Finding active teams by league ID {}", leagueId);
         return teamRepository.findAll().stream()
@@ -169,6 +176,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void assignManager(Long teamId, Long managerId) {
         log.info("[TeamService] : Assigning manager {} to team {}", managerId, teamId);
 
@@ -201,6 +209,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void removeManager(Long teamId) {
         log.info("[TeamService] : Removing manager from team {}", teamId);
 
@@ -215,6 +224,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void assignPlayer(Long teamId, Long playerId) {
         log.info("[TeamService] : Assigning player {} to team {}", playerId, teamId);
 
@@ -238,6 +248,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void removePlayer(Long teamId, Long playerId) {
         log.info("[TeamService] : Removing player {} from team {}", playerId, teamId);
 
@@ -266,6 +277,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void transferPlayer(Long fromTeamId, Long toTeamId, Long playerId) {
         log.info("[TeamService] : Transferring player {} from team {} to team {}", playerId, fromTeamId, toTeamId);
 
@@ -306,6 +318,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void assignTeamToLeague(Long teamId, Long leagueId) {
         log.info("[TeamService] : Assigning team {} to league {}", teamId, leagueId);
         Team team = findById(teamId);
@@ -325,6 +338,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void removeTeamFromLeague(Long teamId) {
         log.info("[TeamService] : Removing team {} from its league", teamId);
 
@@ -342,6 +356,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void deleteTeam(Long id) {
         log.info("[TeamService] : Soft deleting team {}", id);
 
@@ -354,6 +369,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Long> getPlayerIdsFromTeam(Long teamId) {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
         findById(teamId);
@@ -366,6 +382,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public TeamPlayersStatsResponseDto getTeamRosterWithStats(Long teamId) {
         log.info("[TeamService] : Getting team roster with stats for team {}", teamId);
         findById(teamId);
@@ -389,6 +406,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public EuropeChampionsLeague createLeague(EuropeChampionsLeague league) {
         log.info("[TeamService] : Creating league '{}'", league.getName());
         boolean leagueExists = leagueRepository.findAll().stream()
@@ -408,6 +426,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public EuropeChampionsLeague updateLeague(Long id, EuropeChampionsLeague updatedLeague) {
         log.info("[TeamService] : Updating league {}", id);
         EuropeChampionsLeague existing = findLeagueById(id);
@@ -430,6 +449,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional
     public void deleteLeague(Long id) {
         log.info("[TeamService] : Soft deleting league {}", id);
 
@@ -453,6 +473,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public EuropeChampionsLeague findLeagueById(Long id) {
         log.info("[TeamService] : Finding league by ID {}", id);
         return leagueRepository.findById(id)
@@ -464,6 +485,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<EuropeChampionsLeague> findAllLeagues() {
         log.info("[TeamService] : Fetching all active leagues");
         return leagueRepository.findAll().stream()
