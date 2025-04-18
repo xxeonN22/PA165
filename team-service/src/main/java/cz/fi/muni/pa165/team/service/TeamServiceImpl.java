@@ -244,10 +244,11 @@ public class TeamServiceImpl implements TeamService {
         findById(teamId);
 
         PlayerResponseDto playerDto = playerService.getPlayerById(playerId).getData();
-        log.info(String.valueOf(playerDto));
-        log.info(String.valueOf(playerDto.getTeam()));
-        log.info(String.valueOf(playerDto.getTeam().getId()));
 
+        log.info("[TeamService] : Player DTO = {}", playerDto);
+        log.info("[TeamService] : Player's team = {}", playerDto.getTeam());
+        log.info("[TeamService] : Player's team ID = {}",
+                playerDto.getTeam() != null ? playerDto.getTeam().getId() : "null");
 
         Long currentTeamId = playerDto.getTeam() != null ? playerDto.getTeam().getId() : null;
 

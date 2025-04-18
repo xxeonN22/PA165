@@ -346,4 +346,86 @@ class TeamFacadeImplTest {
 
         verify(teamService).deleteLeague(leagueId);
     }
+
+    @Test
+    void findAll_shouldHandleTeamsWithoutManager() {
+        Team teamWithoutManager = TestDataFactory.createTeam("Team Without Manager");
+        teamWithoutManager.setManagerId(null);
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+
+        when(teamService.findAll()).thenReturn(List.of(teamWithoutManager));
+        when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithoutManager)).thenReturn(dto);
+
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findAll();
+
+        assertThat(result).hasSize(1);
+        verify(teamService).findAll();
+        verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithoutManager);
+    }
+
+    @Test
+    void findByLeagueId_shouldHandleTeamsWithoutManager() {
+        Team teamWithoutManager = TestDataFactory.createTeam("Team Without Manager");
+        teamWithoutManager.setManagerId(null);
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+
+        when(teamService.findByLeagueId(leagueId)).thenReturn(List.of(teamWithoutManager));
+        when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithoutManager)).thenReturn(dto);
+
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findByLeagueId(leagueId);
+
+        assertThat(result).hasSize(1);
+        verify(teamService).findByLeagueId(leagueId);
+        verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithoutManager);
+    }
+
+    @Test
+    void findByLeagueId_shouldMapManagerWhenPresent() {
+        Team teamWithManager = TestDataFactory.createTeam("Team With Manager");
+        teamWithManager.setManagerId(managerId);
+
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+        UserResponseDto userResponseDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerShortDto managerShortDto = TestDataFactory.createManagerShortDto();
+
+        when(teamService.findByLeagueId(leagueId)).thenReturn(List.of(teamWithManager));
+        when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithManager)).thenReturn(dto);
+        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", userResponseDto));
+        when(managerMapper.toShortDto(userResponseDto)).thenReturn(managerShortDto);
+
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findByLeagueId(leagueId);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getManager()).isEqualTo(managerShortDto);
+
+        verify(teamService).findByLeagueId(leagueId);
+        verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithManager);
+        verify(userService).getUserById(managerId);
+        verify(managerMapper).toShortDto(userResponseDto);
+    }
+
+    @Test
+    void findAll_shouldMapManagerWhenPresent() {
+        Team teamWithManager = TestDataFactory.createTeam("Team With Manager");
+        teamWithManager.setManagerId(managerId);
+
+        TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+        UserResponseDto userResponseDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerShortDto managerShortDto = TestDataFactory.createManagerShortDto();
+
+        when(teamService.findAll()).thenReturn(List.of(teamWithManager));
+        when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithManager)).thenReturn(dto);
+        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", userResponseDto));
+        when(managerMapper.toShortDto(userResponseDto)).thenReturn(managerShortDto);
+
+        List<TeamWithLeagueAndManagerDto> result = teamFacade.findAll();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getManager()).isEqualTo(managerShortDto);
+
+        verify(teamService).findAll();
+        verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithManager);
+        verify(userService).getUserById(managerId);
+        verify(managerMapper).toShortDto(userResponseDto);
+    }
 }
