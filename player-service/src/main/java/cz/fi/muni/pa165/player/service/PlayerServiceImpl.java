@@ -23,27 +23,6 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    @Transactional
-    public Player create(Player player) {
-        Player saved = playerRepository.save(player);
-        log.info("[PlayerService] Player created with ID: {}", saved.getId());
-        return saved;
-    }
-
-    @Override
-    @Transactional
-    public Player update(Long id, Player updatedPlayer) {
-        if (!playerRepository.existsById(id)) {
-            log.warn("[PlayerService] Update failed. Player with ID {} not found", id);
-            throw new ResourceNotFoundException("Player not found with ID: " + id);
-        }
-        updatedPlayer.setId(id);
-        playerRepository.save(updatedPlayer);
-        log.info("[PlayerService] Player with ID {} updated successfully", id);
-        return updatedPlayer;
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public Player findById(Long id) {
         log.info("[PlayerService] Finding player with ID: {}", id);
@@ -52,24 +31,6 @@ public class PlayerServiceImpl implements PlayerService {
                     log.warn("[PlayerService] Player with ID {} not found", id);
                     return new ResourceNotFoundException("Player with ID " + id + " not found.");
                 });
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Player> findAll() {
-        log.info("[PlayerService] Retrieving all players");
-        return playerRepository.findAll();
-    }
-
-    @Override
-    @Transactional
-    public void delete(Long id) {
-        if (!playerRepository.existsById(id)) {
-            log.warn("[PlayerService] Delete failed. Player with ID {} not found", id);
-            throw new ResourceNotFoundException("Player with ID " + id + " not found.");
-        }
-        playerRepository.deleteById(id);
-        log.info("[PlayerService] Player with ID {} deleted", id);
     }
 
     @Override
@@ -85,8 +46,43 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(readOnly = true)
     public List<Player> findFreeAgents() {
         log.info("[PlayerService] Retrieving free agent players (unassigned)");
-        return playerRepository.findAll().stream()
-                .filter(player -> player.getTeamId() == null)
-                .toList();
+        return playerRepository.findByTeamIdIsNull();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Player> findAll() {
+        log.info("[PlayerService] Retrieving all players");
+        return playerRepository.findAll();
+    }
+
+    @Override
+    @Transactional
+    public Player create(Player player) {
+        Player saved = playerRepository.save(player);
+        log.info("[PlayerService] Player created with ID: {}", saved.getId());
+
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public Player update(Long id, Player updatedPlayer) {
+        Player existingPlayer = findById(id);
+
+        updatedPlayer.setId(existingPlayer.getId());
+        playerRepository.save(updatedPlayer);
+        log.info("[PlayerService] Player with ID {} updated successfully", id);
+
+        return updatedPlayer;
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        Player existingPlayer = findById(id);
+
+        playerRepository.delete(existingPlayer);
+        log.info("[PlayerService] Player with ID {} deleted", id);
     }
 }

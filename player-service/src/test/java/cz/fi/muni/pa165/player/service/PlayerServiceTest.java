@@ -34,7 +34,6 @@ class PlayerServiceTest {
 
     private Player player;
     private final Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
-    private final Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
     private final Long nonExistentId = 100L;
 
     @BeforeEach
@@ -56,9 +55,10 @@ class PlayerServiceTest {
 
     @Test
     void update_existingPlayer_updatesSuccessfully() {
+        player.setId(playerId);
         player.setFirstName("Samuel");
 
-        when(playerRepository.existsById(playerId)).thenReturn(true);
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
 
         Player result = playerService.update(playerId, player);
 
@@ -69,7 +69,7 @@ class PlayerServiceTest {
 
     @Test
     void update_nonExistingPlayer_throwsResourceNotFoundException() {
-        when(playerRepository.existsById(nonExistentId)).thenReturn(false);
+        when(playerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> playerService.update(nonExistentId, player));
     }
@@ -104,22 +104,26 @@ class PlayerServiceTest {
 
     @Test
     void delete_existingPlayer_deletesSuccessfully() {
-        when(playerRepository.existsById(playerId)).thenReturn(true);
+        Player player = TestDataFactory.createPlayerEntity();
+        player.setId(playerId);
+
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
 
         playerService.delete(playerId);
 
-        verify(playerRepository).deleteById(playerId);
+        verify(playerRepository).delete(player);
     }
 
     @Test
     void delete_nonExistingPlayer_throwsResourceNotFoundException() {
-        when(playerRepository.existsById(nonExistentId)).thenReturn(false);
+        when(playerRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> playerService.delete(nonExistentId));
     }
 
     @Test
     void findByTeamId_teamHasPlayers_returnsPlayers() {
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
         when(playerRepository.findByTeamId(teamId)).thenReturn(List.of(player));
 
         List<Player> result = playerService.findByTeamId(teamId);
@@ -130,13 +134,9 @@ class PlayerServiceTest {
     @Test
     void findFreeAgents_playersWithoutTeam_returnsList() {
         Player freeAgent = TestDataFactory.createPlayerEntity().toBuilder().teamId(null).build();
-
         freeAgent.setId(playerId);
 
-        Player assigned = TestDataFactory.createPlayerEntity().toBuilder().teamId(teamId).build();
-        assigned.setId(playerId);
-
-        when(playerRepository.findAll()).thenReturn(List.of(freeAgent, assigned));
+        when(playerRepository.findByTeamIdIsNull()).thenReturn(List.of(freeAgent));
 
         List<Player> result = playerService.findFreeAgents();
 
