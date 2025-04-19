@@ -56,26 +56,18 @@ public class TeamServiceImpl implements TeamService {
         this.playerMapper = playerMapper;
     }
 
-    @Override
     @Transactional
     public Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount) {
         log.info("[TeamService] : Creating team {}", team.getName());
 
         if (leagueId != null) {
-            EuropeChampionsLeague league = leagueRepository.findById(leagueId)
-                    .orElseThrow(() -> new ResourceNotFoundException("League with ID " + leagueId + " not found"));
+            EuropeChampionsLeague league = findLeagueById(leagueId);
             team.setLeague(league);
-        }
 
-        boolean nameExistsInLeague = teamRepository.findAll().stream()
-                .filter(existing -> existing.getLeague() != null)
-                .filter(existing -> existing.getDeletedAt() == null)
-                .anyMatch(existing -> existing.getName().equalsIgnoreCase(team.getName()) &&
-                        existing.getLeague().getId().equals(leagueId));
-
-        if (nameExistsInLeague) {
-            log.warn("[TeamService] : Team with name '{}' already exists in the league", team.getName());
-            throw new ConflictException("Team with name '" + team.getName() + "' already exists in this league.");
+            if (teamRepository.existsByNameInLeagueAndActive(team.getName(), leagueId)) {
+                log.warn("[TeamService] : Team with name '{}' already exists in the league", team.getName());
+                throw new ConflictException("Team with name '" + team.getName() + "' already exists in this league.");
+            }
         }
 
         team.setBudgetId(-1L);
@@ -104,15 +96,7 @@ public class TeamServiceImpl implements TeamService {
         Team existing = findById(id);
         Long leagueId = existing.getLeague() != null ? existing.getLeague().getId() : null;
 
-        boolean nameConflictInLeague = teamRepository.findAll().stream()
-                .filter(other -> !other.getId().equals(id))
-                .filter(other -> other.getLeague() != null && leagueId != null)
-                .anyMatch(other ->
-                        other.getName().equalsIgnoreCase(dto.getName()) &&
-                                other.getLeague().getId().equals(leagueId)
-                );
-
-        if (nameConflictInLeague) {
+        if (leagueId != null && teamRepository.existsByNameInLeagueAndActiveExcludingTeam(dto.getName(), leagueId, id)) {
             log.warn("[TeamService] : Name conflict detected for team '{}'", dto.getName());
             throw new ConflictException("Another team with name '" + dto.getName() + "' already exists in this league.");
         }
@@ -138,8 +122,7 @@ public class TeamServiceImpl implements TeamService {
     @Transactional(readOnly = true)
     public Team findById(Long id) {
         log.info("[TeamService] : Finding team by ID {}", id);
-        return teamRepository.findById(id)
-                .filter(team -> team.getDeletedAt() == null)
+        return teamRepository.findActiveById(id)
                 .orElseThrow(() -> {
                     log.warn("[TeamService] : Team with ID {} not found", id);
                     return new ResourceNotFoundException("Team with ID " + id + " not found.");
@@ -150,29 +133,21 @@ public class TeamServiceImpl implements TeamService {
     @Transactional(readOnly = true)
     public List<Team> findAll() {
         log.info("[TeamService] : Fetching all active teams");
-        return teamRepository.findAll().stream()
-                .filter(team -> team.getDeletedAt() == null)
-                .toList();
+        return teamRepository.findAllActive();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Team> findAvailableTeams() {
         log.info("[TeamService] : Fetching available teams without managers");
-        return teamRepository.findAll().stream()
-                .filter(team -> team.getDeletedAt() == null)
-                .filter(team -> team.getManagerId() == null)
-                .toList();
+        return teamRepository.findAvailableTeams();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Team> findByLeagueId(Long leagueId) {
         log.info("[TeamService] : Finding active teams by league ID {}", leagueId);
-        return teamRepository.findAll().stream()
-                .filter(team -> team.getDeletedAt() == null)
-                .filter(team -> team.getLeague() != null && team.getLeague().getId().equals(leagueId))
-                .toList();
+        return teamRepository.findByLeagueIdAndActive(leagueId);
     }
 
     @Override
@@ -322,11 +297,7 @@ public class TeamServiceImpl implements TeamService {
     public void assignTeamToLeague(Long teamId, Long leagueId) {
         log.info("[TeamService] : Assigning team {} to league {}", teamId, leagueId);
         Team team = findById(teamId);
-        EuropeChampionsLeague league = leagueRepository.findById(leagueId)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : League with ID {} not found", leagueId);
-                    return new ResourceNotFoundException("League with ID " + leagueId + " not found.");
-                });
+        EuropeChampionsLeague league = findLeagueById(leagueId);
 
         if (team.getLeague() != null && team.getLeague().getId().equals(leagueId)) {
             throw new ConflictException("Team is already assigned to this league.");
@@ -409,11 +380,8 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public EuropeChampionsLeague createLeague(EuropeChampionsLeague league) {
         log.info("[TeamService] : Creating league '{}'", league.getName());
-        boolean leagueExists = leagueRepository.findAll().stream()
-                .filter(l -> l.getDeletedAt() == null)
-                .anyMatch(existing -> existing.getName().equalsIgnoreCase(league.getName()));
 
-        if (leagueExists) {
+        if (leagueRepository.existsByNameAndActive(league.getName())) {
             log.warn("[TeamService] : League '{}' already exists", league.getName());
             throw new ConflictException("League with name '" + league.getName() + "' already exists.");
         }
@@ -431,11 +399,7 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Updating league {}", id);
         EuropeChampionsLeague existing = findLeagueById(id);
 
-        boolean nameConflict = leagueRepository.findAll().stream()
-                .filter(other -> !other.getId().equals(id))
-                .anyMatch(other -> other.getName().equalsIgnoreCase(updatedLeague.getName()));
-
-        if (nameConflict) {
+        if (leagueRepository.existsByNameAndActiveExcludingId(updatedLeague.getName(), id)) {
             log.warn("[TeamService] : Another league with name '{}' exists", updatedLeague.getName());
             throw new ConflictException("Another league with name '" + updatedLeague.getName() + "' already exists.");
         }
@@ -453,18 +417,13 @@ public class TeamServiceImpl implements TeamService {
     public void deleteLeague(Long id) {
         log.info("[TeamService] : Soft deleting league {}", id);
 
-        EuropeChampionsLeague league = leagueRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.warn("[TeamService] : League with ID {} not found", id);
-                    return new ResourceNotFoundException("League with ID " + id + " not found.");
-                });
+        EuropeChampionsLeague league = findLeagueById(id);
 
-        teamRepository.findAll().stream()
-                .filter(team -> team.getLeague() != null && team.getLeague().getId().equals(id))
-                .forEach(team -> {
-                    team.setLeague(null);
-                    teamRepository.save(team);
-                });
+        List<Team> teams = teamRepository.findByLeagueIdAndActive(id);
+        for (Team team : teams) {
+            team.setLeague(null);
+        }
+        teamRepository.saveAll(teams);
 
         league.setDeletedAt(Instant.now());
         leagueRepository.save(league);
@@ -476,8 +435,7 @@ public class TeamServiceImpl implements TeamService {
     @Transactional(readOnly = true)
     public EuropeChampionsLeague findLeagueById(Long id) {
         log.info("[TeamService] : Finding league by ID {}", id);
-        return leagueRepository.findById(id)
-                .filter(league -> league.getDeletedAt() == null)
+        return leagueRepository.findActiveById(id)
                 .orElseThrow(() -> {
                     log.warn("[TeamService] : League with ID {} not found", id);
                     return new ResourceNotFoundException("League with ID " + id + " not found.");
@@ -488,8 +446,6 @@ public class TeamServiceImpl implements TeamService {
     @Transactional(readOnly = true)
     public List<EuropeChampionsLeague> findAllLeagues() {
         log.info("[TeamService] : Fetching all active leagues");
-        return leagueRepository.findAll().stream()
-                .filter(league -> league.getDeletedAt() == null)
-                .toList();
+        return leagueRepository.findAllActive();
     }
 }

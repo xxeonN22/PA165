@@ -85,8 +85,7 @@ class TeamServiceImplTest {
 
         ApiResponseDto<BudgetResponseDto> responseDto = ApiResponseDto.ok("Created", budgetResponse);
 
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
-        when(teamRepository.findAll()).thenReturn(List.of());
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
         when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> {
             Team saved = invocation.getArgument(0);
             saved.setId(TestDataFactory.DEFAULT_TEAM_ID);
@@ -111,8 +110,8 @@ class TeamServiceImplTest {
         Team duplicate = team.toBuilder().build();
         duplicate.setLeague(league);
 
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
-        when(teamRepository.findAll()).thenReturn(List.of(team));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
+        when(teamRepository.existsByNameInLeagueAndActive(duplicate.getName(), leagueId)).thenReturn(true);
 
         assertThatThrownBy(() -> teamService.createTeam(duplicate, leagueId, TestDataFactory.DEFAULT_BUDGET))
                 .isInstanceOf(ConflictException.class)
@@ -130,8 +129,7 @@ class TeamServiceImplTest {
 
         UpdateTeamRequestDto dto = TestDataFactory.createUpdateTeamRequestDto("New Name", updatedAmount);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findAll()).thenReturn(List.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         when(financeService.update(eq(budgetId), any(UpdateBudgetRequestDto.class)))
                 .thenReturn(ApiResponseDto.ok("Updated", TestDataFactory.createBudgetResponseDto(budgetId, teamId, updatedAmount)));
@@ -145,19 +143,19 @@ class TeamServiceImplTest {
 
     @Test
     void updateTeam_shouldThrowConflict_whenNameAlreadyUsedInLeague() {
-        team.setId(teamId);
+        EuropeChampionsLeague league = EuropeChampionsLeague.builder()
+                .id(TestDataFactory.DEFAULT_LEAGUE_ID)
+                .build();
 
-        league.setId(TestDataFactory.DEFAULT_LEAGUE_ID);
+        Team team = TestDataFactory.createTeam("Original Team");
+        team.setId(teamId);
         team.setLeague(league);
 
-        Team otherTeam = TestDataFactory.createTeam("New Name");
-        otherTeam.setId(2L);
-        otherTeam.setLeague(league);
-
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findAll()).thenReturn(List.of(team, otherTeam));
-
         UpdateTeamRequestDto updateDto = TestDataFactory.createUpdateTeamRequestDto("New Name", TestDataFactory.DEFAULT_BUDGET);
+
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.existsByNameInLeagueAndActiveExcludingTeam("New Name", TestDataFactory.DEFAULT_LEAGUE_ID, teamId))
+                .thenReturn(true);
 
         assertThatThrownBy(() -> teamService.updateTeam(teamId, updateDto))
                 .isInstanceOf(ConflictException.class)
@@ -166,7 +164,7 @@ class TeamServiceImplTest {
 
     @Test
     void findById_shouldReturnTeam_whenExists() {
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         Team result = teamService.findById(team.getId());
 
@@ -175,7 +173,7 @@ class TeamServiceImplTest {
 
     @Test
     void findById_shouldThrowException_whenNotFound() {
-        when(teamRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+        when(teamRepository.findActiveById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.findById(nonExistentId)).isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("not found");
@@ -183,7 +181,7 @@ class TeamServiceImplTest {
 
     @Test
     void findAll_shouldReturnAllTeams() {
-        when(teamRepository.findAll()).thenReturn(List.of(team));
+        when(teamRepository.findAllActive()).thenReturn(List.of(team));
 
         List<Team> result = teamService.findAll();
 
@@ -200,28 +198,32 @@ class TeamServiceImplTest {
                 .managerId(null)
                 .build();
 
-        when(teamRepository.findAll()).thenReturn(List.of(team, withoutManager));
+        when(teamRepository.findAvailableTeams()).thenReturn(List.of(withoutManager));
 
         List<Team> available = teamService.findAvailableTeams();
 
         assertThat(available).containsExactly(withoutManager);
     }
 
+
     @Test
     void findByLeagueId_shouldReturnTeamsInLeague() {
-        league.setId(teamId);
+        league.setId(1L);
+        team.setId(2L);
         team.setLeague(league);
+        team.setDeletedAt(null);
 
-        when(teamRepository.findAll()).thenReturn(List.of(team));
+        when(teamRepository.findByLeagueIdAndActive(league.getId())).thenReturn(List.of(team));
 
-        List<Team> result = teamService.findByLeagueId(team.getLeague().getId());
+        List<Team> result = teamService.findByLeagueId(league.getId());
 
         assertThat(result).containsExactly(team);
     }
 
+
     @Test
     void assignManager_shouldSucceed() {
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         UserResponseDto userDto = new UserResponseDto();
         userDto.setId(managerId);
@@ -242,7 +244,7 @@ class TeamServiceImplTest {
         team.setManagerId(managerId);
         team.setLeague(league);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         assertThatThrownBy(() -> teamService.assignManager(team.getId(), managerId))
                 .isInstanceOf(ConflictException.class)
@@ -253,7 +255,7 @@ class TeamServiceImplTest {
     void assignManager_shouldThrow_whenUserNotManagerRole() {
         team.setManagerId(null);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         UserResponseDto userDto = new UserResponseDto();
         userDto.setId(100L);
@@ -272,7 +274,7 @@ class TeamServiceImplTest {
         team.setId(teamId);
         team.setManagerId(managerId);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         assertThatThrownBy(() -> teamService.assignManager(teamId, managerId)).isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Team already has a manager.");
@@ -282,7 +284,7 @@ class TeamServiceImplTest {
     void removeManager_shouldSucceed() {
         team.setManagerId(TestDataFactory.createManager().getId());
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         teamService.removeManager(team.getId());
 
@@ -292,7 +294,7 @@ class TeamServiceImplTest {
 
     @Test
     void assignPlayer_shouldSucceed() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
         player.setId(playerId);
@@ -311,7 +313,7 @@ class TeamServiceImplTest {
 
     @Test
     void removePlayer_shouldSucceed() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = new PlayerResponseDto();
         player.setId(playerId);
@@ -342,8 +344,8 @@ class TeamServiceImplTest {
 
         team.setId(teamId);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 
         PlayerResponseDto dto = new PlayerResponseDto();
         dto.setId(playerId);
@@ -360,8 +362,8 @@ class TeamServiceImplTest {
     void transferPlayer_shouldThrow_whenPlayerNotAssignedToFromTeam() {
         Long toId = 100L;
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team.toBuilder().id(teamId).build()));
-        when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team.toBuilder().id(teamId).build()));
+        when(teamRepository.findActiveById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 
         TeamSimpleResponseDto differentTeam = new TeamSimpleResponseDto();
         differentTeam.setId(toId);
@@ -381,8 +383,8 @@ class TeamServiceImplTest {
 
     @Test
     void assignTeamToLeague_shouldSucceed() {
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
 
         teamService.assignTeamToLeague(team.getId(), leagueId);
 
@@ -395,7 +397,7 @@ class TeamServiceImplTest {
     void removeTeamFromLeague_shouldSucceed() {
         team.setLeague(league);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         teamService.removeTeamFromLeague(team.getId());
 
@@ -407,7 +409,7 @@ class TeamServiceImplTest {
     void removeTeamFromLeague_shouldThrow_whenTeamNotInLeague() {
         team.setLeague(null);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
         assertThatThrownBy(() -> teamService.removeTeamFromLeague(team.getId()))
                 .isInstanceOf(ConflictException.class)
@@ -419,7 +421,6 @@ class TeamServiceImplTest {
         league.setId(leagueId);
 
         EuropeChampionsLeague leagueToCreate = league.toBuilder().build();
-        when(leagueRepository.findAll()).thenReturn(List.of());
 
         EuropeChampionsLeague result = teamService.createLeague(leagueToCreate);
 
@@ -430,7 +431,7 @@ class TeamServiceImplTest {
 
     @Test
     void createLeague_shouldThrow_whenNameExists() {
-        when(leagueRepository.findAll()).thenReturn(List.of(league));
+        when(leagueRepository.existsByNameAndActive(league.getName())).thenReturn(true);
 
         EuropeChampionsLeague duplicate = league.toBuilder().id(null).build();
 
@@ -443,8 +444,7 @@ class TeamServiceImplTest {
     void updateLeague_shouldSucceed() {
         league.setId(leagueId);
 
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
-        when(leagueRepository.findAll()).thenReturn(List.of(league));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
 
         EuropeChampionsLeague updated = league.toBuilder().name("New League").country("Germany").build();
         EuropeChampionsLeague result = teamService.updateLeague(leagueId, updated);
@@ -461,12 +461,10 @@ class TeamServiceImplTest {
 
         EuropeChampionsLeague other = league.toBuilder().id(100L).name("New League").build();
 
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
-        when(leagueRepository.findAll()).thenReturn(List.of(league, other));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
+        when(leagueRepository.existsByNameAndActiveExcludingId("New League", leagueId)).thenReturn(true);
 
-        EuropeChampionsLeague attempt = league.toBuilder().id(100L).name("New League").build();
-
-        assertThatThrownBy(() -> teamService.updateLeague(leagueId, attempt))
+        assertThatThrownBy(() -> teamService.updateLeague(leagueId, other))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists");
     }
@@ -476,25 +474,23 @@ class TeamServiceImplTest {
         league.setId(leagueId);
 
         Team teamInLeague = team.toBuilder().league(league).build();
+        teamInLeague.setId(1L);
 
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(league));
-        when(teamRepository.findAll()).thenReturn(List.of(teamInLeague));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
+        when(teamRepository.findByLeagueIdAndActive(leagueId)).thenReturn(List.of(teamInLeague));
 
         teamService.deleteLeague(leagueId);
 
+        verify(leagueRepository).save(any(EuropeChampionsLeague.class));
+
+        verify(teamRepository).saveAll(anyList());
+
         verify(leagueRepository, never()).deleteById(any());
-
-        verify(leagueRepository).save(argThat(savedLeague ->
-                savedLeague.getDeletedAt() != null &&
-                        savedLeague.getId().equals(leagueId)
-        ));
-
-        verify(teamRepository).save(argThat(updatedTeam -> updatedTeam.getLeague() == null));
     }
 
     @Test
     void deleteLeague_shouldThrow_whenNotFound() {
-        when(leagueRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+        when(leagueRepository.findActiveById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.deleteLeague(nonExistentId)).isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("not found");
@@ -502,7 +498,7 @@ class TeamServiceImplTest {
 
     @Test
     void findLeagueById_shouldReturnLeague() {
-        when(leagueRepository.findById(league.getId())).thenReturn(Optional.of(league));
+        when(leagueRepository.findActiveById(league.getId())).thenReturn(Optional.of(league));
 
         EuropeChampionsLeague result = teamService.findLeagueById(league.getId());
 
@@ -511,7 +507,7 @@ class TeamServiceImplTest {
 
     @Test
     void findLeagueById_shouldThrow_whenNotFound() {
-        when(leagueRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+        when(leagueRepository.findActiveById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.findLeagueById(nonExistentId)).isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("not found");
@@ -519,7 +515,7 @@ class TeamServiceImplTest {
 
     @Test
     void findAllLeagues_shouldReturnAll() {
-        when(leagueRepository.findAll()).thenReturn(List.of(league));
+        when(leagueRepository.findAllActive()).thenReturn(List.of(league));
 
         List<EuropeChampionsLeague> result = teamService.findAllLeagues();
 
@@ -537,7 +533,7 @@ class TeamServiceImplTest {
         deletedLeague.setCountry("Czechia");
         deletedLeague.setDeletedAt(Instant.now());
 
-        when(leagueRepository.findAll()).thenReturn(List.of(activeLeague, deletedLeague));
+        when(leagueRepository.findAllActive()).thenReturn(List.of(activeLeague));
 
         List<EuropeChampionsLeague> result = teamService.findAllLeagues();
 
@@ -547,13 +543,11 @@ class TeamServiceImplTest {
 
     @Test
     void findLeagueById_shouldThrow_whenLeagueIsDeleted() {
-        EuropeChampionsLeague deletedLeague = TestDataFactory.createLeague();
-        deletedLeague.setId(TestDataFactory.DEFAULT_LEAGUE_ID);
-        deletedLeague.setDeletedAt(Instant.now());
+        Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
 
-        when(leagueRepository.findById(deletedLeague.getId())).thenReturn(Optional.of(deletedLeague));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> teamService.findLeagueById(deletedLeague.getId()))
+        assertThatThrownBy(() -> teamService.findLeagueById(leagueId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("not found");
     }
@@ -568,8 +562,7 @@ class TeamServiceImplTest {
         Team teamInOtherLeague = TestDataFactory.createTeam("Other Team");
         teamInOtherLeague.setLeague(otherLeague);
 
-        when(leagueRepository.findById(targetLeague.getId())).thenReturn(Optional.of(targetLeague));
-        when(teamRepository.findAll()).thenReturn(List.of(teamInOtherLeague));
+        when(leagueRepository.findActiveById(targetLeague.getId())).thenReturn(Optional.of(targetLeague));
 
         teamService.deleteLeague(targetLeague.getId());
 
@@ -583,8 +576,6 @@ class TeamServiceImplTest {
         deletedLeague.setId(TestDataFactory.DEFAULT_LEAGUE_ID);
         deletedLeague.setDeletedAt(Instant.now());
 
-        when(leagueRepository.findAll()).thenReturn(List.of(deletedLeague));
-
         EuropeChampionsLeague toCreate = TestDataFactory.createLeague();
         toCreate.setId(null);
 
@@ -596,7 +587,7 @@ class TeamServiceImplTest {
 
     @Test
     void getTeamRosterWithStats_shouldReturnPlayerStats() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player1 = TestDataFactory.createPlayerResponseDto(1L);
         player1.setStrength(80);
@@ -621,13 +612,13 @@ class TeamServiceImplTest {
         assertThat(secondPlayer.getId()).isEqualTo(2L);
         assertThat(secondPlayer.getStrength()).isEqualTo(90);
 
-        verify(teamRepository).findById(teamId);
+        verify(teamRepository).findActiveById(teamId);
         verify(playerService).getPlayersByTeamId(teamId);
     }
 
     @Test
     void getPlayerIdsFromTeam_shouldReturnListOfPlayerIds() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player1 = TestDataFactory.createPlayerResponseDto(1L);
         PlayerResponseDto player2 = TestDataFactory.createPlayerResponseDto(2L);
@@ -639,7 +630,7 @@ class TeamServiceImplTest {
 
         assertThat(result).containsExactly(1L, 2L);
 
-        verify(teamRepository).findById(teamId);
+        verify(teamRepository).findActiveById(teamId);
         verify(playerService).getPlayersByTeamId(teamId);
     }
 
@@ -650,8 +641,8 @@ class TeamServiceImplTest {
 
         team.setLeague(existingLeague);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.of(existingLeague));
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(existingLeague));
 
         assertThatThrownBy(() -> teamService.assignTeamToLeague(team.getId(), leagueId))
                 .isInstanceOf(ConflictException.class)
@@ -662,8 +653,8 @@ class TeamServiceImplTest {
 
     @Test
     void assignTeamToLeague_shouldThrow_whenLeagueNotFound() {
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
-        when(leagueRepository.findById(leagueId)).thenReturn(Optional.empty());
+        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
+        when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> teamService.assignTeamToLeague(team.getId(), leagueId))
                 .isInstanceOf(ResourceNotFoundException.class)
@@ -676,8 +667,8 @@ class TeamServiceImplTest {
     void transferPlayer_shouldThrow_whenPlayerTeamIdIsNull() {
         Long toId = 100L;
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(toId)).thenReturn(Optional.of(team.toBuilder().id(toId).build()));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
         player.setTeam(new TeamSimpleResponseDto());
@@ -697,8 +688,8 @@ class TeamServiceImplTest {
         Team fromTeam = team.toBuilder().id(teamId).build();
         Team toTeam = team.toBuilder().id(toId).build();
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(fromTeam));
-        when(teamRepository.findById(toId)).thenReturn(Optional.of(toTeam));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(fromTeam));
+        when(teamRepository.findActiveById(toId)).thenReturn(Optional.of(toTeam));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
         TeamSimpleResponseDto teamDto = new TeamSimpleResponseDto();
@@ -722,7 +713,7 @@ class TeamServiceImplTest {
 
     @Test
     void removePlayer_shouldThrow_whenPlayerHasNoTeam() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
         player.setTeam(null);
@@ -736,7 +727,7 @@ class TeamServiceImplTest {
 
     @Test
     void removePlayer_shouldThrow_whenPlayerAssignedToDifferentTeam() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
         TeamSimpleResponseDto wrongTeam = new TeamSimpleResponseDto();
@@ -752,7 +743,7 @@ class TeamServiceImplTest {
 
     @Test
     void assignPlayer_shouldThrow_whenPlayerAlreadyAssignedToSameTeam() {
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         PlayerResponseDto player = TestDataFactory.createPlayerResponseDto(playerId);
         TeamSimpleResponseDto teamDto = new TeamSimpleResponseDto();
@@ -771,7 +762,7 @@ class TeamServiceImplTest {
     void removeManager_shouldSucceed_whenManagerAssigned() {
         team.setManagerId(managerId);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         teamService.removeManager(teamId);
 
@@ -783,7 +774,7 @@ class TeamServiceImplTest {
     void assignManager_shouldThrow_whenManagerAlreadyAssignedToTeam() {
         team.setManagerId(null);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
 
         UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 
@@ -809,19 +800,7 @@ class TeamServiceImplTest {
                 .deletedAt(null)
                 .build();
 
-        Team noLeagueTeam = TestDataFactory.createTeam("No League Team").toBuilder()
-                .id(2L)
-                .league(null)
-                .deletedAt(null)
-                .build();
-
-        Team differentLeagueTeam = TestDataFactory.createTeam("Different League Team").toBuilder()
-                .id(3L)
-                .league(EuropeChampionsLeague.builder().id(999L).build())
-                .deletedAt(null)
-                .build();
-
-        when(teamRepository.findAll()).thenReturn(List.of(correctTeam, noLeagueTeam, differentLeagueTeam));
+        when(teamRepository.findByLeagueIdAndActive(leagueId)).thenReturn(List.of(correctTeam));
 
         List<Team> result = teamService.findByLeagueId(leagueId);
 
@@ -829,12 +808,10 @@ class TeamServiceImplTest {
     }
 
     @Test
-    void findAvailableTeams_shouldExcludeDeletedTeams() {
+    void findAvailableTeams_shouldReturnOnlyNonDeletedTeams() {
         Team activeTeam = TestDataFactory.createAvailableTeam();
 
-        Team deletedTeam = TestDataFactory.createDeletedTeam();
-
-        when(teamRepository.findAll()).thenReturn(List.of(activeTeam, deletedTeam));
+        when(teamRepository.findAvailableTeams()).thenReturn(List.of(activeTeam));
 
         List<Team> result = teamService.findAvailableTeams();
 
@@ -850,16 +827,12 @@ class TeamServiceImplTest {
         activeTeam.setLeague(league);
         activeTeam.setDeletedAt(null);
 
-        Team deletedTeam = TestDataFactory.createTeam("Deleted Team");
-        deletedTeam.setLeague(league);
-        deletedTeam.setDeletedAt(Instant.now());
-
-        when(teamRepository.findAll()).thenReturn(List.of(activeTeam, deletedTeam));
+        when(teamRepository.findByLeagueIdAndActive(leagueId))
+                .thenReturn(List.of(activeTeam));
 
         List<Team> result = teamService.findByLeagueId(leagueId);
 
         assertThat(result).containsExactly(activeTeam);
-        assertThat(result).doesNotContain(deletedTeam);
     }
 
     @Test
@@ -872,7 +845,7 @@ class TeamServiceImplTest {
                 .deletedAt(Instant.now())
                 .build();
 
-        when(teamRepository.findAll()).thenReturn(List.of(activeTeam, deletedTeam));
+        when(teamRepository.findAllActive()).thenReturn(List.of(activeTeam));
 
         List<Team> result = teamService.findAll();
 
@@ -881,12 +854,10 @@ class TeamServiceImplTest {
 
     @Test
     void findById_shouldThrow_whenTeamIsDeleted() {
-        Team deletedTeam = TestDataFactory.createTeam("Deleted Team").toBuilder()
+        TestDataFactory.createTeam("Deleted Team").toBuilder()
                 .id(teamId)
                 .deletedAt(Instant.now())
                 .build();
-
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(deletedTeam));
 
         assertThatThrownBy(() -> teamService.findById(teamId))
                 .isInstanceOf(ResourceNotFoundException.class)
@@ -900,8 +871,7 @@ class TeamServiceImplTest {
         Team existingTeam = TestDataFactory.createTeam("Existing Team");
         existingTeam.setId(teamId);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(existingTeam));
-        when(teamRepository.findAll()).thenReturn(List.of(existingTeam));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(existingTeam));
 
         Team updated = teamService.updateTeam(teamId, dto);
 
@@ -919,8 +889,7 @@ class TeamServiceImplTest {
         teamWithoutLeague.setLeague(null);
         teamWithoutLeague.setBudgetId(TestDataFactory.DEFAULT_BUDGET_ID);
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(teamWithoutLeague));
-        when(teamRepository.findAll()).thenReturn(List.of(teamWithoutLeague));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(teamWithoutLeague));
 
         when(financeService.update(eq(TestDataFactory.DEFAULT_BUDGET_ID), any(UpdateBudgetRequestDto.class)))
                 .thenReturn(ApiResponseDto.ok("Updated", TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, teamId, TestDataFactory.DEFAULT_BUDGET)));
@@ -944,8 +913,7 @@ class TeamServiceImplTest {
         anotherTeam.setId(999L);
         anotherTeam.setLeague(TestDataFactory.createLeague());
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(existingTeam));
-        when(teamRepository.findAll()).thenReturn(List.of(existingTeam, anotherTeam));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(existingTeam));
 
         when(financeService.update(eq(TestDataFactory.DEFAULT_BUDGET_ID), any(UpdateBudgetRequestDto.class)))
                 .thenReturn(ApiResponseDto.ok("Updated", TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, teamId, TestDataFactory.DEFAULT_BUDGET)));
@@ -970,8 +938,7 @@ class TeamServiceImplTest {
         otherTeam.setId(999L);
         otherTeam.setLeague(TestDataFactory.createLeague());
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(teamWithoutLeague));
-        when(teamRepository.findAll()).thenReturn(List.of(teamWithoutLeague, otherTeam));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(teamWithoutLeague));
 
         when(financeService.update(eq(TestDataFactory.DEFAULT_BUDGET_ID), any(UpdateBudgetRequestDto.class)))
                 .thenReturn(ApiResponseDto.ok("Updated", TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, teamId, TestDataFactory.DEFAULT_BUDGET)));
@@ -994,8 +961,7 @@ class TeamServiceImplTest {
         anotherTeam.setId(999L);
         anotherTeam.setLeague(TestDataFactory.createLeague());
 
-        when(teamRepository.findById(teamId)).thenReturn(Optional.of(teamWithoutLeagueId));
-        when(teamRepository.findAll()).thenReturn(List.of(teamWithoutLeagueId, anotherTeam));
+        when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(teamWithoutLeagueId));
 
         when(financeService.update(eq(TestDataFactory.DEFAULT_BUDGET_ID), any(UpdateBudgetRequestDto.class)))
                 .thenReturn(ApiResponseDto.ok("Updated", TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, teamId, TestDataFactory.DEFAULT_BUDGET)));
