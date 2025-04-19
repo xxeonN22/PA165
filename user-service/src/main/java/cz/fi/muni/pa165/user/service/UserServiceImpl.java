@@ -49,11 +49,13 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User saved = userRepository.save(user);
         log.info("[UserService] User registered successfully");
+
         return saved;
     }
 
 
     @Override
+    @Transactional(readOnly = true)
     public User authenticate(String email, String password) {
         log.info("[UserService] Authenticating user with email: {}", email);
         User user = userRepository.findByEmail(email)
@@ -63,11 +65,12 @@ public class UserServiceImpl implements UserService {
                 });
 
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            log.warn("[UserService] Authentication failed. Password mismatch for email: {}", email);
+            log.warn("[UserService] Authentication failed for email: {}", email);
             throw new UnauthorizedException("Invalid email or password");
         }
 
         log.info("[UserService] Authentication successful for email: {}", email);
+
         return user;
     }
 
@@ -75,8 +78,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public User update(Long id, User updatedUser) {
         log.info("[UserService] Updating user with ID: {}", id);
-        User existingUser = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        User existingUser = findById(id);
 
         String currentPassword = existingUser.getPassword();
         UserRole currentRole = existingUser.getRole();
@@ -93,6 +95,7 @@ public class UserServiceImpl implements UserService {
 
         User saved = userRepository.save(existingUser);
         log.info("[UserService] User with ID {} updated successfully", id);
+
         return saved;
     }
 }
