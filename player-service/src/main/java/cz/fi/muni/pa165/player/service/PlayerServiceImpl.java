@@ -37,7 +37,6 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(readOnly = true)
     public List<Player> findByTeamId(Long teamId) {
         log.info("[PlayerService] Retrieving players for team ID: {}", teamId);
-        teamService.getTeamById(teamId);
 
         return playerRepository.findByTeamId(teamId);
     }
