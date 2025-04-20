@@ -43,4 +43,12 @@ public interface UserService {
      * @throws ResourceNotFoundException if no user is found with the given ID
      */
     User update(Long id, User updatedUser);
+
+    /**
+     * Soft-deletes a user by setting their {@code deletedAt} timestamp.
+     *
+     * @param id the ID of the user to soft-delete
+     * @throws ResourceNotFoundException if no active user is found with the given ID
+     */
+    void delete(Long id);
 }

@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.user.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
+import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiLoginResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
@@ -84,5 +85,19 @@ public class UserController {
         UserResponseDto updated = userFacade.update(userId, dto);
         log.info("[UserController] User with ID {} successfully updated", userId);
         return ResponseEntity.ok(ApiResponseDto.ok("User updated", updated));
+    }
+
+    @Operation(summary = "Delete user by ID", tags = {"User Management"})
+    @ApiResponse(responseCode = "204", description = "User successfully deleted")
+    @ApiDeleteResponses
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> delete(
+            @Parameter(description = "User ID") @PathVariable Long userId) {
+        log.info("[UserController] DELETE /users/{} - Deleting user", userId);
+        userFacade.delete(userId);
+
+        log.info("[UserController] User with ID {} successfully deleted", userId);
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -162,7 +162,7 @@ class UserRestControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
-        User saved = userRepository.findByEmail(dto.getEmail()).orElseThrow();
+        User saved = userRepository.findActiveByEmail(dto.getEmail()).orElseThrow();
         assertThat(saved.getPassword()).isNotEqualTo(dto.getPassword());
         assertThat(saved.getPassword()).startsWith("$2a$");
     }

@@ -50,7 +50,7 @@ class UserRepositoryTest {
 
     @Test
     void findByEmail_userExists_returnsUser() {
-        Optional<User> result = userRepository.findByEmail(adminUser.getEmail());
+        Optional<User> result = userRepository.findActiveByEmail(adminUser.getEmail());
 
         assertThat(result).isPresent();
         assertThat(result.get()).isEqualTo(adminUser);
@@ -58,21 +58,21 @@ class UserRepositoryTest {
 
     @Test
     void findByEmail_userDoesNotExist_returnsEmptyOptional() {
-        Optional<User> result = userRepository.findByEmail(nonExistentEmail);
+        Optional<User> result = userRepository.findActiveByEmail(nonExistentEmail);
 
         assertThat(result).isEmpty();
     }
 
     @Test
     void existsByEmail_emailExists_returnsTrue() {
-        boolean exists = userRepository.existsByEmail(defaultUser.getEmail());
+        boolean exists = userRepository.existsActiveByEmail(defaultUser.getEmail());
 
         assertThat(exists).isTrue();
     }
 
     @Test
     void existsByEmail_emailDoesNotExist_returnsFalse() {
-        boolean exists = userRepository.existsByEmail(nonExistentEmail);
+        boolean exists = userRepository.existsActiveByEmail(nonExistentEmail);
 
         assertThat(exists).isFalse();
     }

@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 @Slf4j
 @Service
 public class UserServiceImpl implements UserService {
@@ -30,7 +32,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User findById(Long id) {
         log.info("[UserService] Finding user with ID: {}", id);
-        return userRepository.findById(id)
+        return userRepository.findActiveById(id)
                 .orElseThrow(() -> {
                     log.warn("[UserService] User with ID {} not found", id);
                     return new ResourceNotFoundException("User with ID " + id + " was not found.");
@@ -41,24 +43,23 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public User register(User user) {
         log.info("[UserService] Registering new user with email: {}", user.getEmail());
-        if (userRepository.existsByEmail(user.getEmail())) {
-            log.warn("[UserService] Registration failed. Email already in use: {}", user.getEmail());
+        if (userRepository.existsActiveByEmail(user.getEmail())) {
+            log.warn("[UserService] Registration failed. Active email already in use: {}", user.getEmail());
             throw new ConflictException("User with email " + user.getEmail() + " already exists");
         }
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User saved = userRepository.save(user);
-        log.info("[UserService] User registered successfully");
+        log.info("[UserService] User registered successfully with ID: {}", saved.getId());
 
         return saved;
     }
-
 
     @Override
     @Transactional(readOnly = true)
     public User authenticate(String email, String password) {
         log.info("[UserService] Authenticating user with email: {}", email);
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findActiveByEmail(email)
                 .orElseThrow(() -> {
                     log.warn("[UserService] Authentication failed. Email not found: {}", email);
                     return new UnauthorizedException("Invalid email or password");
@@ -97,5 +98,17 @@ public class UserServiceImpl implements UserService {
         log.info("[UserService] User with ID {} updated successfully", id);
 
         return saved;
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        log.info("[UserService] Soft-deleting user with ID: {}", id);
+
+        User user = findById(id);
+        user.setDeletedAt(Instant.now());
+        userRepository.save(user);
+
+        log.info("[UserService] User with ID {} soft-deleted successfully", id);
     }
 }

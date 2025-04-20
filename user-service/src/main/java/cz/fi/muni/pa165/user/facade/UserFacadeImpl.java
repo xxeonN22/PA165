@@ -70,4 +70,11 @@ public class UserFacadeImpl implements UserFacade {
         log.debug("[UserFacade] - Successfully updated user with id: {}", updated.getId());
         return updated;
     }
+
+    @Override
+    public void delete(Long id) {
+        log.info("[UserFacade] - Deleting user with id: {}", id);
+        userService.delete(id);
+        log.debug("[UserFacade] - Successfully soft-deleted user with id: {}", id);
+    }
 }

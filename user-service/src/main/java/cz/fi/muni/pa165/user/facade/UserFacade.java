@@ -44,4 +44,11 @@ public interface UserFacade {
      * @return the updated user response
      */
     UserResponseDto update(Long id, UserUpdateRequestDto dto);
+
+    /**
+     * Soft-deletes a user by their ID.
+     *
+     * @param id the unique identifier of the user to delete
+     */
+    void delete(Long id);
 }

@@ -43,7 +43,7 @@ class UserServiceImplTest {
 
     @Test
     void findById_userExists_returnsUser() {
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findActiveById(user.getId())).thenReturn(Optional.of(user));
 
         User result = userService.findById(user.getId());
 
@@ -53,7 +53,7 @@ class UserServiceImplTest {
     @Test
     void findById_userDoesNotExist_throwsException() {
         Long unknownId = 1000L;
-        when(userRepository.findById(unknownId)).thenReturn(Optional.empty());
+        when(userRepository.findActiveById(unknownId)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> userService.findById(unknownId));
     }
@@ -68,7 +68,7 @@ class UserServiceImplTest {
         savedUser.setPassword("encodedPassword");
 
 
-        when(userRepository.existsByEmail(newUser.getEmail())).thenReturn(false);
+        when(userRepository.existsActiveByEmail(newUser.getEmail())).thenReturn(false);
         when(passwordEncoder.encode(newUser.getPassword())).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
@@ -82,7 +82,7 @@ class UserServiceImplTest {
 
     @Test
     void register_emailAlreadyExists_throwsConflictException() {
-        when(userRepository.existsByEmail(user.getEmail())).thenReturn(true);
+        when(userRepository.existsActiveByEmail(user.getEmail())).thenReturn(true);
 
         assertThrows(ConflictException.class, () -> userService.register(user));
     }
@@ -90,7 +90,7 @@ class UserServiceImplTest {
     @Test
     void authenticate_validCredentials_returnsTrue() {
         User user = TestDataFactory.createUserEntity();
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(userRepository.findActiveByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("secret123", user.getPassword())).thenReturn(true);
 
         User result = userService.authenticate(user.getEmail(), "secret123");
@@ -99,14 +99,14 @@ class UserServiceImplTest {
 
     @Test
     void authenticate_invalidEmail_throwsUnauthorizedException() {
-        when(userRepository.findByEmail("notfound@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findActiveByEmail("notfound@example.com")).thenReturn(Optional.empty());
 
         assertThrows(UnauthorizedException.class, () -> userService.authenticate("notfound@example.com", "somepass"));
     }
 
     @Test
     void authenticate_invalidPassword_throwsUnauthorizedException() {
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(userRepository.findActiveByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrongpass", user.getPassword())).thenReturn(false);
 
         assertThrows(UnauthorizedException.class, () -> userService.authenticate(user.getEmail(), "wrongpass"));
@@ -123,7 +123,7 @@ class UserServiceImplTest {
         savedUser.setFirstName("Updated");
         savedUser.setPassword("encodedNewPass");
 
-        when(userRepository.findById(existingUser.getId())).thenReturn(Optional.of(existingUser));
+        when(userRepository.findActiveById(existingUser.getId())).thenReturn(Optional.of(existingUser));
         when(passwordEncoder.encode("newpass")).thenReturn("encodedNewPass");
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
@@ -141,7 +141,7 @@ class UserServiceImplTest {
         User updated = TestDataFactory.createUserEntity();
         updated.setId(unknownId);
 
-        when(userRepository.findById(unknownId)).thenReturn(Optional.empty());
+        when(userRepository.findActiveById(unknownId)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> userService.update(unknownId, updated));
     }
@@ -154,7 +154,7 @@ class UserServiceImplTest {
         User updated = TestDataFactory.createUserEntity();
         updated.setPassword("    ");
 
-        when(userRepository.findById(existingUser.getId())).thenReturn(Optional.of(existingUser));
+        when(userRepository.findActiveById(existingUser.getId())).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         User result = userService.update(existingUser.getId(), updated);
@@ -170,7 +170,7 @@ class UserServiceImplTest {
         User updated = TestDataFactory.createUserEntity();
         updated.setPassword("");
 
-        when(userRepository.findById(existingUser.getId())).thenReturn(Optional.of(existingUser));
+        when(userRepository.findActiveById(existingUser.getId())).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         User result = userService.update(existingUser.getId(), updated);
