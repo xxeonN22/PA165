@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.user.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.exceptions.UnauthorizedException;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -186,5 +188,25 @@ class UserControllerWebMvcTest {
                 .andExpect(jsonPath("$.path").value("/users/" + nonExistentUserId));
 
         Mockito.verify(userFacade, Mockito.times(1)).delete(nonExistentUserId);
+    }
+
+    @Test
+    void registerUser_emailOrUserNameAlreadyExists_returnsConflict() throws Exception {
+        UserRegisterRequestDto registerRequest = TestDataFactory.createUserRegisterRequestDto();
+
+        Mockito.when(userFacade.register(Mockito.any(UserRegisterRequestDto.class)))
+                .thenThrow(new ConflictException("User with email or username already exists"));
+
+        String requestJson = ObjectConverter.convertObjectToJson(registerRequest);
+
+        mockMvc.perform(post("/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.statusCode").value(HttpStatus.CONFLICT.value()))
+                .andExpect(jsonPath("$.message").value("User with email or username already exists"));
+
+        Mockito.verify(userFacade, Mockito.times(1)).register(Mockito.any(UserRegisterRequestDto.class));
     }
 }

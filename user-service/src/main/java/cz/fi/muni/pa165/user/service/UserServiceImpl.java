@@ -48,6 +48,11 @@ public class UserServiceImpl implements UserService {
             throw new ConflictException("User with email " + user.getEmail() + " already exists");
         }
 
+        if (userRepository.existsActiveByUserName(user.getUserName())) {
+            log.warn("[UserService] Registration failed. Active username already in use: {}", user.getUserName());
+            throw new ConflictException("User with username " + user.getUserName() + " already exists");
+        }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User saved = userRepository.save(user);
         log.info("[UserService] User registered successfully with ID: {}", saved.getId());

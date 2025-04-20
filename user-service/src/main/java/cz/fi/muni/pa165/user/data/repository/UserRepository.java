@@ -46,4 +46,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT CASE WHEN COUNT(user) > 0 THEN true ELSE false END " +
             "FROM User user WHERE user.email = :email AND user.deletedAt IS NULL")
     boolean existsActiveByEmail(@Param("email") String email);
+
+    /**
+     * Checks whether an active user with the specified username exists.
+     * An active user is defined as a user whose {@code deletedAt} field is {@code NULL}.
+     *
+     * @param userName the username to check for
+     * @return {@code true} if an active user with the given username exists, {@code false} otherwise
+     */
+    @Query("SELECT CASE WHEN COUNT(user) > 0 THEN true ELSE false END " +
+            "FROM User user WHERE user.userName = :userName AND user.deletedAt IS NULL")
+    boolean existsActiveByUserName(@Param("userName") String userName);
 }

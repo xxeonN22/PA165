@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.user.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.exceptions.UnauthorizedException;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
@@ -163,5 +164,19 @@ class UserControllerTest {
                 .hasMessageContaining("User with ID " + nonExistentUserId + " was not found.");
 
         Mockito.verify(userFacade, Mockito.times(1)).delete(nonExistentUserId);
+    }
+
+    @Test
+    void register_duplicateEmailOrUserName_throwsConflictException() {
+        UserRegisterRequestDto registerRequest = TestDataFactory.createUserRegisterRequestDto();
+
+        Mockito.when(userFacade.register(registerRequest))
+                .thenThrow(new ConflictException("User with email or username already exists"));
+
+        assertThatThrownBy(() -> userController.register(registerRequest))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("User with email or username already exists");
+
+        Mockito.verify(userFacade, Mockito.times(1)).register(registerRequest);
     }
 }

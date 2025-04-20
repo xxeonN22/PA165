@@ -99,4 +99,28 @@ class UserRepositoryTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    void existsByUserName_userNameExists_returnsTrue() {
+        boolean exists = userRepository.existsActiveByUserName(defaultUser.getUserName());
+
+        assertThat(exists).isTrue();
+    }
+
+    @Test
+    void existsByUserName_userNameDoesNotExist_returnsFalse() {
+        boolean exists = userRepository.existsActiveByUserName("nonexistentUserName");
+
+        assertThat(exists).isFalse();
+    }
+
+    @Test
+    void existsByUserName_userSoftDeleted_returnsFalse() {
+        defaultUser.setDeletedAt(Instant.now());
+        userRepository.save(defaultUser);
+
+        boolean exists = userRepository.existsActiveByUserName(defaultUser.getUserName());
+
+        assertThat(exists).isFalse();
+    }
 }

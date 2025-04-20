@@ -87,6 +87,20 @@ class UserServiceImplTest {
     }
 
     @Test
+    void register_usernameAlreadyExists_throwsConflictException() {
+        User user = TestDataFactory.createUserEntity();
+
+        when(userRepository.existsActiveByEmail(user.getEmail())).thenReturn(false);
+        when(userRepository.existsActiveByUserName(user.getUserName())).thenReturn(true);
+
+        assertThrows(ConflictException.class, () -> userService.register(user));
+
+        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository).existsActiveByEmail(user.getEmail());
+        verify(userRepository).existsActiveByUserName(user.getUserName());
+    }
+
+    @Test
     void authenticate_validCredentials_returnsTrue() {
         User user = TestDataFactory.createUserEntity();
         when(userRepository.findActiveByEmail(user.getEmail())).thenReturn(Optional.of(user));
