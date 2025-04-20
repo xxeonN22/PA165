@@ -10,7 +10,7 @@ import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
-import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 
 import java.math.BigDecimal;
 

@@ -7,6 +7,7 @@ import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
@@ -14,7 +15,6 @@ import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
@@ -214,7 +214,7 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("Player is already assigned to this team.");
         }
 
-        AssignPlayerTeamRequestDto dto = playerMapper.toRequestDto(player);
+        UpsertPlayerRequestDto dto = playerMapper.toUpsertDto(player);
         dto.setTeamId(teamId);
 
         playerService.updatePlayer(playerId, dto);
@@ -229,24 +229,19 @@ public class TeamServiceImpl implements TeamService {
 
         findById(teamId);
 
-        PlayerResponseDto playerDto = playerService.getPlayerById(playerId).getData();
+        PlayerResponseDto player = playerService.getPlayerById(playerId).getData();
 
-        log.info("[TeamService] : Player DTO = {}", playerDto);
-        log.info("[TeamService] : Player's team = {}", playerDto.getTeam());
-        log.info("[TeamService] : Player's team ID = {}",
-                playerDto.getTeam() != null ? playerDto.getTeam().getId() : "null");
-
-        Long currentTeamId = playerDto.getTeam() != null ? playerDto.getTeam().getId() : null;
+        Long currentTeamId = player.getTeam() != null ? player.getTeam().getId() : null;
 
         if (!Objects.equals(currentTeamId, teamId)) {
             log.warn("[TeamService] : Player {} is not part of team {}", playerId, teamId);
             throw new ConflictException("Player is not part of the team.");
         }
 
-        AssignPlayerTeamRequestDto updateDto = playerMapper.toRequestDto(playerDto);
-        updateDto.setTeamId(null);
+        UpsertPlayerRequestDto dto = playerMapper.toUpsertDto(player);
+        dto.setTeamId(null);
 
-        playerService.updatePlayer(playerId, updateDto);
+        playerService.updatePlayer(playerId, dto);
 
         log.info("[TeamService] : Player {} removed from team {}", playerId, teamId);
     }

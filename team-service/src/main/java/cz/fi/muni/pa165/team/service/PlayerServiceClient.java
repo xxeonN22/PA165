@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.team.service;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
-import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,5 +56,5 @@ public interface PlayerServiceClient {
     @PutMapping("/players/{playerId}")
     ApiResponseDto<PlayerResponseDto> updatePlayer(
             @PathVariable("playerId") Long playerId,
-            @RequestBody AssignPlayerTeamRequestDto dto);
+            @RequestBody UpsertPlayerRequestDto dto);
 }

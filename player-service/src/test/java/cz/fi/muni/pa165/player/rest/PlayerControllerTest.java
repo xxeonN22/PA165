@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.facade.PlayerFacade;
 import cz.fi.muni.pa165.player.util.TestDataFactory;
 import org.junit.jupiter.api.Test;

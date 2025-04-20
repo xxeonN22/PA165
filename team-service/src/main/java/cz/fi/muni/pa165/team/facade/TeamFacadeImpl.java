@@ -7,8 +7,8 @@ import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
 import cz.fi.muni.pa165.team.mappers.ManagerMapper;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
@@ -125,17 +125,26 @@ public class TeamFacadeImpl implements TeamFacade {
                         dto.setManager(managerMapper.toShortDto(userDto));
                     }
 
+                    ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(team.getId());
+                    dto.getTeam().setBudget(budgetResponse.getData().getAmount());
+
                     return dto;
-                })
-                .toList();
+                }).toList();
     }
 
     @Override
     public List<TeamWithLeagueAndManagerDto> findAvailableTeams() {
         log.info("[TeamFacade] : Fetching available teams (without managers)");
+
         return teamService.findAvailableTeams().stream()
-                .map(teamMapper::toTeamWithLeagueAndManagerDto)
-                .toList();
+                .map(team -> {
+                    TeamWithLeagueAndManagerDto dto = teamMapper.toTeamWithLeagueAndManagerDto(team);
+
+                    ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(team.getId());
+                    dto.getTeam().setBudget(budgetResponse.getData().getAmount());
+
+                    return dto;
+                }).toList();
     }
 
     @Override
@@ -153,9 +162,11 @@ public class TeamFacadeImpl implements TeamFacade {
                         dto.setManager(null);
                     }
 
+                    ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(team.getId());
+                    dto.getTeam().setBudget(budgetResponse.getData().getAmount());
+
                     return dto;
-                })
-                .toList();
+                }).toList();
     }
 
     @Override

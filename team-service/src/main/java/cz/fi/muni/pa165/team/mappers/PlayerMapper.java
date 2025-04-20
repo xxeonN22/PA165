@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
@@ -47,4 +48,13 @@ public interface PlayerMapper {
      * @return a short version of the player DTO
      */
     PlayerShortDto toShortDto(PlayerResponseDto player);
+
+    /**
+     * Converts a {@link PlayerResponseDto} to an {@link UpsertPlayerRequestDto}.
+     * Used when updating a player via the Player Service API.
+     *
+     * @param player the player response DTO
+     * @return the corresponding UpsertPlayerRequestDto
+     */
+    UpsertPlayerRequestDto toUpsertDto(PlayerResponseDto player);
 }

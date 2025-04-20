@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.player.facade;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
-import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 
 import java.util.List;
 

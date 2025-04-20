@@ -1,6 +1,5 @@
-package cz.fi.muni.pa165.player.api.dto;
+package cz.fi.muni.pa165.api.playerService;
 
-import cz.fi.muni.pa165.api.playerService.PlayerPositionDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -36,4 +35,7 @@ public class UpsertPlayerRequestDto {
     @Max(100)
     @Schema(description = "Strength (1-100)", example = "88")
     private int strength;
+
+    @Schema(description = "Team ID the player belongs to", example = "1")
+    private Long teamId;
 }

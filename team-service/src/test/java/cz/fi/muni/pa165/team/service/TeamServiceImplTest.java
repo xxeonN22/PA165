@@ -6,6 +6,7 @@ import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
@@ -302,9 +303,8 @@ class TeamServiceImplTest {
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
 
-        AssignPlayerTeamRequestDto updateDto = new AssignPlayerTeamRequestDto();
-
-        when(playerMapper.toRequestDto(player)).thenReturn(updateDto);
+        UpsertPlayerRequestDto updateDto = new UpsertPlayerRequestDto();
+        when(playerMapper.toUpsertDto(any(PlayerResponseDto.class))).thenReturn(updateDto);
 
         teamService.assignPlayer(teamId, playerId);
 
@@ -324,7 +324,8 @@ class TeamServiceImplTest {
         player.setTeam(teamDto);
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
-        when(playerMapper.toRequestDto(player)).thenReturn(new AssignPlayerTeamRequestDto());
+        UpsertPlayerRequestDto updateDto = new UpsertPlayerRequestDto();
+        when(playerMapper.toUpsertDto(player)).thenReturn(updateDto);
 
         teamService.removePlayer(teamId, playerId);
 
@@ -698,8 +699,8 @@ class TeamServiceImplTest {
         player.setMarketValue(marketValue);
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
-        when(playerMapper.toRequestDto(any(PlayerResponseDto.class)))
-                .thenReturn(new AssignPlayerTeamRequestDto());
+        UpsertPlayerRequestDto updateDto = new UpsertPlayerRequestDto();
+        when(playerMapper.toUpsertDto(any(PlayerResponseDto.class))).thenReturn(updateDto);
 
         teamService.transferPlayer(teamId, toId, playerId);
 
