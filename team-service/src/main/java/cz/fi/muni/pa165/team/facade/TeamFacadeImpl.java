@@ -99,6 +99,13 @@ public class TeamFacadeImpl implements TeamFacade {
                         .collect(Collectors.toList())
         );
 
+        dto.setBudget(
+                Optional.ofNullable(financeService.getByTeamId(team.getId()))
+                        .map(ApiResponseDto::getData)
+                        .map(BudgetResponseDto::getAmount)
+                        .orElse(null)
+        );
+
         return dto;
     }
 
