@@ -260,7 +260,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Team assigned to league")
     @ApiModificationResponses
     @PostMapping("/{teamId}/league/{leagueId}")
-    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable Long teamId, @Parameter(description = "Player ID", required = true) @PathVariable Long leagueId) {
+    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true)@PathVariable Long teamId, @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Assigning team {} to league {}", teamId, leagueId);
         teamFacade.assignTeamToLeague(teamId, leagueId);
         return ResponseEntity.noContent().build();
