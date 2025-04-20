@@ -15,4 +15,10 @@
 README.md
 
 target/
+*/target/
 .m2/
+
+docker-compose.override.yml
+
+.DS_Store
+Thumbs.db
