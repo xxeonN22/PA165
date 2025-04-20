@@ -110,7 +110,7 @@ Replace **port** with the actual port number and **PID** with the process ID fro
 #### ⚙️ Build the project
 
 ```bash
-  ./mvnw clean install
+  mvn clean install
 ```
 
 #### 🐳 Run all the services via docker compose
@@ -136,7 +136,6 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 | First Name | Last Name | GitLab Link                                    |
 |------------|-----------|------------------------------------------------|
 | **Samuel**     | **Tuka**      | [xtuka](https://gitlab.fi.muni.cz/xtuka)       |
-| David      | Dvořák    | [xdvora10](https://gitlab.fi.muni.cz/xdvora10) |
 | Roland     | Olejník   | [xolejnik](https://gitlab.fi.muni.cz/xolejnik) |
 | Radim      | Stejskal  | [xstejsk](https://gitlab.fi.muni.cz/xstejsk)   |
 
