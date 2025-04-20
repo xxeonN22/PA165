@@ -4,6 +4,7 @@ import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.data.model.User;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
+import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 
@@ -94,6 +95,13 @@ public class TestDataFactory {
                 .userName(DEFAULT_USER_NAME)
                 .email(DEFAULT_EMAIL)
                 .role(UserRole.MANAGER)
+                .build();
+    }
+
+    public static UserLoginResponseDto createUserLoginResponseDto() {
+        return UserLoginResponseDto.builder()
+                .message("Login successful")
+                .userName(DEFAULT_USER_NAME)
                 .build();
     }
 }
