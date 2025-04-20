@@ -16,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -135,5 +136,32 @@ class UserControllerTest {
                 .hasMessageContaining("User not found");
 
         Mockito.verify(userFacade, Mockito.times(1)).update(userId, updateRequest);
+    }
+
+    @Test
+    void delete_existingUser_deletesSuccessfully() {
+        Mockito.doNothing().when(userFacade).delete(userId);
+
+        ResponseEntity<Void> response = userController.delete(userId);
+
+        assertThat(response).isNotNull();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(response.getBody()).isNull();
+
+        Mockito.verify(userFacade, Mockito.times(1)).delete(userId);
+    }
+
+    @Test
+    void delete_nonExistingUser_throwsResourceNotFoundException() {
+        Long nonExistentUserId = 9999L;
+
+        Mockito.doThrow(new ResourceNotFoundException("User with ID " + nonExistentUserId + " was not found."))
+                .when(userFacade).delete(nonExistentUserId);
+
+        assertThatThrownBy(() -> userController.delete(nonExistentUserId))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("User with ID " + nonExistentUserId + " was not found.");
+
+        Mockito.verify(userFacade, Mockito.times(1)).delete(nonExistentUserId);
     }
 }

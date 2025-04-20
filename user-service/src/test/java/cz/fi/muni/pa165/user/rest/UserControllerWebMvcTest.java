@@ -158,4 +158,33 @@ class UserControllerWebMvcTest {
 
         assertThat(result.getData().getFirstName()).isEqualTo("Johnny");
     }
+
+    @Test
+    void deleteUser_userExists_returnsNoContent() throws Exception {
+        Mockito.doNothing().when(userFacade).delete(userId);
+
+        mockMvc.perform(delete("/users/{userId}", userId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
+
+        Mockito.verify(userFacade, Mockito.times(1)).delete(userId);
+    }
+
+    @Test
+    void deleteUser_userNotFound_returnsNotFound() throws Exception {
+        Long nonExistentUserId = 9999L;
+
+        Mockito.doThrow(new ResourceNotFoundException("User with ID " + nonExistentUserId + " was not found."))
+                .when(userFacade).delete(nonExistentUserId);
+
+        mockMvc.perform(delete("/users/{userId}", nonExistentUserId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.statusCode").value(404))
+                .andExpect(jsonPath("$.error").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("User with ID " + nonExistentUserId + " was not found."))
+                .andExpect(jsonPath("$.path").value("/users/" + nonExistentUserId));
+
+        Mockito.verify(userFacade, Mockito.times(1)).delete(nonExistentUserId);
+    }
 }

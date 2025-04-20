@@ -19,8 +19,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
@@ -176,5 +175,27 @@ class UserServiceImplTest {
         User result = userService.update(existingUser.getId(), updated);
 
         assertThat(result.getPassword()).isEqualTo("originalEncodedPass");
+    }
+
+    @Test
+    void delete_existingUser_softDeletesUser() {
+        when(userRepository.findActiveById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        userService.delete(user.getId());
+
+        assertThat(user.getDeletedAt()).isNotNull();
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void delete_nonExistingUser_throwsResourceNotFoundException() {
+        Long nonExistentId = 9999L;
+
+        when(userRepository.findActiveById(nonExistentId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> userService.delete(nonExistentId));
+
+        verify(userRepository, never()).save(any(User.class));
     }
 }

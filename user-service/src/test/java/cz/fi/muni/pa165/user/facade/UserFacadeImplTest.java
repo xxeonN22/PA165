@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.user.facade;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
@@ -17,9 +18,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserFacadeImplTest {
@@ -103,5 +104,30 @@ class UserFacadeImplTest {
         verify(mapper).toEntity(updateDto);
         verify(userService).update(userId, updatedUser);
         verify(mapper).toDto(updatedUser);
+    }
+
+    @Test
+    void delete_validId_callsUserServiceDelete() {
+        Long userId = user.getId();
+
+        doNothing().when(userService).delete(userId);
+
+        userFacade.delete(userId);
+
+        verify(userService).delete(userId);
+    }
+
+    @Test
+    void delete_nonExistingUser_throwsResourceNotFoundException() {
+        Long nonExistentUserId = 9999L;
+
+        doThrow(new ResourceNotFoundException("User with ID " + nonExistentUserId + " was not found."))
+                .when(userService).delete(nonExistentUserId);
+
+        assertThatThrownBy(() -> userFacade.delete(nonExistentUserId))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("User with ID " + nonExistentUserId + " was not found.");
+
+        verify(userService).delete(nonExistentUserId);
     }
 }

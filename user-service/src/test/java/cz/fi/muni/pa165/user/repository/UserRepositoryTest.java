@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,5 +88,15 @@ class UserRepositoryTest {
 
         assertThat(result).isPresent();
         assertThat(result.get()).isEqualTo(newUser);
+    }
+
+    @Test
+    void findActiveById_userSoftDeleted_returnsEmptyOptional() {
+        defaultUser.setDeletedAt(Instant.now());
+        userRepository.save(defaultUser);
+
+        Optional<User> result = userRepository.findActiveById(defaultUser.getId());
+
+        assertThat(result).isEmpty();
     }
 }
