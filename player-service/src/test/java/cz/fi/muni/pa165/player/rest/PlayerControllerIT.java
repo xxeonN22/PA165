@@ -91,7 +91,7 @@ class PlayerControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Player not found with ID: 9999"));
+                .andExpect(jsonPath("$.message").value("Player with ID 9999 not found."));
     }
 
     @Test
