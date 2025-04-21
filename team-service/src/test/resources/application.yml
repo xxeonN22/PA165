@@ -6,7 +6,7 @@ spring:
     password:
   liquibase:
     change-log: classpath:/db/changelog/team/main-changelog.xml
-    enabled: true
+    enabled: false
 player:
   service:
     url: http://player-service:8082

@@ -6,7 +6,7 @@ spring:
     password:
   liquibase:
     change-log: classpath:/db/changelog/finance/main-changelog.xml
-    enabled: true
+    enabled: false
 team:
   service:
     url: http://team-service:8081

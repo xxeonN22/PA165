@@ -6,4 +6,4 @@ spring:
     password:
   liquibase:
     change-log: classpath:/db/changelog/user/main-changelog.xml
-    enabled: true
+    enabled: false

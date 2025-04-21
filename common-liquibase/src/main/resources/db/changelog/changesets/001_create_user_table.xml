@@ -20,10 +20,10 @@
         <constraints nullable="false"/>
       </column>
       <column name="user_name" type="VARCHAR(255)">
-        <constraints nullable="false" unique="true"/>
+        <constraints nullable="false"/>
       </column>
       <column name="email" type="VARCHAR(255)">
-        <constraints nullable="false" unique="true"/>
+        <constraints nullable="false"/>
       </column>
       <column name="password" type="VARCHAR(255)">
         <constraints nullable="false"/>
@@ -31,15 +31,28 @@
       <column name="role" type="VARCHAR(50)">
         <constraints nullable="false"/>
       </column>
-
-      <column name="team_id" type="BIGINT">
-        <constraints nullable="true"/>
-      </column>
-
+      <column name="team_id" type="BIGINT"/>
       <column name="created_at" type="TIMESTAMP"/>
       <column name="edited_at" type="TIMESTAMP"/>
       <column name="deleted_at" type="TIMESTAMP"/>
-
     </createTable>
+  </changeSet>
+
+  <changeSet id="001-idx-username" author="Samuel Tuka">
+    <comment>Unique index on username for active users only (deleted_at is null)</comment>
+    <sql>
+      CREATE UNIQUE INDEX idx_unique_username_active
+        ON users (user_name)
+        WHERE deleted_at IS NULL;
+    </sql>
+  </changeSet>
+
+  <changeSet id="001-idx-email" author="Samuel Tuka">
+    <comment>Unique index on email for active users only (deleted_at is null)</comment>
+    <sql>
+      CREATE UNIQUE INDEX idx_unique_email_active
+        ON users (email)
+        WHERE deleted_at IS NULL;
+    </sql>
   </changeSet>
 </databaseChangeLog>
