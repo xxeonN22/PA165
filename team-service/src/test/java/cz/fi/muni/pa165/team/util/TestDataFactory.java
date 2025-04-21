@@ -252,6 +252,10 @@ public class TestDataFactory {
                 .build();
     }
 
+    public static BudgetResponseDto createBudgetResponseDto() {
+        return createBudgetResponseDto(DEFAULT_BUDGET_ID, DEFAULT_TEAM_ID, DEFAULT_BUDGET);
+    }
+
     public static UpsertLeagueRequestDto createUpsertLeagueRequestDto(String name, String country) {
         return UpsertLeagueRequestDto.builder()
                 .name(name)
