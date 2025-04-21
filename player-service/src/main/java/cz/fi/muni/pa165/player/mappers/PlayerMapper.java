@@ -29,8 +29,6 @@ public interface PlayerMapper {
      * @return the corresponding PlayerResponseDto
      */
     @Mapping(target = "team.id", source = "teamId")
-    @Mapping(target = "team.name", ignore = true)
-    @Mapping(target = "team.budget", ignore = true)
     PlayerResponseDto toDto(Player player);
 
     PlayerShortDto toShortDto(Player player);

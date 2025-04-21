@@ -176,4 +176,20 @@ public interface TeamFacade {
      * @param id the ID of the league to delete
      */
     void deleteLeague(Long id);
+
+    /**
+     * Retrieves simple information about a team (id, name, budget) by its ID.
+     *
+     * @param teamId the ID of the team
+     * @return a {@link TeamSimpleResponseDto} containing the team's basic information
+     */
+    TeamSimpleResponseDto findSimpleById(Long teamId);
+
+    /**
+     * Retrieves simple information about multiple teams by their IDs.
+     *
+     * @param teamIds the list of team IDs
+     * @return a list of {@link TeamSimpleResponseDto} containing basic info of each team
+     */
+    List<TeamSimpleResponseDto> findSimplesByIds(List<Long> teamIds);
 }

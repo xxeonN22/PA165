@@ -96,14 +96,14 @@ class TeamFacadeImplTest {
         when(teamService.createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount())))
                 .thenReturn(team);
 
-        when(teamMapper.toDto(team)).thenReturn(TeamDto.builder().team(expectedDto).build());
+        when(teamMapper.toBaseTeamDto(team)).thenReturn(expectedDto);
 
         BaseTeamDto result = teamFacade.createTeam(requestDto);
 
         assertThat(result).usingRecursiveComparison().isEqualTo(expectedDto);
 
         verify(teamService).createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount()));
-        verify(teamMapper).toDto(team);
+        verify(teamMapper).toBaseTeamDto(team);
     }
 
     @Test

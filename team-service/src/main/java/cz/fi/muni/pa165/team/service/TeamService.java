@@ -177,4 +177,12 @@ public interface TeamService {
      * @return list of all leagues
      */
     List<EuropeChampionsLeague> findAllLeagues();
+
+    /**
+     * Retrieves multiple teams by their IDs.
+     *
+     * @param ids the list of team IDs
+     * @return the list of teams
+     */
+    List<Team> findByIds(List<Long> ids);
 }

@@ -70,7 +70,6 @@ public class TeamServiceImpl implements TeamService {
             }
         }
 
-        team.setBudgetId(-1L);
         Team saved = teamRepository.save(team);
         log.info("[TeamService] : Team '{}' temporarily saved with ID = {}", saved.getName(), saved.getId());
 
@@ -83,10 +82,10 @@ public class TeamServiceImpl implements TeamService {
         Long budgetId = response.getData().getBudgetId();
 
         saved.setBudgetId(budgetId);
-        Team updated = teamRepository.save(saved);
 
-        log.info("[TeamService] : Final team saved with budgetId {}", budgetId);
-        return updated;
+        log.info("[TeamService] : Team '{}' updated with budgetId {}", saved.getName(), budgetId);
+
+        return saved;
     }
 
     @Override
@@ -442,5 +441,12 @@ public class TeamServiceImpl implements TeamService {
     public List<EuropeChampionsLeague> findAllLeagues() {
         log.info("[TeamService] : Fetching all active leagues");
         return leagueRepository.findAllActive();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Team> findByIds(List<Long> ids) {
+        log.info("[TeamService] Finding teams by IDs: {}", ids);
+        return teamRepository.findAllById(ids);
     }
 }

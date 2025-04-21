@@ -85,6 +85,22 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponseDto.ok("Team retrieved", team));
     }
 
+    @Operation(summary = "Get simple team info by ID", tags = {"Team Retrieval"})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Simple team found",
+                    content = @Content(schema = @Schema(implementation = TeamSimpleResponseDto.class)))
+    })
+    @ApiReadOnlyStandardResponses
+    @GetMapping("/{teamId}/simple")
+    public ResponseEntity<ApiResponseDto<TeamSimpleResponseDto>> getSimpleTeamById(
+            @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
+
+        log.info("[TeamController] Getting simple team info by ID: {}", teamId);
+
+        TeamSimpleResponseDto team = teamFacade.findSimpleById(teamId);
+        return ResponseEntity.ok(ApiResponseDto.ok("Simple team retrieved", team));
+    }
+
     @Operation(summary = "Get all teams", tags = {"Team Retrieval"})
     @ApiResponse(responseCode = "200", description = "Teams retrieved",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = TeamWithLeagueAndManagerDto.class)))
@@ -276,5 +292,16 @@ public class TeamController {
         log.info("[TeamController] Removing team {} from league", teamId);
         teamFacade.removeTeamFromLeague(teamId);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Get multiple teams by IDs", tags = {"Team Retrieval"})
+    @GetMapping("/teams/simple")
+    public ResponseEntity<ApiResponseDto<List<TeamSimpleResponseDto>>> getTeamsByIds(
+            @RequestParam List<Long> ids) {
+
+        log.info("[TeamController] Getting simple teams for IDs: {}", ids);
+
+        List<TeamSimpleResponseDto> teams = teamFacade.findSimplesByIds(ids);
+        return ResponseEntity.ok(ApiResponseDto.ok("Teams retrieved", teams));
     }
 }

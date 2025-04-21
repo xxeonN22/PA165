@@ -100,7 +100,7 @@ class TeamServiceImplTest {
         assertThat(result.getBudgetId()).isEqualTo(budgetId);
 
         verify(financeService).create(any(BudgetRequestDto.class));
-        verify(teamRepository, times(2)).save(any(Team.class));
+        verify(teamRepository, times(1)).save(any(Team.class));
     }
 
     @Test

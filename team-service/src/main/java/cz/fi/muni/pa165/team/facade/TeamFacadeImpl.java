@@ -62,7 +62,7 @@ public class TeamFacadeImpl implements TeamFacade {
 
         Team created = teamService.createTeam(team, teamDto.getLeagueId(), teamDto.getInitialBudgetAmount());
 
-        BaseTeamDto dto = teamMapper.toDto(created).getTeam();
+        BaseTeamDto dto = teamMapper.toBaseTeamDto(created);
 
         BudgetResponseDto budget = financeService.getByTeamId(created.getId()).getData();
         dto.setBudget(budget.getAmount());
@@ -107,6 +107,22 @@ public class TeamFacadeImpl implements TeamFacade {
         );
 
         return dto;
+    }
+
+    @Override
+    public TeamSimpleResponseDto findSimpleById(Long teamId) {
+        log.info("[TeamFacade] - Retrieving simple team info for ID: {}", teamId);
+        Team team = teamService.findById(teamId);
+        return teamMapper.toSimpleDto(team);
+    }
+
+    @Override
+    public List<TeamSimpleResponseDto> findSimplesByIds(List<Long> teamIds) {
+        log.info("[TeamFacade] Finding simple teams for IDs: {}", teamIds);
+        List<Team> teams = teamService.findByIds(teamIds);
+        return teams.stream()
+                .map(teamMapper::toSimpleDto)
+                .toList();
     }
 
     @Override
