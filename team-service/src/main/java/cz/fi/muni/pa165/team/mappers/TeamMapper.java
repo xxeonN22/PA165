@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.teamService.*;
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.TeamWithoutIdDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;

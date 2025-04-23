@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.player.facade;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
-import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.mappers.PlayerMapper;
 import cz.fi.muni.pa165.player.service.PlayerService;

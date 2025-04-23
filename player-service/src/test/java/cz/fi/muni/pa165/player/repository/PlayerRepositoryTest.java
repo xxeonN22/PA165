@@ -1,9 +1,9 @@
 package cz.fi.muni.pa165.player.repository;
 
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Manager;
-import cz.fi.muni.pa165.data.model.Player;
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.player.data.Player;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.player.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;

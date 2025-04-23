@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.finance.repository;
 
 import cz.fi.muni.pa165.data.enums.TransferType;
-import cz.fi.muni.pa165.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,7 @@
-package cz.fi.muni.pa165.data.model;
+package cz.fi.muni.pa165.finance.data.model;
 
 import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

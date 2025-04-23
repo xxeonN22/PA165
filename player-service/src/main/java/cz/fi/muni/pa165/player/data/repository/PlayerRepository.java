@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.player.data.repository;
 
-import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.player.data.Player;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;

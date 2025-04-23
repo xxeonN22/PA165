@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
 import cz.fi.muni.pa165.api.teamService.LeagueWithoutTeamsDto;
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import org.mapstruct.Mapper;
 

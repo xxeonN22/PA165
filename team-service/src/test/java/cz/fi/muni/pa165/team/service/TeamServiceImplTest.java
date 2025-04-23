@@ -11,12 +11,10 @@ import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.data.model.Manager;
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.team.api.dto.AssignPlayerTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
@@ -232,7 +230,7 @@ class TeamServiceImplTest {
 
         when(userService.getUserById(userDto.getId()))
                 .thenReturn(ApiResponseDto.ok("User found", userDto));
-        when(managerMapper.toEntity(userDto)).thenReturn(TestDataFactory.createManager());
+//        when(managerMapper.toEntity(userDto)).thenReturn(TestDataFactory.createManager());
 
         team.setManagerId(null);
         teamService.assignManager(team.getId(), userDto.getId());
@@ -283,7 +281,7 @@ class TeamServiceImplTest {
 
     @Test
     void removeManager_shouldSucceed() {
-        team.setManagerId(TestDataFactory.createManager().getId());
+        team.setManagerId(100L);
 
         when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
@@ -781,17 +779,17 @@ class TeamServiceImplTest {
 
         when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("Found", userDto));
 
-        Manager manager = TestDataFactory.createManager();
-        manager.setId(managerId);
-        manager.setTeamId(999L);
-
-        when(managerMapper.toEntity(userDto)).thenReturn(manager);
+//        Manager manager = TestDataFactory.createManager();
+//        manager.setId(managerId);
+//        manager.setTeamId(999L);
+//
+//        when(managerMapper.toEntity(userDto)).thenReturn(manager);
 
         assertThatThrownBy(() -> teamService.assignManager(teamId, managerId))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Manager is already assigned to another team");
 
-        verify(managerMapper).toEntity(userDto);
+//        verify(managerMapper).toEntity(userDto);
     }
 
     @Test

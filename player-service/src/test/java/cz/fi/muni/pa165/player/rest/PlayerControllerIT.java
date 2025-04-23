@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
-import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.player.util.TestDataFactory;

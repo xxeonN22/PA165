@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.user.mappers;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
-import cz.fi.muni.pa165.data.model.User;
+import cz.fi.muni.pa165.user.data.User;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;

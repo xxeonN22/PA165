@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.user.service;
 
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.data.model.User;
+import cz.fi.muni.pa165.user.data.User;
 
 /**
  * Service interface for handling core user-related business logic.

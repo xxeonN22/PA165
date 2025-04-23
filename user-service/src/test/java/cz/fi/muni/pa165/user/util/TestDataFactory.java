@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.user.util;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
-import cz.fi.muni.pa165.data.model.User;
+import cz.fi.muni.pa165.user.data.User;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;

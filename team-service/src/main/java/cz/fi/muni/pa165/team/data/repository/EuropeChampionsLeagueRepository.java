@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.team.data.repository;
 
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

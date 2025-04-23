@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.data.repository;
 
-import cz.fi.muni.pa165.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;

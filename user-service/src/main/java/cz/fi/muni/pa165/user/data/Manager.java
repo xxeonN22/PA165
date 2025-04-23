@@ -1,4 +1,4 @@
-package cz.fi.muni.pa165.data.model;
+package cz.fi.muni.pa165.user.data;
 
 import jakarta.persistence.*;
 import lombok.*;

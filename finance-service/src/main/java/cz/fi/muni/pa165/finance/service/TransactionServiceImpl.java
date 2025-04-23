@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.service;
 
-import cz.fi.muni.pa165.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import lombok.extern.slf4j.Slf4j;

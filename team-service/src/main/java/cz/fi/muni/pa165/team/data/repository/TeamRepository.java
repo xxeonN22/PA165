@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.team.data.repository;
 
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.Team;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

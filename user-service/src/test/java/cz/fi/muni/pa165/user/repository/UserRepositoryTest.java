@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.user.repository;
 
-import cz.fi.muni.pa165.data.model.User;
+import cz.fi.muni.pa165.user.data.User;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
