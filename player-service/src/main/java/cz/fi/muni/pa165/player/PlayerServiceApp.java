@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.player;
 
+import cz.fi.muni.pa165.data.model.Player;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,7 +12,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
         "cz.fi.muni.pa165.player",
         "cz.fi.muni.pa165.rest",
 })
-@EntityScan(basePackages = "cz.fi.muni.pa165.data.model")
+@EntityScan(basePackageClasses = {Player.class})
 @EnableFeignClients
 public class PlayerServiceApp
 {

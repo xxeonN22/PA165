@@ -12,20 +12,16 @@ import java.util.*;
 @Repository
 public interface GameRepository extends JpaRepository<Game, Long> {
 
-    @Modifying
-    @Query("UPDATE Game g SET g.deletedAt = INSTANT WHERE g.id = :id")
-    boolean delete(Long id);
-
-    @Query("SELECT g FROM Game g WHERE g.deletedAt IS NULL AND (g.firstTeamId = :teamId OR g.secondTeamId = :teamId)")
+    @Query("SELECT g FROM Game g WHERE g.firstTeamId = :teamId OR g.secondTeamId = :teamId")
     List<Game> findByTeamId(@Param("teamId") Long teamId);
 
     List<Game> findByLeagueIdAndSeasonYear(Long leagueId, int seasonYear);
 
-    @Query("SELECT g FROM Game g WHERE g.deletedAt IS NULL AND g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
-            "AND g.date > :currentDate")
+    @Query("SELECT g FROM Game g WHERE g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
+            "AND g.date > CURRENT_DATE ")
     List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear);
 
-    @Query("SELECT g FROM Game g WHERE g.deletedAt IS NULL AND g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
-            "AND g.date > :currentDate AND (g.firstTeamId = :teamId OR g.secondTeamId = :teamId)")
+    @Query("SELECT g FROM Game g WHERE g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
+            "AND g.date > CURRENT_DATE AND (g.firstTeamId = :teamId OR g.secondTeamId = :teamId)")
     List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId);
 }

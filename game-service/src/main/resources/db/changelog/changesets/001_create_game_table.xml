@@ -38,6 +38,10 @@
       <column name="result" type="VARCHAR(50)">
         <constraints nullable="false"/>
       </column>
+
+      <column name="created_at" type="TIMESTAMP"/>
+      <column name="edited_at" type="TIMESTAMP"/>
+      <column name="deleted_at" type="TIMESTAMP"/>
     </createTable>
   </changeSet>
 

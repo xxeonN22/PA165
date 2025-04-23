@@ -32,7 +32,6 @@ class GameRepositoryTest {
     void findAll_shouldReturnAllGames() {
         Game game1 = TestDataFactory.createGame();
         Game game2 = TestDataFactory.createGame().toBuilder()
-                .id(100L)
                 .build();
 
         gameRepository.save(game1);
@@ -43,11 +42,11 @@ class GameRepositoryTest {
     }
 
     @Test
-    void delete_shouldRemoveGame() {
+    void delete_ById_shouldRemoveGame() {
         Game game = TestDataFactory.createGame();
         gameRepository.save(game);
 
-        gameRepository.delete(game.getId());
+        gameRepository.deleteById(game.getId());
 
         assertThat(gameRepository.findById(game.getId())).isNotPresent();
     }
@@ -83,7 +82,6 @@ class GameRepositoryTest {
     void findUpcomingByLeagueAndSeason_shouldReturnFutureGamesOnly() {
         Game futureGame = TestDataFactory.createGame();
         Game pastGame = futureGame.toBuilder()
-                .id(100L)
                 .date(LocalDateTime.now().minusDays(3))
                 .build();
 
@@ -98,7 +96,6 @@ class GameRepositoryTest {
     void findUpcomingByLeagueSeasonAndTeam_shouldFilterCorrectly() {
         Game futureGame = TestDataFactory.createGame();
         Game otherGame = futureGame.toBuilder()
-                .id(100L)
                 .firstTeamId(2L)
                 .build();
 

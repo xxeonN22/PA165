@@ -18,7 +18,6 @@ public class TestDataFactory {
 
     public static Game createGame() {
         return Game.builder()
-                .id(DEFAULT_GAME_ID)
                 .leagueId(LEAGUE_ID)
                 .seasonYear(2025)
                 .firstTeamId(FIRST_TEAM_ID)
