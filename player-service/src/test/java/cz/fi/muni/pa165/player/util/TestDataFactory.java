@@ -5,9 +5,7 @@ import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
@@ -96,17 +94,6 @@ public class TestDataFactory {
                 .managerId(managerId)
                 .league(league)
                 .budgetId(budgetId)
-                .build();
-    }
-
-    public static Manager createManagerEntity() {
-        return Manager.builder()
-                .firstName("Jay")
-                .lastName("Woodcroft")
-                .userName("jaycoach")
-                .email("jay@oilers.com")
-                .password("test123")
-                .role(UserRole.MANAGER)
                 .build();
     }
 

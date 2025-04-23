@@ -772,24 +772,19 @@ class TeamServiceImplTest {
     @Test
     void assignManager_shouldThrow_whenManagerAlreadyAssignedToTeam() {
         team.setManagerId(null);
+        Team conflictingTeam = TestDataFactory.createTeam("Conflicting Team");
+        conflictingTeam.setManagerId(managerId);
 
         when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.findAll()).thenReturn(List.of(conflictingTeam));
 
         UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 
         when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("Found", userDto));
 
-//        Manager manager = TestDataFactory.createManager();
-//        manager.setId(managerId);
-//        manager.setTeamId(999L);
-//
-//        when(managerMapper.toEntity(userDto)).thenReturn(manager);
-
         assertThatThrownBy(() -> teamService.assignManager(teamId, managerId))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Manager is already assigned to another team");
-
-//        verify(managerMapper).toEntity(userDto);
     }
 
     @Test

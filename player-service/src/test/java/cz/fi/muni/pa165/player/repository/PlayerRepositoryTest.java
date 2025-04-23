@@ -1,7 +1,6 @@
 package cz.fi.muni.pa165.player.repository;
 
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
@@ -22,24 +21,13 @@ class PlayerRepositoryTest {
     @Autowired
     private PlayerRepository playerRepository;
 
-    @Autowired
-    private TeamRepository teamRepository;
-
-    @Autowired
-    private ManagerRepository managerRepository;
-
-    @Autowired
-    private LeagueRepository leagueRepository;
-
     private final Long nonExistentId = 123L;
     private final Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
-    private Manager manager;
     private EuropeChampionsLeague league;
     private Player player;
 
     @BeforeEach
     void setUp() {
-        this.manager = TestDataFactory.createManagerEntity();
         this.league = TestDataFactory.createLeagueEntity();
         this.player = TestDataFactory.createPlayerEntity();
     }
@@ -105,11 +93,9 @@ class PlayerRepositoryTest {
 
     @Test
     void findByTeamId_teamHasPlayers_returnsPlayerList() {
-        managerRepository.save(manager);
-        leagueRepository.save(league);
 
-        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", manager.getId(), league, budgetId);
-        teamRepository.save(team);
+
+        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", 100L, league, budgetId);
 
         Player player = TestDataFactory.createPlayerEntity().toBuilder().teamId(team.getId()).build();
         playerRepository.save(player);
@@ -122,12 +108,7 @@ class PlayerRepositoryTest {
 
     @Test
     void findByTeamId_teamHasNoPlayers_returnsEmptyList() {
-        managerRepository.save(manager);
-        leagueRepository.save(league);
-
-        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", manager.getId(), league, budgetId);
-
-        teamRepository.save(team);
+        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", 100L, league, budgetId);
 
         List<Player> players = playerRepository.findByTeamId(team.getId());
 
