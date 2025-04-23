@@ -776,7 +776,7 @@ class TeamServiceImplTest {
         conflictingTeam.setManagerId(managerId);
 
         when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findAll()).thenReturn(List.of(conflictingTeam));
+        when(teamRepository.findAllActive()).thenReturn(List.of(conflictingTeam));
 
         UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 
