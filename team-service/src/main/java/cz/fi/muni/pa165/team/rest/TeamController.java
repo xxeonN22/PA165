@@ -5,7 +5,10 @@ import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.teamService.*;
-import cz.fi.muni.pa165.team.api.dto.*;
+import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.facade.TeamFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -121,6 +124,19 @@ public class TeamController {
     public ResponseEntity<ApiResponseDto<List<TeamWithLeagueAndManagerDto>>> getAvailableTeams() {
         log.info("[TeamController] Getting available teams");
         return ResponseEntity.ok(ApiResponseDto.ok("Available teams retrieved", teamFacade.findAvailableTeams()));
+    }
+
+    @Operation(summary = "Get multiple teams by IDs", tags = {"Team Retrieval"})
+    @ApiResponse(responseCode = "200", description = "Teams retrieved")
+    @ApiReadOnlyStandardResponses
+    @GetMapping("/by-ids")
+    public ResponseEntity<ApiResponseDto<List<TeamSimpleResponseDto>>> getTeamsByIds(
+            @RequestParam List<Long> ids) {
+
+        log.info("[TeamController] Getting simple teams for IDs: {}", ids);
+
+        List<TeamSimpleResponseDto> teams = teamFacade.findSimplesByIds(ids);
+        return ResponseEntity.ok(ApiResponseDto.ok("Teams retrieved", teams));
     }
 
     @Operation(summary = "Get teams by league ID", tags = {"Team Retrieval"})
@@ -276,7 +292,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Team assigned to league")
     @ApiModificationResponses
     @PostMapping("/{teamId}/league/{leagueId}")
-    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true)@PathVariable Long teamId, @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
+    public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable Long teamId, @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Assigning team {} to league {}", teamId, leagueId);
         teamFacade.assignTeamToLeague(teamId, leagueId);
         return ResponseEntity.noContent().build();
@@ -292,16 +308,5 @@ public class TeamController {
         log.info("[TeamController] Removing team {} from league", teamId);
         teamFacade.removeTeamFromLeague(teamId);
         return ResponseEntity.noContent().build();
-    }
-
-    @Operation(summary = "Get multiple teams by IDs", tags = {"Team Retrieval"})
-    @GetMapping("/teams/simple")
-    public ResponseEntity<ApiResponseDto<List<TeamSimpleResponseDto>>> getTeamsByIds(
-            @RequestParam List<Long> ids) {
-
-        log.info("[TeamController] Getting simple teams for IDs: {}", ids);
-
-        List<TeamSimpleResponseDto> teams = teamFacade.findSimplesByIds(ids);
-        return ResponseEntity.ok(ApiResponseDto.ok("Teams retrieved", teams));
     }
 }

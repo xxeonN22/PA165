@@ -41,6 +41,6 @@ public interface TeamServiceClient {
      * @param ids the list of team IDs
      * @return an {@link ApiResponseDto} containing the list of simple team infos
      */
-    @GetMapping("/teams/simple")
+    @GetMapping("/teams/by-ids")
     ApiResponseDto<List<TeamSimpleResponseDto>> getTeamsByIds(@RequestParam("ids") List<Long> ids);
 }
