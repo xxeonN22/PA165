@@ -4,8 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateLeagueRequestDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
 import cz.fi.muni.pa165.team.facade.TeamFacade;
 import cz.fi.muni.pa165.team.util.ObjectConverter;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
@@ -18,8 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -39,49 +38,55 @@ class TeamControllerWebMvcTest {
     @MockitoBean
     private TeamFacade teamFacade;
 
+    private final Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
+    private final Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+    private final Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
+
     private CreateTeamRequestDto createTeamRequestDto;
-    private UpdateTeamRequestDto updateTeamRequestDto;
-    private TeamDto teamDto;
     private TeamDetailResponseDto teamDetailDto;
+
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        createTeamRequestDto = TestDataFactory.createCreateTeamRequestDto();
-        updateTeamRequestDto = TestDataFactory.createUpdateTeamRequestDto();
-        teamDto = TestDataFactory.createTeamDto();
+        createTeamRequestDto = TestDataFactory.createSimpleCreateTeamRequestDto();
         teamDetailDto = TestDataFactory.createTeamDetailDto();
         objectMapper = new ObjectMapper();
     }
 
     @Test
     void createTeam_shouldReturnCreated() throws Exception {
-        when(teamFacade.createTeam(any())).thenReturn(teamDto);
+        BaseTeamDto baseTeamDto = TestDataFactory.createBaseTeamDto(teamId, "HC Košice",new BigDecimal("1200000.00"));
+
+        when(teamFacade.createTeam(any())).thenReturn(baseTeamDto);
 
         mockMvc.perform(post("/teams")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createTeamRequestDto)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.message").value("Team created"))
-                .andExpect(jsonPath("$.data.team.name").value("HC Košice"));
+                .andExpect(jsonPath("$.data.name").value("HC Košice"))
+                .andExpect(jsonPath("$.data.budget").value(1200000.00))
+                .andExpect(jsonPath("$.data.id").value(1));
     }
 
     @Test
     void updateTeam_shouldReturnUpdated() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        when(teamFacade.updateTeam(eq(teamId), any())).thenReturn(teamDto);
+        BaseTeamDto baseTeamDto = TestDataFactory.createBaseTeamDto(teamId, "HC Košice", BigDecimal.valueOf(2_200_000));
+
+        when(teamFacade.updateTeam(eq(teamId), any())).thenReturn(baseTeamDto);
 
         mockMvc.perform(put("/teams/{teamId}", teamId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateTeamRequestDto)))
+                        .content(objectMapper.writeValueAsString(TestDataFactory.createUpdateTeamRequestDto("HC Košice Updated", BigDecimal.valueOf(2_200_000)))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Team updated"))
-                .andExpect(jsonPath("$.data.team.name").value("HC Košice"));
+                .andExpect(jsonPath("$.data.name").value("HC Košice"))
+                .andExpect(jsonPath("$.data.budget").value(2200000));
     }
 
     @Test
     void getTeamById_shouldReturnTeamDetail() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
         when(teamFacade.findById(teamId)).thenReturn(teamDetailDto);
 
         mockMvc.perform(get("/teams/{teamId}", teamId))
@@ -92,8 +97,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void deleteTeam_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-
         mockMvc.perform(delete("/teams/{teamId}", teamId))
                 .andExpect(status().isNoContent());
 
@@ -103,6 +106,7 @@ class TeamControllerWebMvcTest {
     @Test
     void getAllTeams_shouldReturnList() throws Exception {
         TeamWithLeagueAndManagerDto teamWithLeagueAndManagerDto = TestDataFactory.createTeamWithLeagueAndManagerDto();
+
         when(teamFacade.findAll()).thenReturn(List.of(teamWithLeagueAndManagerDto));
 
         mockMvc.perform(get("/teams"))
@@ -113,9 +117,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void assignPlayer_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
-
         mockMvc.perform(post("/teams/{teamId}/players/{playerId}", teamId, playerId))
                 .andExpect(status().isNoContent());
 
@@ -124,9 +125,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void removePlayer_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID playerId = TestDataFactory.DEFAULT_PLAYER_ID;
-
         mockMvc.perform(delete("/teams/{teamId}/players/{playerId}", teamId, playerId))
                 .andExpect(status().isNoContent());
 
@@ -135,8 +133,7 @@ class TeamControllerWebMvcTest {
 
     @Test
     void assignManager_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID managerId = TestDataFactory.DEFAULT_MANAGER_ID;
+        Long managerId = TestDataFactory.DEFAULT_MANAGER_ID;
 
         mockMvc.perform(post("/teams/{teamId}/manager/{managerId}", teamId, managerId))
                 .andExpect(status().isNoContent());
@@ -146,8 +143,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void removeManager_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-
         mockMvc.perform(delete("/teams/{teamId}/manager", teamId))
                 .andExpect(status().isNoContent());
 
@@ -181,7 +176,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void getTeamsByLeague_shouldReturnTeams() throws Exception {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
         List<TeamWithLeagueAndManagerDto> teams = List.of(TestDataFactory.createTeamWithLeagueAndManagerDto());
 
         when(teamFacade.findByLeagueId(leagueId)).thenReturn(teams);
@@ -195,8 +189,7 @@ class TeamControllerWebMvcTest {
 
     @Test
     void getPlayerIds_shouldReturnListOfUUIDs() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        List<UUID> playerIds = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
+        List<Long> playerIds = List.of(TestDataFactory.DEFAULT_PLAYER_ID);
 
         when(teamFacade.getPlayerIdsFromTeam(teamId)).thenReturn(playerIds);
 
@@ -209,11 +202,7 @@ class TeamControllerWebMvcTest {
 
     @Test
     void getRosterWithStats_shouldReturnTeamStats() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        TeamPlayersStatsResponseDto statsDto = TeamPlayersStatsResponseDto.builder()
-                .teamId(teamId)
-                .players(List.of())
-                .build();
+        TeamPlayersStatsResponseDto statsDto = TestDataFactory.createTeamPlayersStatsResponseDto(teamId);
 
         when(teamFacade.getTeamRosterWithStats(teamId)).thenReturn(statsDto);
 
@@ -226,9 +215,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void assignTeamToLeague_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
-
         mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", teamId, leagueId))
                 .andExpect(status().isNoContent());
 
@@ -237,8 +223,6 @@ class TeamControllerWebMvcTest {
 
     @Test
     void removeTeamFromLeague_shouldReturnNoContent() throws Exception {
-        UUID teamId = TestDataFactory.DEFAULT_TEAM_ID;
-
         mockMvc.perform(delete("/teams/{teamId}/league", teamId))
                 .andExpect(status().isNoContent());
 
@@ -247,12 +231,9 @@ class TeamControllerWebMvcTest {
 
     @Test
     void createLeague_shouldReturnCreatedLeague() throws Exception {
-        LeagueWithoutTeamsDto requestDto = TestDataFactory.createLeagueWithoutTeamsDto();
-        EuropeChampionsLeagueDto responseDto = EuropeChampionsLeagueDto.builder()
-                .id(requestDto.getId())
-                .name(requestDto.getName())
-                .country(requestDto.getCountry())
-                .build();
+        LeagueWithoutTeamsDto responseDto = TestDataFactory.createLeagueWithoutTeamsDto(leagueId, "Tipsport Extraliga", "Slovakia");
+
+        UpsertLeagueRequestDto requestDto = TestDataFactory.createUpsertLeagueRequestDto("Tipsport Extraliga", "Slovakia");
 
         when(teamFacade.createLeague(any())).thenReturn(responseDto);
 
@@ -260,25 +241,18 @@ class TeamControllerWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.id").value(requestDto.getId().toString()))
-                .andExpect(jsonPath("$.data.name").value("Tipsport Extraliga"));
+                .andExpect(jsonPath("$.data.id").value(responseDto.getId().toString()))
+                .andExpect(jsonPath("$.data.name").value("Tipsport Extraliga"))
+                .andExpect(jsonPath("$.data.country").value("Slovakia"));
 
         verify(teamFacade).createLeague(any());
     }
 
     @Test
     void updateLeague_shouldReturnUpdatedLeague() throws Exception {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
-        UpdateLeagueRequestDto updateDto = UpdateLeagueRequestDto.builder()
-                .name("New League")
-                .country("Czech Republic")
-                .build();
+        UpsertLeagueRequestDto updateDto = TestDataFactory.createUpsertLeagueRequestDto("New League", "Czech Republic");
 
-        EuropeChampionsLeagueDto responseDto = EuropeChampionsLeagueDto.builder()
-                .id(leagueId)
-                .name(updateDto.getName())
-                .country(updateDto.getCountry())
-                .build();
+        LeagueWithoutTeamsDto responseDto = TestDataFactory.createLeagueWithoutTeamsDto(leagueId, updateDto.getName(), updateDto.getCountry());
 
         when(teamFacade.updateLeague(eq(leagueId), any())).thenReturn(responseDto);
 
@@ -287,15 +261,14 @@ class TeamControllerWebMvcTest {
                         .content(ObjectConverter.convertObjectToJson(updateDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(leagueId.toString()))
-                .andExpect(jsonPath("$.data.name").value("New League"));
+                .andExpect(jsonPath("$.data.name").value("New League"))
+                .andExpect(jsonPath("$.data.country").value("Czech Republic"));
 
         verify(teamFacade).updateLeague(eq(leagueId), any());
     }
 
     @Test
     void deleteLeague_shouldReturnNoContent() throws Exception {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
-
         mockMvc.perform(delete("/teams/leagues/{leagueId}", leagueId))
                 .andExpect(status().isNoContent());
 
@@ -304,7 +277,7 @@ class TeamControllerWebMvcTest {
 
     @Test
     void getAllLeagues_shouldReturnListOfLeagues() throws Exception {
-        List<LeagueWithoutTeamsDto> leagues = List.of(TestDataFactory.createLeagueWithoutTeamsDto());
+        List<LeagueWithoutTeamsDto> leagues = List.of(TestDataFactory.createLeagueWithoutTeamsDto(leagueId, "Tipsport Extraliga", "Slovakia"));
 
         when(teamFacade.findAllLeagues()).thenReturn(leagues);
 
@@ -318,12 +291,7 @@ class TeamControllerWebMvcTest {
 
     @Test
     void getLeagueById_shouldReturnLeague() throws Exception {
-        UUID leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
-        EuropeChampionsLeagueDto leagueDto = EuropeChampionsLeagueDto.builder()
-                .id(leagueId)
-                .name("Tipsport Extraliga")
-                .country("Slovakia")
-                .build();
+        EuropeChampionsLeagueDto leagueDto = TestDataFactory.createEuropeChampionsLeagueDto(leagueId, "Tipsport Extraliga", "Slovakia");
 
         when(teamFacade.findLeagueById(leagueId)).thenReturn(leagueDto);
 

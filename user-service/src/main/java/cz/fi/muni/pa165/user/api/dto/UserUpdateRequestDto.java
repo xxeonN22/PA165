@@ -11,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "UpdateUserRequestDto", description = "Request object for updating a user")
+@Schema(name = "UserUpdateRequestDto", description = "Request object for updating a user")
 public class UserUpdateRequestDto {
     @NotBlank(message = "First name is required")
     @Schema(description = "First name of the user", example = "John")

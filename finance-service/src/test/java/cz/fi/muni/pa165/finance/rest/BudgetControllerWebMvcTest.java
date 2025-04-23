@@ -2,9 +2,9 @@ package cz.fi.muni.pa165.finance.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetRequestDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import cz.fi.muni.pa165.finance.util.BudgetTestDataFactory;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
@@ -56,7 +55,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void update_validRequest_returnsOk() throws Exception {
-        UUID id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
+        Long id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
         UpdateBudgetRequestDto updateDto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
@@ -71,7 +70,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void delete_existingId_returnsNoContent() throws Exception {
-        UUID id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
+        Long id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
 
         mockMvc.perform(delete("/budgets/" + id))
                 .andExpect(status().isNoContent());
@@ -81,7 +80,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void getById_existingId_returnsBudget() throws Exception {
-        UUID id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
+        Long id = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
         when(budgetFacade.findById(id)).thenReturn(responseDto);
@@ -93,7 +92,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void getByTeamId_existingTeam_returnsBudget() throws Exception {
-        UUID teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
         when(budgetFacade.findByTeamId(teamId)).thenReturn(responseDto);
@@ -115,7 +114,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void deduct_validRequest_returnsUpdatedBudget() throws Exception {
-        UUID teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
         UpdateBudgetRequestDto dto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 
@@ -130,7 +129,7 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void add_validRequest_returnsUpdatedBudget() throws Exception {
-        UUID teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
+        Long teamId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
         UpdateBudgetRequestDto dto = BudgetTestDataFactory.createUpdateBudgetRequestDto();
         BudgetResponseDto responseDto = BudgetTestDataFactory.createBudgetResponseDto();
 

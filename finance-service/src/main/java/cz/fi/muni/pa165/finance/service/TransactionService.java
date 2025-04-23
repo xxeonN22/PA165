@@ -1,9 +1,8 @@
 package cz.fi.muni.pa165.finance.service;
 
-import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.data.model.Transaction;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Service interface for handling business logic related to transactions.
@@ -22,10 +21,10 @@ public interface TransactionService {
     /**
      * Finds a transaction by its unique ID.
      *
-     * @param id the UUID of the transaction
+     * @param id the ID of the transaction
      * @return the found transaction
      */
-    Transaction findById(UUID id);
+    Transaction findById(Long id);
 
     /**
      * Retrieves all transactions.
@@ -37,7 +36,7 @@ public interface TransactionService {
     /**
      * Deletes a transaction by its ID.
      *
-     * @param id the UUID of the transaction to delete
+     * @param id the ID of the transaction to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 }

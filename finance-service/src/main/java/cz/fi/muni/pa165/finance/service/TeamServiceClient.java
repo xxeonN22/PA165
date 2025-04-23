@@ -6,8 +6,6 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.UUID;
-
 /**
  * Feign client for communication with the Team Service.
  * Provides access to detailed team information.
@@ -18,9 +16,9 @@ public interface TeamServiceClient {
     /**
      * Retrieves detailed information about a team by its ID.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return an {@link ApiResponseDto} containing the full team details
      */
     @GetMapping("/teams/{teamId}")
-    ApiResponseDto<TeamDetailResponseDto> getTeamById(@PathVariable("teamId") UUID teamId);
+    ApiResponseDto<TeamDetailResponseDto> getTeamById(@PathVariable("teamId") Long teamId);
 }

@@ -1,17 +1,16 @@
-package cz.fi.muni.pa165.finance.data.repository;
+package cz.fi.muni.pa165.finance.repository;
 
 import cz.fi.muni.pa165.data.enums.TransferType;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.Clock;
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,13 +25,12 @@ class TransactionRepositoryTest {
     void setUp() {
         repository = new TransactionRepository();
         transaction = Transaction.builder()
-                .id(UUID.randomUUID())
-                .fromTeamId(UUID.randomUUID())
-                .toTeamId(UUID.randomUUID())
-                .playerId(UUID.randomUUID())
-                .amount(300_000f)
+                .id(1L)
+                .fromTeamId(2L)
+                .toTeamId(3L)
+                .playerId(4L)
+                .amount(BigDecimal.valueOf(300_000))
                 .transferType(TransferType.TRANSFER_IN)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build();
         repository.save(transaction);
     }
@@ -42,12 +40,12 @@ class TransactionRepositoryTest {
         Optional<Transaction> found = repository.findById(transaction.getId());
 
         assertThat(found).isPresent();
-        assertThat(found.get().getAmount()).isEqualTo(300_000f);
+        assertThat(found.get().getAmount()).isEqualTo(BigDecimal.valueOf(300_000));
     }
 
     @Test
     void findById_nonExistingId_returnsEmpty() {
-        Optional<Transaction> found = repository.findById(UUID.randomUUID());
+        Optional<Transaction> found = repository.findById(99L);
 
         assertThat(found).isEmpty();
     }

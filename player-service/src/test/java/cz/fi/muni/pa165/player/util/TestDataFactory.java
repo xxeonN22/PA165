@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.player.util;
 
 import cz.fi.muni.pa165.api.playerService.PlayerPositionDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import cz.fi.muni.pa165.data.enums.UserRole;
@@ -9,30 +10,27 @@ import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Manager;
 import cz.fi.muni.pa165.data.model.Player;
 import cz.fi.muni.pa165.data.model.Team;
-import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 
-import java.util.UUID;
+import java.math.BigDecimal;
 
 public class TestDataFactory {
 
-    public static final UUID DEFAULT_PLAYER_ID = UUID.fromString("d290f1ee-6c54-4b01-90e6-d701748f0851");
-    public static final UUID DEFAULT_TEAM_ID = UUID.fromString("a510c1c2-3a42-4ed4-94c4-93c9d3a45c3f");
-    public static final UUID DEFAULT_MANAGER_ID = UUID.fromString("e112ce8e-0c5e-4f01-851a-3387ea7f8f60");
-    public static final UUID DEFAULT_LEAGUE_ID = UUID.fromString("b110d7e2-5db7-4c0b-b3e2-c8327b4ffcad");
+    public static final Long DEFAULT_PLAYER_ID = 1L;
+    public static final Long DEFAULT_TEAM_ID = 2L;
+    public static final Long DEFAULT_BUDGET_ID = 3L;
 
     public static Player createPlayerEntity() {
         return Player.builder()
-                .id(DEFAULT_PLAYER_ID)
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPosition.FORWARD)
                 .strength(92)
-                .team(createTeamEntityWithoutPlayers())
                 .build();
     }
 
-    public static Player createPlayerEntityWithId(UUID id) {
+    public static Player createPlayerEntityWithId(Long id) {
         return createPlayerEntity().toBuilder().id(id).build();
     }
 
@@ -40,7 +38,7 @@ public class TestDataFactory {
         return UpsertPlayerRequestDto.builder()
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPositionDto.FORWARD)
                 .strength(92)
                 .build();
@@ -51,38 +49,69 @@ public class TestDataFactory {
                 .id(DEFAULT_PLAYER_ID)
                 .firstName("Connor")
                 .lastName("McDavid")
-                .marketValue(9.5f)
+                .marketValue(BigDecimal.valueOf(9.5))
                 .position(PlayerPosition.FORWARD)
                 .strength(92)
                 .team(createTeamSimpleResponseDto())
                 .build();
     }
 
-    public static Team createTeamEntityWithoutPlayers() {
+    public static PlayerShortDto createPlayerShortDto(Long id, String firstName, String lastName) {
+        return PlayerShortDto.builder()
+                .id(id)
+                .firstName(firstName)
+                .lastName(lastName)
+                .marketValue(500_000)
+                .position(PlayerPosition.FORWARD)
+                .strength(85)
+                .build();
+    }
+
+    public static PlayerShortDto createDefaultPlayerShortDto() {
+        return PlayerShortDto.builder()
+                .id(DEFAULT_PLAYER_ID)
+                .firstName("Connor")
+                .lastName("McDavid")
+                .marketValue(500_000)
+                .position(PlayerPosition.FORWARD)
+                .strength(85)
+                .build();
+    }
+
+    public static PlayerResponseDto createPlayerResponseDtoWith(Long id, String firstName, String lastName) {
+        return PlayerResponseDto.builder()
+                .id(id)
+                .firstName(firstName)
+                .lastName(lastName)
+                .marketValue(BigDecimal.valueOf(9.5))
+                .position(PlayerPosition.FORWARD)
+                .strength(92)
+                .team(createTeamSimpleResponseDto())
+                .build();
+    }
+
+    public static Team createTeamEntityWithoutPlayers(String name, Long managerId, EuropeChampionsLeague league, Long budgetId) {
         return Team.builder()
-                .id(DEFAULT_TEAM_ID)
-                .name("Edmonton Oilers")
-                .budget(120.0f)
-                .manager(createManagerEntity())
-                .league(createLeagueEntity())
-                .players(null)
+                .name(name)
+                .managerId(managerId)
+                .league(league)
+                .budgetId(budgetId)
                 .build();
     }
 
     public static Manager createManagerEntity() {
         return Manager.builder()
-                .id(DEFAULT_MANAGER_ID)
                 .firstName("Jay")
                 .lastName("Woodcroft")
                 .userName("jaycoach")
                 .email("jay@oilers.com")
+                .password("test123")
                 .role(UserRole.MANAGER)
                 .build();
     }
 
     public static EuropeChampionsLeague createLeagueEntity() {
         return EuropeChampionsLeague.builder()
-                .id(DEFAULT_LEAGUE_ID)
                 .name("European Ice Hockey League")
                 .country("Europe")
                 .build();
@@ -92,7 +121,7 @@ public class TestDataFactory {
         return TeamSimpleResponseDto.builder()
                 .id(DEFAULT_TEAM_ID)
                 .name("Edmonton Oilers")
-                .budget(120.0f)
+                .budget(BigDecimal.valueOf(120.0))
                 .build();
     }
 }

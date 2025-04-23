@@ -1,10 +1,9 @@
 package cz.fi.muni.pa165.team.mappers;
 
-import cz.fi.muni.pa165.api.teamService.TeamDetailResponseDto;
-import cz.fi.muni.pa165.api.teamService.TeamDto;
-import cz.fi.muni.pa165.api.teamService.TeamWithLeagueAndManagerDto;
+import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.data.model.Team;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
+import cz.fi.muni.pa165.team.api.dto.TeamWithoutIdDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
@@ -27,9 +26,6 @@ public interface TeamMapper {
      * @param team the team entity
      * @return the corresponding TeamDto containing basic team info
      */
-    @Mapping(target = "team.id", source = "id")
-    @Mapping(target = "team.name", source = "name")
-    @Mapping(target = "team.budget", source = "budget")
     TeamDto toDto(Team team);
 
     /**
@@ -77,5 +73,32 @@ public interface TeamMapper {
      * @return the corresponding team entity
      */
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "league", ignore = true)
+    @Mapping(target = "managerId", ignore = true)
     Team toEntity(CreateTeamRequestDto dto);
+
+    /**
+     * Converts a {@link TeamWithoutIdDto} to a {@link Team} entity.
+     *
+     * @param dto the team without id DTO
+     * @return the corresponding team entity
+     */
+    Team toEntity(TeamWithoutIdDto dto);
+
+    /**
+     * Converts a {@link Team} entity to a {@link BaseTeamDto} DTO.
+     *
+     * @param team the team entity
+     * @return the corresponding BaseTeamDto
+     */
+    BaseTeamDto toBaseTeamDto(Team team);
+
+    /**
+     * Converts a {@link Team} entity to a {@link TeamSimpleResponseDto},
+     * containing only basic lightweight team information (id, name, budget).
+     *
+     * @param team the team entity
+     * @return the corresponding TeamSimpleResponseDto
+     */
+    TeamSimpleResponseDto toSimpleDto(Team team);
 }

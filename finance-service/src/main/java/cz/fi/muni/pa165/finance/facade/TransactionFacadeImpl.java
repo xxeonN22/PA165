@@ -1,15 +1,14 @@
 package cz.fi.muni.pa165.finance.facade;
 
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.mappers.TransactionMapper;
 import cz.fi.muni.pa165.finance.service.TransactionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -32,7 +31,7 @@ public class TransactionFacadeImpl implements TransactionFacade {
     }
 
     @Override
-    public TransactionDto findById(UUID id) {
+    public TransactionDto findById(Long id) {
         log.info("[TransactionFacade] - Finding transaction by ID: {}", id);
         return mapper.toDto(transactionService.findById(id));
     }
@@ -46,7 +45,7 @@ public class TransactionFacadeImpl implements TransactionFacade {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("[TransactionFacade] - Deleting transaction with ID: {}", id);
         transactionService.delete(id);
     }

@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -18,8 +17,8 @@ import java.util.UUID;
 public class ScheduleRequestDto {
 
     @NotNull(message = "League ID is required")
-    @Schema(description = "UUID of the league", example = "123e4567-e89b-12d3-a456-426614174000")
-    private UUID leagueId;
+    @Schema(description = "ID of the league", example = "1")
+    private Long leagueId;
 
     @Min(value = 1900, message = "Season year must be realistic")
     @Max(value = 2100, message = "Season year must be realistic")

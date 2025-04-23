@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+  <changeSet id="004" author="Samuel Tuka">
+    <comment>Create players table including metadata fields</comment>
+
+    <createTable tableName="players">
+      <column name="id" type="BIGINT" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+
+      <column name="first_name" type="VARCHAR(255)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="last_name" type="VARCHAR(255)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="market_value" type="DECIMAL(19,2)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="position" type="VARCHAR(50)">
+        <constraints nullable="false"/>
+      </column>
+      <column name="strength" type="INT">
+        <constraints nullable="false"/>
+      </column>
+
+      <column name="team_id" type="BIGINT">
+        <constraints nullable="true"/>
+      </column>
+
+      <column name="created_at" type="TIMESTAMP">
+        <constraints nullable="true"/>
+      </column>
+      <column name="edited_at" type="TIMESTAMP">
+        <constraints nullable="true"/>
+      </column>
+      <column name="deleted_at" type="TIMESTAMP">
+        <constraints nullable="true"/>
+      </column>
+    </createTable>
+  </changeSet>
+</databaseChangeLog>

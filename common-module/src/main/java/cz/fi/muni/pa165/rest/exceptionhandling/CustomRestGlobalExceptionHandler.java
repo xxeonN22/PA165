@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.rest.exceptionhandling;
 
 import cz.fi.muni.pa165.exceptions.AbstractBusinessException;
+import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +40,17 @@ public class CustomRestGlobalExceptionHandler {
         return buildError(HttpStatus.BAD_REQUEST, "Validation failed", path, fieldErrors);
     }
 
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<ApiError> handleFeignException(FeignException ex, HttpServletRequest request) {
+        String path = URL_PATH_HELPER.getRequestUri(request);
+        HttpStatus status = HttpStatus.resolve(ex.status());
+        if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
+
+        log.warn("[Feign] {} from downstream service at {}: {}", status, path, ex.getMessage());
+
+        return buildError(status, extractMessage(ex), path, null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnhandledExceptions(Exception ex, HttpServletRequest request) {
         String path = URL_PATH_HELPER.getRequestUri(request);
@@ -57,5 +69,14 @@ public class CustomRestGlobalExceptionHandler {
             ex = ex.getCause();
         }
         return ex;
+    }
+
+    private String extractMessage(FeignException ex) {
+        try {
+            String body = ex.contentUTF8();
+            return body != null && !body.isBlank() ? body : ex.getMessage();
+        } catch (Exception ignored) {
+            return ex.getMessage();
+        }
     }
 }

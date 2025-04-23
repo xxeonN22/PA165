@@ -1,26 +1,24 @@
 package cz.fi.muni.pa165.api.teamService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(name = "EuropeChampionsLeagueDto", description = "DTO representing a European hockey league")
-public class EuropeChampionsLeagueDto {
-
-    @NotNull(message = "League ID is required")
-    @Schema(description = "ID of the europe champions league", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+public class EuropeChampionsLeagueDto extends ReferenceEntityDto {
 
     @NotBlank(message = "League name is required")
     @Schema(description = "Name of the league", example = "Tipsport Extraliga")
@@ -34,4 +32,13 @@ public class EuropeChampionsLeagueDto {
     @NotNull(message = "List of teams must not be null")
     @Schema(description = "List of teams participating in this league (can be empty)")
     private List<TeamSimpleResponseDto> teams;
+
+    public boolean equals(Object o) {
+        if (!(o instanceof EuropeChampionsLeagueDto that)) return false;
+        return Objects.equals(getName(), that.getName()) && Objects.equals(getCountry(), that.getCountry());
+    }
+
+    public int hashCode() {
+        return Objects.hash(getName(), getCountry());
+    }
 }

@@ -1,25 +1,39 @@
 package cz.fi.muni.pa165.data.model;
 
+import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
-import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
+import java.util.Set;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
-@EqualsAndHashCode(of = "id")
-public class EuropeChampionsLeague implements Serializable {
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
+@Entity
+@Table(name = "europe_champions_leagues")
+public class EuropeChampionsLeague extends BaseEntity implements Serializable {
 
-    private UUID id;
-
+    @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(nullable = false)
     private String country;
 
-    private List<Team> teams;
+    @OneToMany(mappedBy = "league", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    private Set<Team> teams;
+
+    public boolean equals(Object o) {
+        if (!(o instanceof EuropeChampionsLeague that)) return false;
+        return Objects.equals(getName(), that.getName());
+    }
+
+    public int hashCode() {
+        return Objects.hashCode(getName());
+    }
 }

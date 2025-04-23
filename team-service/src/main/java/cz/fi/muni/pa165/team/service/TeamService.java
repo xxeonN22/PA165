@@ -3,9 +3,10 @@ package cz.fi.muni.pa165.team.service;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
 import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Service interface for handling core logic related to teams, players, managers, and leagues.
@@ -16,18 +17,19 @@ public interface TeamService {
      * Creates a new team.
      *
      * @param team the team entity to create
+     * @param leagueId the id of the league team should be part of
+     * @param initialBudgetAmount initial budget amount
      * @return the created team
      */
-    Team createTeam(Team team);
+    Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount);
 
     /**
      * Updates an existing team by ID.
      *
      * @param id          the ID of the team to update
-     * @param updatedTeam the updated team entity
      * @return the updated team
      */
-    Team updateTeam(UUID id, Team updatedTeam);
+    Team updateTeam(Long id, UpdateTeamRequestDto dto);
 
     /**
      * Finds a team by its ID.
@@ -35,7 +37,7 @@ public interface TeamService {
      * @param id the ID of the team
      * @return the found team
      */
-    Team findById(UUID id);
+    Team findById(Long id);
 
     /**
      * Retrieves all teams.
@@ -57,14 +59,14 @@ public interface TeamService {
      * @param leagueId the ID of the league
      * @return list of teams in the league
      */
-    List<Team> findByLeagueId(UUID leagueId);
+    List<Team> findByLeagueId(Long leagueId);
 
     /**
      * Deletes a team by ID.
      *
      * @param id the ID of the team to delete
      */
-    void deleteTeam(UUID id);
+    void deleteTeam(Long id);
 
     /**
      * Assigns a manager to a team.
@@ -72,14 +74,14 @@ public interface TeamService {
      * @param teamId    the ID of the team
      * @param managerId the ID of the manager to assign
      */
-    void assignManager(UUID teamId, UUID managerId);
+    void assignManager(Long teamId, Long managerId);
 
     /**
      * Removes the manager from a team.
      *
      * @param teamId the ID of the team
      */
-    void removeManager(UUID teamId);
+    void removeManager(Long teamId);
 
     /**
      * Assigns a player to a team.
@@ -87,7 +89,7 @@ public interface TeamService {
      * @param teamId   the ID of the team
      * @param playerId the ID of the player to assign
      */
-    void assignPlayer(UUID teamId, UUID playerId);
+    void assignPlayer(Long teamId, Long playerId);
 
     /**
      * Removes a player from a team.
@@ -95,7 +97,7 @@ public interface TeamService {
      * @param teamId   the ID of the team
      * @param playerId the ID of the player to remove
      */
-    void removePlayer(UUID teamId, UUID playerId);
+    void removePlayer(Long teamId, Long playerId);
 
     /**
      * Transfers a player from one team to another.
@@ -104,7 +106,7 @@ public interface TeamService {
      * @param toTeamId   the ID of the team the player is joining
      * @param playerId   the ID of the player to transfer
      */
-    void transferPlayer(UUID fromTeamId, UUID toTeamId, UUID playerId);
+    void transferPlayer(Long fromTeamId, Long toTeamId, Long playerId);
 
     /**
      * Retrieves the IDs of all players assigned to a team.
@@ -112,7 +114,7 @@ public interface TeamService {
      * @param teamId the ID of the team
      * @return list of player UUIDs
      */
-    List<UUID> getPlayerIdsFromTeam(UUID teamId);
+    List<Long> getPlayerIdsFromTeam(Long teamId);
 
     /**
      * Retrieves team roster along with player statistics.
@@ -120,7 +122,7 @@ public interface TeamService {
      * @param teamId the ID of the team
      * @return team roster with statistics
      */
-    TeamPlayersStatsResponseDto getTeamRosterWithStats(UUID teamId);
+    TeamPlayersStatsResponseDto getTeamRosterWithStats(Long teamId);
 
     /**
      * Assigns a team to a league.
@@ -128,14 +130,14 @@ public interface TeamService {
      * @param teamId   the ID of the team
      * @param leagueId the ID of the league
      */
-    void assignTeamToLeague(UUID teamId, UUID leagueId);
+    void assignTeamToLeague(Long teamId, Long leagueId);
 
     /**
      * Removes a team from its current league.
      *
      * @param teamId the ID of the team
      */
-    void removeTeamFromLeague(UUID teamId);
+    void removeTeamFromLeague(Long teamId);
 
     /**
      * Creates a new league.
@@ -152,14 +154,14 @@ public interface TeamService {
      * @param updatedLeague the updated league entity
      * @return the updated league
      */
-    EuropeChampionsLeague updateLeague(UUID id, EuropeChampionsLeague updatedLeague);
+    EuropeChampionsLeague updateLeague(Long id, EuropeChampionsLeague updatedLeague);
 
     /**
      * Deletes a league by its ID.
      *
      * @param id the ID of the league to delete
      */
-    void deleteLeague(UUID id);
+    void deleteLeague(Long id);
 
     /**
      * Finds a league by its ID.
@@ -167,7 +169,7 @@ public interface TeamService {
      * @param id the ID of the league
      * @return the found league
      */
-    EuropeChampionsLeague findLeagueById(UUID id);
+    EuropeChampionsLeague findLeagueById(Long id);
 
     /**
      * Retrieves all leagues.
@@ -175,4 +177,12 @@ public interface TeamService {
      * @return list of all leagues
      */
     List<EuropeChampionsLeague> findAllLeagues();
+
+    /**
+     * Retrieves multiple teams by their IDs.
+     *
+     * @param ids the list of team IDs
+     * @return the list of teams
+     */
+    List<Team> findByIds(List<Long> ids);
 }

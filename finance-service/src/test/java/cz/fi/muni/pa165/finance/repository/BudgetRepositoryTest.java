@@ -1,14 +1,15 @@
-package cz.fi.muni.pa165.finance.data.repository;
+package cz.fi.muni.pa165.finance.repository;
 
 import cz.fi.muni.pa165.finance.data.model.Budget;
+import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,17 +18,17 @@ class BudgetRepositoryTest {
 
     private BudgetRepository repository;
 
-    private UUID teamId;
+    private Long teamId;
     private Budget budget;
 
     @BeforeEach
     void setUp() {
         repository = new BudgetRepository();
-        teamId = UUID.randomUUID();
+        teamId = 100L;
         budget = Budget.builder()
-                .id(UUID.randomUUID())
+                .id(1L)
                 .teamId(teamId)
-                .amount(500000f)
+                .amount(BigDecimal.valueOf(500000))
                 .build();
         repository.save(budget);
     }
@@ -37,12 +38,12 @@ class BudgetRepositoryTest {
         Optional<Budget> found = repository.findByTeamId(teamId);
 
         assertThat(found).isPresent();
-        assertThat(found.get().getAmount()).isEqualTo(500000f);
+        assertThat(found.get().getAmount()).isEqualTo(BigDecimal.valueOf(500000));
     }
 
     @Test
     void findByTeamId_nonExistingTeamId_returnsEmpty() {
-        Optional<Budget> found = repository.findByTeamId(UUID.randomUUID());
+        Optional<Budget> found = repository.findByTeamId(999L);
 
         assertThat(found).isEmpty();
     }
@@ -57,7 +58,7 @@ class BudgetRepositoryTest {
 
     @Test
     void findById_nonExistingId_returnsEmpty() {
-        Optional<Budget> found = repository.findById(UUID.randomUUID());
+        Optional<Budget> found = repository.findById(999L);
 
         assertThat(found).isEmpty();
     }

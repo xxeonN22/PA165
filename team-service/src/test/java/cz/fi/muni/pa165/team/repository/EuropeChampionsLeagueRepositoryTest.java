@@ -5,25 +5,29 @@ import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DataJpaTest
 class EuropeChampionsLeagueRepositoryTest {
 
+    @Autowired
     private EuropeChampionsLeagueRepository leagueRepository;
+
+    private EuropeChampionsLeague league;
 
     @BeforeEach
     void setUp() {
-        leagueRepository = new EuropeChampionsLeagueRepository();
+        this.league = TestDataFactory.createLeague();
     }
 
     @Test
     void saveAndFindById_shouldReturnSavedLeague() {
-        EuropeChampionsLeague league = TestDataFactory.createLeague();
         leagueRepository.save(league);
 
         Optional<EuropeChampionsLeague> found = leagueRepository.findById(league.getId());
@@ -33,17 +37,15 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void findById_shouldReturnEmptyIfNotExists() {
-        Optional<EuropeChampionsLeague> result = leagueRepository.findById(UUID.randomUUID());
+        Long nonExistentId = 1000L;
+        Optional<EuropeChampionsLeague> result = leagueRepository.findById(nonExistentId);
         assertThat(result).isEmpty();
     }
 
     @Test
     void findAll_shouldReturnAllLeagues() {
         EuropeChampionsLeague league1 = TestDataFactory.createLeague();
-        EuropeChampionsLeague league2 = league1.toBuilder()
-                .id(UUID.randomUUID())
-                .name("Švajčiarska liga")
-                .build();
+        EuropeChampionsLeague league2 = league1.toBuilder().name("Švajčiarska liga").build();
 
         leagueRepository.save(league1);
         leagueRepository.save(league2);
@@ -55,10 +57,9 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void delete_shouldRemoveLeague() {
-        EuropeChampionsLeague league = TestDataFactory.createLeague();
         leagueRepository.save(league);
 
-        leagueRepository.delete(league.getId());
+        leagueRepository.deleteById(league.getId());
 
         assertThat(leagueRepository.findById(league.getId())).isEmpty();
     }

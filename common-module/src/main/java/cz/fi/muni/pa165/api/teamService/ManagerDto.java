@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.api.teamService;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import cz.fi.muni.pa165.data.enums.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -7,21 +8,18 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(name = "ManagerDto", description = "DTO representing a manager user (extends basic user info)")
-public class ManagerDto {
-
-    @NotNull(message = "Manager ID is required")
-    @Schema(description = "ID of the manager", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
-    private UUID id;
+public class ManagerDto extends ReferenceEntityDto {
 
     @NotBlank(message = "First name is required")
     @Schema(description = "First name of the manager", example = "Samuel")
@@ -46,4 +44,13 @@ public class ManagerDto {
     @Valid
     @Schema(description = "Team managed by this manager (nullable if not assigned yet)")
     private TeamSimpleResponseDto team;
+
+    public boolean equals(Object o) {
+        if (!(o instanceof ManagerDto that)) return false;
+        return Objects.equals(getEmail(), that.getEmail());
+    }
+
+    public int hashCode() {
+        return Objects.hashCode(getEmail());
+    }
 }

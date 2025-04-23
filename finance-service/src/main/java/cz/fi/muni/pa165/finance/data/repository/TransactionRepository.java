@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.data.repository;
 
-import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.data.model.Transaction;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -8,9 +8,9 @@ import java.util.*;
 @Repository
 public class TransactionRepository {
 
-    private final Map<UUID, Transaction> transactions = new HashMap<>();
+    private final Map<Long, Transaction> transactions = new HashMap<>();
 
-    public Optional<Transaction> findById(UUID id) {
+    public Optional<Transaction> findById(Long id) {
         return Optional.ofNullable(transactions.get(id));
     }
 
@@ -22,7 +22,7 @@ public class TransactionRepository {
         transactions.put(transaction.getId(), transaction);
     }
 
-    public void delete(UUID id) {
+    public void delete(Long id) {
         transactions.remove(id);
     }
 }

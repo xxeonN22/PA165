@@ -1,13 +1,12 @@
 package cz.fi.muni.pa165.finance.service;
 
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -21,15 +20,16 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public Transaction create(Transaction transaction) {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         transaction.setId(id);
+
         transactionRepository.save(transaction);
-        log.info("[TransactionService] Transaction created with ID: {}", id);
+        log.info("[TransactionService] Transaction created");
         return transaction;
     }
 
     @Override
-    public Transaction findById(UUID id) {
+    public Transaction findById(Long id) {
         log.info("[TransactionService] Finding transaction with ID: {}", id);
         return transactionRepository.findById(id)
                 .orElseThrow(() -> {
@@ -45,7 +45,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         if (transactionRepository.findById(id).isEmpty()) {
             log.warn("[TransactionService] Delete failed. Transaction with ID {} not found", id);
             throw new ResourceNotFoundException("Transaction with ID " + id + " not found.");

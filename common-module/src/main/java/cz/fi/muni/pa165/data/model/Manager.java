@@ -1,31 +1,21 @@
 package cz.fi.muni.pa165.data.model;
 
-import cz.fi.muni.pa165.data.enums.UserRole;
+import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
-import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
-@EqualsAndHashCode(of = "id")
-public class Manager implements Serializable {
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
+@Entity
+@DiscriminatorValue("MANAGER")
+public class Manager extends User implements Serializable {
 
-    private UUID id;
-
-    private String firstName;
-
-    private String lastName;
-
-    private String userName;
-
-    private String email;
-
-    private UserRole role;
-
-    private Team team;
+    @Column(name = "team_id")
+    private Long teamId;
 }

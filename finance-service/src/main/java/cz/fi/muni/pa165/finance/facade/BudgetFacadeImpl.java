@@ -1,9 +1,9 @@
 package cz.fi.muni.pa165.finance.facade;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetRequestDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.mappers.BudgetMapper;
 import cz.fi.muni.pa165.finance.service.BudgetService;
@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -33,20 +32,20 @@ public class BudgetFacadeImpl implements BudgetFacade {
     }
 
     @Override
-    public BudgetResponseDto update(UUID id, UpdateBudgetRequestDto dto) {
+    public BudgetResponseDto update(Long id, UpdateBudgetRequestDto dto) {
         log.info("[BudgetFacade] - Updating budget with ID: {}", id);
         Budget updated = budgetService.update(id, mapper.toEntity(dto));
         return mapper.toBudgetResponseDto(updated);
     }
 
     @Override
-    public BudgetResponseDto findById(UUID id) {
+    public BudgetResponseDto findById(Long id) {
         log.info("[BudgetFacade] - Finding budget by ID: {}", id);
         return mapper.toBudgetResponseDto(budgetService.findById(id));
     }
 
     @Override
-    public BudgetResponseDto findByTeamId(UUID teamId) {
+    public BudgetResponseDto findByTeamId(Long teamId) {
         log.info("[BudgetFacade] - Finding budget for team ID: {}", teamId);
         return mapper.toBudgetResponseDto(budgetService.findByTeamId(teamId));
     }
@@ -60,19 +59,19 @@ public class BudgetFacadeImpl implements BudgetFacade {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("[BudgetFacade] - Deleting budget with ID: {}", id);
         budgetService.delete(id);
     }
 
     @Override
-    public BudgetResponseDto deduct(UUID teamId, UpdateBudgetRequestDto dto) {
+    public BudgetResponseDto deduct(Long teamId, UpdateBudgetRequestDto dto) {
         log.info("[BudgetFacade] - Deducting {} from team {}", dto.getAmount(), teamId);
         return mapper.toBudgetResponseDto(budgetService.deduct(teamId, dto));
     }
 
     @Override
-    public BudgetResponseDto add(UUID teamId, UpdateBudgetRequestDto dto) {
+    public BudgetResponseDto add(Long teamId, UpdateBudgetRequestDto dto) {
         log.info("[BudgetFacade] - Adding {} to team {}", dto.getAmount(), teamId);
         return mapper.toBudgetResponseDto(budgetService.add(teamId, dto));
     }

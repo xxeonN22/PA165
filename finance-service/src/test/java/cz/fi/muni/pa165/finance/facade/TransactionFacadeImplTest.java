@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.finance.facade;
 
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.mappers.TransactionMapper;
 import cz.fi.muni.pa165.finance.service.TransactionService;
 import cz.fi.muni.pa165.finance.util.TransactionTestDataFactory;
@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -46,7 +45,7 @@ class TransactionFacadeImplTest {
 
     @Test
     void findById_existingId_returnsTransaction() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         Transaction transaction = TransactionTestDataFactory.createTransaction();
         TransactionDto dto = TransactionTestDataFactory.createTransactionDto();
 
@@ -73,7 +72,7 @@ class TransactionFacadeImplTest {
 
     @Test
     void delete_existingId_transactionDeleted() {
-        UUID id = UUID.randomUUID();
+        Long id = 2L;
 
         transactionFacade.delete(id);
 

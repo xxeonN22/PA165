@@ -6,8 +6,6 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.UUID;
-
 /**
  * Feign client for communication with the User Service.
  * Provides access to user-related operations via REST.
@@ -18,9 +16,9 @@ public interface UserServiceClient {
     /**
      * Retrieves user details by their unique ID.
      *
-     * @param userId the UUID of the user
+     * @param userId the ID of the user
      * @return an {@link ApiResponseDto} containing the user's data
      */
     @GetMapping("/users/{id}")
-    ApiResponseDto<UserResponseDto> getUserById(@PathVariable("id") UUID userId);
+    ApiResponseDto<UserResponseDto> getUserById(@PathVariable("id") Long userId);
 }

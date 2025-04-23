@@ -1,30 +1,54 @@
 package cz.fi.muni.pa165.game.data.model;
 
+import cz.fi.muni.pa165.data.model.BaseEntity;
+import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder(toBuilder = true)
-@ToString
-@EqualsAndHashCode(of = "id")
-public class Game {
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
+@Entity
+@Table(name = "games")
+public class Game extends BaseEntity implements Serializable {
 
-    private UUID id;
+    @Column(name = "league_id", nullable = false)
+    private Long leagueId;
 
-    private UUID leagueId;
-
+    @Column(name = "season_year", nullable = false)
     private int seasonYear;
 
-    private UUID firstTeamId;
+    @Column(name = "first_team_id", nullable = false)
+    private Long firstTeamId;
 
-    private UUID secondTeamId;
+    @Column(name = "second_team_id", nullable = false)
+    private Long secondTeamId;
 
+    @Column(nullable = false)
     private LocalDateTime date;
 
+    @Embedded
     private Result result;
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Game game)) return false;
+        return getSeasonYear() == game.getSeasonYear() &&
+                Objects.equals(getLeagueId(), game.getLeagueId()) &&
+                Objects.equals(getFirstTeamId(), game.getFirstTeamId()) &&
+                Objects.equals(getSecondTeamId(), game.getSecondTeamId()) &&
+                Objects.equals(getDate(), game.getDate());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getLeagueId(), getSeasonYear(), getFirstTeamId(), getSecondTeamId(), getDate());
+    }
 }

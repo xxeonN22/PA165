@@ -1,22 +1,20 @@
 package cz.fi.muni.pa165.game.api.dto;
 
+import cz.fi.muni.pa165.api.commonDto.ReferenceEntityDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder(toBuilder = true)
+@ToString(callSuper = true)
 @Schema(description = "Detailed response of a game with minimal nested info")
-public class GameDetailResponseDto {
-
-    @Schema(description = "Unique game identifier", example = "123e4567-e89b-12d3-a456-426614174000")
-    private UUID id;
+public class GameDetailResponseDto extends ReferenceEntityDto {
 
     @Schema(description = "Season year of the game", example = "2025")
     private int seasonYear;

@@ -18,10 +18,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -54,7 +54,7 @@ class GameServiceImplTest {
 
     @Test
     void findById_nonExistingGame_throwsException() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         when(gameRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> gameService.findById(id))
@@ -106,7 +106,7 @@ class GameServiceImplTest {
 
     @Test
     void delete_existingGame_deletesSuccessfully() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         when(gameRepository.existsById(id)).thenReturn(true);
 
         gameService.delete(id);
@@ -116,7 +116,7 @@ class GameServiceImplTest {
 
     @Test
     void delete_nonExistingGame_throwsException() {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         when(gameRepository.existsById(id)).thenReturn(false);
 
         assertThatThrownBy(() -> gameService.delete(id))
@@ -125,15 +125,15 @@ class GameServiceImplTest {
 
     @Test
     void generateSchedule_validLeague_generatesCorrectSchedule() {
-        UUID leagueId = TestDataFactory.LEAGUE_ID;
+        Long leagueId = TestDataFactory.LEAGUE_ID;
         int seasonYear = 2025;
 
         TeamWithLeagueAndManagerDto team1 = TeamWithLeagueAndManagerDto.builder()
-                .team(BaseTeamDto.builder().id(UUID.randomUUID()).name("Team A").budget(1_000_000f).build())
+                .team(BaseTeamDto.builder().id(1L).name("Team A").budget(BigDecimal.valueOf(1_000_000)).build())
                 .build();
 
         TeamWithLeagueAndManagerDto team2 = TeamWithLeagueAndManagerDto.builder()
-                .team(BaseTeamDto.builder().id(UUID.randomUUID()).name("Team B").budget(1_000_000f).build())
+                .team(BaseTeamDto.builder().id(2L).name("Team B").budget(BigDecimal.valueOf(1_000_000)).build())
                 .build();
 
         EuropeChampionsLeagueDto league = EuropeChampionsLeagueDto.builder()

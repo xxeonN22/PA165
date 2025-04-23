@@ -2,18 +2,16 @@ package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.Clock;
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -33,15 +31,16 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Override
     public Budget create(Budget budget) {
-        UUID id = UUID.randomUUID();
+        Long id = 1L;
         budget.setId(id);
+
         budgetRepository.save(budget);
-        log.info("[BudgetService] Budget created with ID: {}", id);
+        log.info("[BudgetService] Budget created");
         return budget;
     }
 
     @Override
-    public Budget update(UUID id, Budget updatedBudget) {
+    public Budget update(Long id, Budget updatedBudget) {
         if (budgetRepository.findById(id).isEmpty()) {
             log.warn("[BudgetService] Update failed. Budget with ID {} not found", id);
             throw new ResourceNotFoundException("Budget not found with ID: " + id);
@@ -53,7 +52,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget findById(UUID id) {
+    public Budget findById(Long id) {
         log.info("[BudgetService] Finding budget with ID: {}", id);
         return budgetRepository.findById(id)
                 .orElseThrow(() -> {
@@ -63,7 +62,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget findByTeamId(UUID teamId) {
+    public Budget findByTeamId(Long teamId) {
         log.info("[BudgetService] Finding budget for team ID: {}", teamId);
         return budgetRepository.findByTeamId(teamId)
                 .orElseThrow(() -> {
@@ -79,7 +78,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         if (budgetRepository.findById(id).isEmpty()) {
             log.warn("[BudgetService] Delete failed. Budget with ID {} not found", id);
             throw new ResourceNotFoundException("Budget with ID " + id + " not found.");
@@ -90,48 +89,44 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget deduct(UUID teamId, UpdateBudgetRequestDto dto) {
+    public Budget deduct(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        if (budget.getAmount() < amount) {
+        if (budget.getAmount().compareTo(amount) < 0) {
             throw new IllegalArgumentException("Insufficient funds for deduction.");
         }
 
-        budget.setAmount(budget.getAmount() - amount);
+        budget.setAmount(budget.getAmount().subtract(amount));
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(teamId)
                 .toTeamId(null)
                 .amount(amount)
                 .transferType(TransferType.TRANSFER_OUT)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         return budget;
     }
 
     @Override
-    public Budget add(UUID teamId, UpdateBudgetRequestDto dto) {
+    public Budget add(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
 
         Budget budget = findByTeamId(teamId);
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        budget.setAmount(budget.getAmount() + amount);
+        budget.setAmount(budget.getAmount().add(amount));
         budgetRepository.save(budget);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(null)
                 .toTeamId(teamId)
                 .amount(amount)
                 .transferType(TransferType.TRANSFER_IN)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         return budget;
@@ -144,25 +139,23 @@ public class BudgetServiceImpl implements BudgetService {
 
         Budget from = findByTeamId(dto.getFromTeamId());
         Budget to = findByTeamId(dto.getToTeamId());
-        float amount = dto.getAmount();
+        BigDecimal amount = dto.getAmount();
 
-        if (from.getAmount() < amount) {
+        if (from.getAmount().compareTo(amount) < 0) {
             throw new IllegalArgumentException("Insufficient funds in source team.");
         }
 
-        from.setAmount(from.getAmount() - amount);
-        to.setAmount(to.getAmount() + amount);
+        from.setAmount(from.getAmount().subtract(amount));
+        to.setAmount(to.getAmount().add(amount));
         budgetRepository.save(from);
         budgetRepository.save(to);
 
         transactionService.create(Transaction.builder()
-                .id(UUID.randomUUID())
                 .fromTeamId(dto.getFromTeamId())
                 .toTeamId(dto.getToTeamId())
                 .amount(amount)
                 .playerId(null)
                 .transferType(TransferType.TEAM_TRANSFER)
-                .timestamp(Instant.now(Clock.systemUTC()))
                 .build());
 
         log.info("[BudgetService] Transferred {} from team {} to team {}", amount, dto.getFromTeamId(), dto.getToTeamId());

@@ -5,9 +5,9 @@ import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
-import cz.fi.muni.pa165.finance.api.dto.BudgetRequestDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,7 +24,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Validated
@@ -56,7 +55,7 @@ public class BudgetController {
     @ApiModificationResponses
     @PutMapping("/{budgetId}")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> update(
-            @Parameter(description = "Budget ID") @PathVariable UUID budgetId,
+            @Parameter(description = "Budget ID") @PathVariable Long budgetId,
             @Valid @RequestBody UpdateBudgetRequestDto dto) {
         log.info("[BudgetController] Updating budget {}", budgetId);
         BudgetResponseDto response = budgetFacade.update(budgetId, dto);
@@ -68,7 +67,7 @@ public class BudgetController {
     @ApiDeleteResponses
     @DeleteMapping("/{budgetId}")
     public ResponseEntity<Void> delete(
-            @Parameter(description = "Budget ID") @PathVariable UUID budgetId) {
+            @Parameter(description = "Budget ID") @PathVariable Long budgetId) {
         log.info("[BudgetController] Deleting budget {}", budgetId);
         budgetFacade.delete(budgetId);
         return ResponseEntity.noContent().build();
@@ -80,7 +79,7 @@ public class BudgetController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{budgetId}")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> getById(
-            @Parameter(description = "Budget ID") @PathVariable UUID budgetId) {
+            @Parameter(description = "Budget ID") @PathVariable Long budgetId) {
         log.info("[BudgetController] Retrieving budget {}", budgetId);
         return ResponseEntity.ok(ApiResponseDto.ok("Budget retrieved", budgetFacade.findById(budgetId)));
     }
@@ -91,7 +90,7 @@ public class BudgetController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/team/{teamId}")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> getByTeamId(
-            @Parameter(description = "Team ID") @PathVariable UUID teamId) {
+            @Parameter(description = "Team ID") @PathVariable Long teamId) {
         log.info("[BudgetController] Retrieving budget for team {}", teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Budget retrieved", budgetFacade.findByTeamId(teamId)));
     }
@@ -112,7 +111,7 @@ public class BudgetController {
     @ApiModificationResponses
     @PostMapping("/{teamId}/deduct")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> deductFromBudget(
-            @Parameter(description = "Team ID") @PathVariable UUID teamId,
+            @Parameter(description = "Team ID") @PathVariable Long teamId,
             @Valid @RequestBody UpdateBudgetRequestDto dto) {
         log.info("[BudgetController] Deducting {} from team {}", dto.getAmount(), teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Amount deducted", budgetFacade.deduct(teamId, dto)));
@@ -126,7 +125,7 @@ public class BudgetController {
     })
     @PostMapping("/{teamId}/add")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> addToBudget(
-            @Parameter(description = "Team ID") @PathVariable UUID teamId,
+            @Parameter(description = "Team ID") @PathVariable Long teamId,
             @Valid @RequestBody UpdateBudgetRequestDto dto) {
         log.info("[BudgetController] Adding {} to team {}", dto.getAmount(), teamId);
         return ResponseEntity.ok(ApiResponseDto.ok("Amount added", budgetFacade.add(teamId, dto)));

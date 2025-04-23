@@ -21,7 +21,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -44,7 +43,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public Game findById(UUID id) {
+    public Game findById(Long id) {
         log.info("[GameService] : Finding game with ID: {}", id);
         return gameRepository.findById(id)
                 .orElseThrow(() -> {
@@ -81,7 +80,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public void updateGameResult(UUID gameId, Result result) {
+    public void updateGameResult(Long gameId, Result result) {
         log.info("[GameService] Updating result for game ID: {}", gameId);
 
         Game existing = gameRepository.findById(gameId)
@@ -98,7 +97,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("[GameService] Deleting game with ID: {}", id);
         if (!gameRepository.existsById(id)) {
             log.warn("[GameService] Game with ID {} not found for deletion", id);
@@ -110,18 +109,18 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public List<Game> findByTeamId(UUID teamId) {
+    public List<Game> findByTeamId(Long teamId) {
         log.info("[GameService] Finding games for team ID: {}", teamId);
         return gameRepository.findByTeamId(teamId);
     }
 
     @Override
-    public List<Game> findByLeagueAndSeason(UUID leagueId, int seasonYear) {
+    public List<Game> findByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findByLeagueIdAndSeasonYear(leagueId, seasonYear);
     }
 
     @Override
-    public ScheduleResponseDto generateSchedule(UUID leagueId, int seasonYear) {
+    public ScheduleResponseDto generateSchedule(Long leagueId, int seasonYear) {
         log.info("[GameService] Generating schedule for leagueId={} and seasonYear={}", leagueId, seasonYear);
 
         List<TeamWithLeagueAndManagerDto> teams = teamServiceClient.getTeamsByLeague(leagueId).getData();
@@ -136,11 +135,10 @@ public class GameServiceImpl implements GameService {
         List<Game> games = new ArrayList<>();
         for (int i = 0; i < teams.size(); i++) {
             for (int j = i + 1; j < teams.size(); j++) {
-                UUID teamA = teams.get(i).getTeam().getId();
-                UUID teamB = teams.get(j).getTeam().getId();
+                Long teamA = teams.get(i).getTeam().getId();
+                Long teamB = teams.get(j).getTeam().getId();
 
                 Game game = Game.builder()
-                        .id(UUID.randomUUID())
                         .leagueId(leagueId)
                         .seasonYear(seasonYear)
                         .firstTeamId(teamA)
@@ -166,7 +164,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public Game simulateMatch(UUID matchId) {
+    public Game simulateMatch(Long matchId) {
         log.info("[GameService] Simulating match with ID: {}", matchId);
 
         Game game = gameRepository.findById(matchId)
@@ -194,12 +192,12 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public List<Game> findUpcomingByLeagueAndSeason(UUID leagueId, int seasonYear) {
+    public List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findUpcomingByLeagueAndSeason(leagueId, seasonYear);
     }
 
     @Override
-    public List<Game> findUpcomingByLeagueSeasonAndTeam(UUID leagueId, int seasonYear, UUID teamId) {
+    public List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId) {
         return gameRepository.findUpcomingByLeagueSeasonAndTeam(leagueId, seasonYear, teamId);
     }
 

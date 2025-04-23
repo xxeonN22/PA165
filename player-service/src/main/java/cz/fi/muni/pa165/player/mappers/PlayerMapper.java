@@ -1,9 +1,11 @@
 package cz.fi.muni.pa165.player.mappers;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
+import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
 import cz.fi.muni.pa165.data.model.Player;
-import cz.fi.muni.pa165.player.api.dto.UpsertPlayerRequestDto;
+import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 /**
  * MapStruct mapper for converting between {@link Player} entities and their DTO representations.
@@ -26,5 +28,8 @@ public interface PlayerMapper {
      * @param player the player entity
      * @return the corresponding PlayerResponseDto
      */
+    @Mapping(target = "team.id", source = "teamId")
     PlayerResponseDto toDto(Player player);
+
+    PlayerShortDto toShortDto(Player player);
 }

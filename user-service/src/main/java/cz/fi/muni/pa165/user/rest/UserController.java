@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.user.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
+import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiLoginResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
@@ -21,8 +22,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
 
 @Slf4j
 @Validated
@@ -56,15 +55,9 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponseDto<UserLoginResponseDto>> login(@Valid @RequestBody UserLoginRequestDto dto) {
         log.info("[UserController] POST /users/login - Login attempt for email: {}", dto.getEmail());
-        if (userFacade.authenticate(dto)) {
-            log.info("[UserController] Login successful for user: {}", dto.getEmail());
-            UserLoginResponseDto response = new UserLoginResponseDto("Login successful", dto.getEmail());
-            return ResponseEntity.ok(ApiResponseDto.ok("Login successful", response));
-        } else {
-            log.warn("[UserController] Login failed for user: {}", dto.getEmail());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponseDto.fail("Invalid credentials", HttpStatus.UNAUTHORIZED.value()));
-        }
+        UserLoginResponseDto response = userFacade.authenticate(dto);
+        log.info("[UserController] Login successful for user: {}", response.getUserName());
+        return ResponseEntity.ok(ApiResponseDto.ok("Login successful", response));
     }
 
     @Operation(summary = "Get user by ID", tags = {"User Retrieval"})
@@ -73,7 +66,7 @@ public class UserController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{userId}")
     public ResponseEntity<ApiResponseDto<UserResponseDto>> getUser(
-            @Parameter(description = "User ID") @PathVariable UUID userId) {
+            @Parameter(description = "User ID") @PathVariable Long userId) {
         log.info("[UserController] GET /users/{} - Retrieving user", userId);
         UserResponseDto user = userFacade.getById(userId);
         log.debug("[UserController] User found: {}", user);
@@ -86,11 +79,25 @@ public class UserController {
     @ApiModificationResponses
     @PutMapping("/{userId}")
     public ResponseEntity<ApiResponseDto<UserResponseDto>> update(
-            @Parameter(description = "User ID") @PathVariable UUID userId,
+            @Parameter(description = "User ID") @PathVariable Long userId,
             @Valid @RequestBody UserUpdateRequestDto dto) {
         log.info("[UserController] PUT /users/{} - Attempting to update user", userId);
         UserResponseDto updated = userFacade.update(userId, dto);
         log.info("[UserController] User with ID {} successfully updated", userId);
         return ResponseEntity.ok(ApiResponseDto.ok("User updated", updated));
+    }
+
+    @Operation(summary = "Delete user by ID", tags = {"User Management"})
+    @ApiResponse(responseCode = "204", description = "User successfully deleted")
+    @ApiDeleteResponses
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> delete(
+            @Parameter(description = "User ID") @PathVariable Long userId) {
+        log.info("[UserController] DELETE /users/{} - Deleting user", userId);
+        userFacade.delete(userId);
+
+        log.info("[UserController] User with ID {} successfully deleted", userId);
+
+        return ResponseEntity.noContent().build();
     }
 }

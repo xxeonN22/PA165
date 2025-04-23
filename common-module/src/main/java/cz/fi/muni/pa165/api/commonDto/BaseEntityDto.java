@@ -2,21 +2,18 @@ package cz.fi.muni.pa165.api.commonDto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@ToString
+@SuperBuilder
+@ToString(callSuper = true)
 @Schema(name = "BaseEntityDto", description = "Base DTO containing common metadata")
-public class BaseEntityDto {
-
-    @Schema(description = "Unique identifier", example = "550e8400-e29b-41d4-a716-446655440000")
-    private UUID id;
+public class BaseEntityDto extends ReferenceEntityDto {
 
     @Schema(description = "Timestamp when the entity was created")
     private Instant createdAt;

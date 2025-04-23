@@ -1,12 +1,11 @@
 package cz.fi.muni.pa165.finance.facade;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetRequestDto;
-import cz.fi.muni.pa165.finance.api.dto.BudgetResponseDto;
-import cz.fi.muni.pa165.finance.api.dto.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
+import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Facade interface for managing team budgets.
@@ -29,7 +28,7 @@ public interface BudgetFacade {
      * @param dto the budget update request
      * @return the updated budget
      */
-    BudgetResponseDto update(UUID id, UpdateBudgetRequestDto dto);
+    BudgetResponseDto update(Long id, UpdateBudgetRequestDto dto);
 
     /**
      * Retrieves a budget by its unique ID.
@@ -37,15 +36,15 @@ public interface BudgetFacade {
      * @param id the ID of the budget
      * @return the corresponding budget
      */
-    BudgetResponseDto findById(UUID id);
+    BudgetResponseDto findById(Long id);
 
     /**
      * Retrieves a budget by the associated team ID.
      *
-     * @param teamId the UUID of the team
+     * @param teamId the ID of the team
      * @return the budget assigned to the team
      */
-    BudgetResponseDto findByTeamId(UUID teamId);
+    BudgetResponseDto findByTeamId(Long teamId);
 
     /**
      * Retrieves all budgets.
@@ -59,7 +58,7 @@ public interface BudgetFacade {
      *
      * @param id the ID of the budget to delete
      */
-    void delete(UUID id);
+    void delete(Long id);
 
     /**
      * Deducts funds from the team's budget.
@@ -68,7 +67,7 @@ public interface BudgetFacade {
      * @param dto    the update request specifying the amount to deduct
      * @return the updated budget after deduction
      */
-    BudgetResponseDto deduct(UUID teamId, UpdateBudgetRequestDto dto);
+    BudgetResponseDto deduct(Long teamId, UpdateBudgetRequestDto dto);
 
     /**
      * Adds funds to the team's budget.
@@ -77,7 +76,7 @@ public interface BudgetFacade {
      * @param dto    the update request specifying the amount to add
      * @return the updated budget after addition
      */
-    BudgetResponseDto add(UUID teamId, UpdateBudgetRequestDto dto);
+    BudgetResponseDto add(Long teamId, UpdateBudgetRequestDto dto);
 
     /**
      * Transfers funds between two team budgets.

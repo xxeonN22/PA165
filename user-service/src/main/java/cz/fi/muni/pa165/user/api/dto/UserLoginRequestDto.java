@@ -11,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "UserLoginDto", description = "Login request containing user credentials")
+@Schema(name = "UserLoginRequestDto", description = "Login request containing user credentials")
 public class UserLoginRequestDto {
 
     @Email(message = "Not valid email format")

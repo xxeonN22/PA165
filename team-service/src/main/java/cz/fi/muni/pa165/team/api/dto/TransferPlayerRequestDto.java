@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -17,13 +16,13 @@ public class TransferPlayerRequestDto {
 
     @NotNull
     @Schema(description = "Team from which the player is being transferred")
-    private UUID fromTeamId;
+    private Long fromTeamId;
 
     @NotNull
     @Schema(description = "Target team for the transfer")
-    private UUID toTeamId;
+    private Long toTeamId;
 
     @NotNull
     @Schema(description = "ID of the player being transferred")
-    private UUID playerId;
+    private Long playerId;
 }

@@ -1,39 +1,39 @@
 package cz.fi.muni.pa165.player.data.repository;
 
 import cz.fi.muni.pa165.data.model.Player;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+/**
+ * Repository interface for managing {@link Player} entities.
+ * Provides methods for common database operations.
+ */
 @Repository
-public class PlayerRepository {
+public interface PlayerRepository extends JpaRepository<Player, Long> {
 
-    private final Map<UUID, Player> players = new HashMap<>();
+    /**
+     * Retrieves all players assigned to a specific team.
+     *
+     * @param teamId the ID of the team
+     * @return a list of players belonging to the specified team
+     */
+    List<Player> findByTeamId(@NonNull Long teamId);
 
-    public Optional<Player> findById(UUID id) {
-        return Optional.ofNullable(players.get(id));
-    }
+    /**
+     * Checks whether a player with the given ID exists.
+     *
+     * @param id the ID of the player
+     * @return {@code true} if a player with the specified ID exists, {@code false} otherwise
+     */
+    boolean existsById(@NonNull Long id);
 
-    public List<Player> findAll() {
-        return new ArrayList<>(players.values());
-    }
-
-    public void save(Player player) {
-        players.put(player.getId(), player);
-    }
-
-    public void delete(UUID id) {
-        players.remove(id);
-    }
-
-    public List<Player> findByTeamId(UUID teamId) {
-        return players.values().stream()
-                .filter(player -> player.getTeam() != null && player.getTeam().getId().equals(teamId))
-                .toList();
-    }
-
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public boolean existsById(UUID id) {
-        return players.containsKey(id);
-    }
+    /**
+     * Retrieves all players who are not assigned to any team (free agents).
+     *
+     * @return a list of free agent players (players without a team)
+     */
+    List<Player> findByTeamIdIsNull();
 }

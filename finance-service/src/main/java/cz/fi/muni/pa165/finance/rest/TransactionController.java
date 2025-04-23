@@ -21,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Validated
@@ -54,7 +53,7 @@ public class TransactionController {
     @ApiDeleteResponses
     @DeleteMapping("/{transactionId}")
     public ResponseEntity<Void> delete(
-            @Parameter(description = "Transaction ID", required = true) @PathVariable UUID transactionId) {
+            @Parameter(description = "Transaction ID", required = true) @PathVariable Long transactionId) {
         log.info("[TransactionController] Deleting transaction with ID: {}", transactionId);
         transactionFacade.delete(transactionId);
         return ResponseEntity.noContent().build();
@@ -66,7 +65,7 @@ public class TransactionController {
     @ApiReadOnlyStandardResponses
     @GetMapping("/{transactionId}")
     public ResponseEntity<ApiResponseDto<TransactionDto>> getById(
-            @Parameter(description = "Transaction ID", required = true) @PathVariable UUID transactionId) {
+            @Parameter(description = "Transaction ID", required = true) @PathVariable Long transactionId) {
         log.info("[TransactionController] Retrieving transaction with ID: {}", transactionId);
         TransactionDto response = transactionFacade.findById(transactionId);
         return ResponseEntity.ok(ApiResponseDto.ok("Transaction retrieved", response));

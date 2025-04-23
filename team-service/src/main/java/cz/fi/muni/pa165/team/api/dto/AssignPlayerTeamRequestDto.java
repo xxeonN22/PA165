@@ -1,12 +1,11 @@
 package cz.fi.muni.pa165.team.api.dto;
 
-
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
-import java.util.UUID;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -27,7 +26,7 @@ public class AssignPlayerTeamRequestDto {
 
     @PositiveOrZero
     @Schema(description = "Market value in millions", example = "9.5")
-    private float marketValue;
+    private BigDecimal marketValue;
 
     @NotNull
     @Schema(description = "Player position")
@@ -39,5 +38,5 @@ public class AssignPlayerTeamRequestDto {
     private int strength;
 
     @Schema(description = "Team ID", example = "42")
-    private UUID teamId;
+    private Long teamId;
 }
