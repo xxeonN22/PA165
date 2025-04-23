@@ -2,8 +2,9 @@ package cz.fi.muni.pa165.game.data.repository;
 
 import cz.fi.muni.pa165.game.data.model.Game;
 import cz.fi.muni.pa165.game.util.TestDataFactory;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -11,19 +12,17 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DataJpaTest
 class GameRepositoryTest {
 
+    @Autowired
     private GameRepository gameRepository;
-
-    @BeforeEach
-    void setUp() {
-        gameRepository = new GameRepository();
-    }
 
     @Test
     void saveAndFindById_shouldReturnGame() {
         Game game = TestDataFactory.createGame();
         gameRepository.save(game);
+
 
         Optional<Game> found = gameRepository.findById(game.getId());
         assertThat(found).isPresent().contains(game);
