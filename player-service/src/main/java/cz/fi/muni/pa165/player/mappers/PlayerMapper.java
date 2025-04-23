@@ -9,9 +9,8 @@ import org.mapstruct.Mapping;
 
 /**
  * MapStruct mapper for converting between {@link Player} entities and their DTO representations.
- * Uses {@link TeamSimpleResponseMapper} for nested team mappings.
  */
-@Mapper(componentModel = "spring", uses = { TeamSimpleResponseMapper.class })
+@Mapper(componentModel = "spring")
 public interface PlayerMapper {
 
     /**

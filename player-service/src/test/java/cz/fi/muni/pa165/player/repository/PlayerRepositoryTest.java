@@ -1,8 +1,6 @@
 package cz.fi.muni.pa165.player.repository;
 
-import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.player.data.Player;
-import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.player.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,12 +21,10 @@ class PlayerRepositoryTest {
 
     private final Long nonExistentId = 123L;
     private final Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
-    private EuropeChampionsLeague league;
     private Player player;
 
     @BeforeEach
     void setUp() {
-        this.league = TestDataFactory.createLeagueEntity();
         this.player = TestDataFactory.createPlayerEntity();
     }
 
@@ -89,29 +85,5 @@ class PlayerRepositoryTest {
     @Test
     void existsById_nonExistingPlayer_returnsFalse() {
         assertThat(playerRepository.existsById(nonExistentId)).isFalse();
-    }
-
-    @Test
-    void findByTeamId_teamHasPlayers_returnsPlayerList() {
-
-
-        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", 100L, league, budgetId);
-
-        Player player = TestDataFactory.createPlayerEntity().toBuilder().teamId(team.getId()).build();
-        playerRepository.save(player);
-
-        List<Player> players = playerRepository.findByTeamId(team.getId());
-
-        assertThat(players).hasSize(1);
-        assertThat(players.get(0)).isEqualTo(player);
-    }
-
-    @Test
-    void findByTeamId_teamHasNoPlayers_returnsEmptyList() {
-        Team team = TestDataFactory.createTeamEntityWithoutPlayers("Edmonton Oilers", 100L, league, budgetId);
-
-        List<Player> players = playerRepository.findByTeamId(team.getId());
-
-        assertThat(players).isEmpty();
     }
 }
