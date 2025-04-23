@@ -165,7 +165,7 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("User is not a manager.");
         }
 
-        if (teamRepository.findAll().stream().map(Team::getManagerId).anyMatch(managerId::equals)) {
+        if (findAll().stream().map(Team::getManagerId).anyMatch(managerId::equals)) {
             log.warn("[TeamService] : Manager {} is already assigned to another team", managerId);
             throw new ConflictException("Manager is already assigned to another team.");
         }
