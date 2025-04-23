@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.exceptions.UnauthorizedException;
+import cz.fi.muni.pa165.rest.exceptionhandling.CustomRestGlobalExceptionHandler;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
@@ -15,7 +16,9 @@ import cz.fi.muni.pa165.user.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -31,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class})
+@Import(CustomRestGlobalExceptionHandler.class)
 class UserControllerWebMvcTest {
 
     @Autowired
