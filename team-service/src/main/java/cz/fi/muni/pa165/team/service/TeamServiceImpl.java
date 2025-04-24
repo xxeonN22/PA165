@@ -1,8 +1,5 @@
 package cz.fi.muni.pa165.team.service;
 
-import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
-import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
-import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
@@ -17,7 +14,6 @@ import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
-import cz.fi.muni.pa165.team.mappers.ManagerMapper;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +40,8 @@ public class TeamServiceImpl implements TeamService {
     @Autowired
     public TeamServiceImpl(TeamRepository teamRepository,
                            EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerServiceClient playerService, UserServiceClient userService, FinanceServiceClient financeService, PlayerMapper playerMapper) {
+                           PlayerServiceClient playerService, UserServiceClient userService, 
+                           FinanceServiceClient financeService, PlayerMapper playerMapper) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
         this.playerService = playerService;
@@ -54,7 +51,7 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Transactional
-    public Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount) {
+    public Team createTeam(Team team, Long leagueId) {
         log.info("[TeamService] : Creating team {}", team.getName());
 
         if (leagueId != null) {
@@ -68,21 +65,18 @@ public class TeamServiceImpl implements TeamService {
         }
 
         Team saved = teamRepository.save(team);
-        log.info("[TeamService] : Team '{}' temporarily saved with ID = {}", saved.getName(), saved.getId());
-
-        BudgetRequestDto budgetRequest = BudgetRequestDto.builder()
-                .teamId(saved.getId())
-                .amount(initialBudgetAmount)
-                .build();
-
-        ApiResponseDto<BudgetResponseDto> response = financeService.create(budgetRequest);
-        Long budgetId = response.getData().getBudgetId();
-
-        saved.setBudgetId(budgetId);
-
-        log.info("[TeamService] : Team '{}' updated with budgetId {}", saved.getName(), budgetId);
-
+        log.info("[TeamService] : Team '{}' saved with ID = {}", saved.getName(), saved.getId());
         return saved;
+    }
+
+    @Override
+    @Transactional
+    public Team assignBudget(Long teamId, Long budgetId) {
+        Team team = findById(teamId);
+        team.setBudgetId(budgetId);
+        teamRepository.save(team);
+        log.info("[TeamService] : Budget with ID {} assigned to team {}", budgetId, teamId);
+        return team;
     }
 
     @Override

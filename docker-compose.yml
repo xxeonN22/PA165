@@ -10,6 +10,7 @@ services:
       - "8081:8081"
     depends_on:
       - team-service-db
+      - artemis
 
   team-service-db:
     image: postgres:latest
@@ -76,6 +77,7 @@ services:
       - "8086:8086"
     depends_on:
       - finance-service-db
+      - artemis
 
   finance-service-db:
     image: postgres:latest
@@ -110,6 +112,25 @@ services:
       - "5437:5432"
     volumes:
       - user_service_data:/var/lib/postgresql/data
+      
+  artemis:
+    image: apache/activemq-artemis:latest
+    container_name: artemis
+    ports:
+      - "8161:8161" # Web Console
+      - "61616:61616" # Core Protocol
+      - "5672:5672" # AMQP
+      - "61613:61613" # STOMP
+    environment:
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+      ARTEMIS_PERF_JOURNAL: AUTO
+      ARTEMIS_MIN_MEMORY: 512M
+      ARTEMIS_MAX_MEMORY: 1G
+      ENABLE_JMX_EXPORTER: "true"
+    volumes:
+      - artemis_data:/var/lib/artemis/data
+      - artemis_etc:/var/lib/artemis/etc
 
 volumes:
   team_service_data:
@@ -117,3 +138,5 @@ volumes:
   game_service_data:
   finance_service_data:
   user_service_data:
+  artemis_data:
+  artemis_etc:

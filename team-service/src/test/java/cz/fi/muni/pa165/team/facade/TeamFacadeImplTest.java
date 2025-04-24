@@ -93,7 +93,7 @@ class TeamFacadeImplTest {
         when(financeService.getByTeamId(DEFAULT_TEAM_ID))
                 .thenReturn(ApiResponseDto.ok("ok", budgetResponseDto));
 
-        when(teamService.createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount())))
+        when(teamService.createTeam(any(Team.class), eq(requestDto.getLeagueId())))
                 .thenReturn(team);
 
         when(teamMapper.toBaseTeamDto(team)).thenReturn(expectedDto);
@@ -102,7 +102,7 @@ class TeamFacadeImplTest {
 
         assertThat(result).usingRecursiveComparison().isEqualTo(expectedDto);
 
-        verify(teamService).createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount()));
+        verify(teamService).createTeam(any(Team.class), eq(requestDto.getLeagueId()));
         verify(teamMapper).toBaseTeamDto(team);
     }
 

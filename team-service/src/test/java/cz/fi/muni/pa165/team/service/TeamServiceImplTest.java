@@ -92,7 +92,7 @@ class TeamServiceImplTest {
         });
         when(financeService.create(any(BudgetRequestDto.class))).thenReturn(responseDto);
 
-        Team result = teamService.createTeam(team, leagueId, budgetAmount);
+        Team result = teamService.createTeam(team, leagueId);
 
         assertThat(result.getId()).isEqualTo(teamId);
         assertThat(result.getBudgetId()).isEqualTo(budgetId);
@@ -112,7 +112,7 @@ class TeamServiceImplTest {
         when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
         when(teamRepository.existsByNameInLeagueAndActive(duplicate.getName(), leagueId)).thenReturn(true);
 
-        assertThatThrownBy(() -> teamService.createTeam(duplicate, leagueId, TestDataFactory.DEFAULT_BUDGET))
+        assertThatThrownBy(() -> teamService.createTeam(duplicate, leagueId))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists in this league");
     }

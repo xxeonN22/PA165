@@ -160,4 +160,9 @@ public class BudgetServiceImpl implements BudgetService {
 
         log.info("[BudgetService] Transferred {} from team {} to team {}", amount, dto.getFromTeamId(), dto.getToTeamId());
     }
+
+    @Override
+    public boolean teamHasBudget(Long teamId) {
+        return budgetRepository.findByTeamId(teamId).isPresent();
+    }
 }

@@ -83,4 +83,11 @@ public interface BudgetService {
      * @param dto the transfer request including source, target, and amount
      */
     void transferFunds(TransferFundsDto dto);
+
+    /**
+     * Checks if team has assigned budget.
+     * @param teamId the ID of the team
+     * @return true if team has assigned budget.
+     */
+    boolean teamHasBudget(Long teamId);
 }
