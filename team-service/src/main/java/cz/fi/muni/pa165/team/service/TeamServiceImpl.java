@@ -10,9 +10,8 @@ import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.data.model.Manager;
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
@@ -40,19 +39,17 @@ public class TeamServiceImpl implements TeamService {
     private final PlayerServiceClient playerService;
     private final UserServiceClient userService;
     private final FinanceServiceClient financeService;
-    private final ManagerMapper managerMapper;
     private final PlayerMapper playerMapper;
 
     @Autowired
     public TeamServiceImpl(TeamRepository teamRepository,
                            EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerServiceClient playerService, UserServiceClient userService, FinanceServiceClient financeService, ManagerMapper managerMapper, PlayerMapper playerMapper) {
+                           PlayerServiceClient playerService, UserServiceClient userService, FinanceServiceClient financeService, PlayerMapper playerMapper) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
         this.playerService = playerService;
         this.userService = userService;
         this.financeService = financeService;
-        this.managerMapper = managerMapper;
         this.playerMapper = playerMapper;
     }
 
@@ -168,11 +165,9 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("User is not a manager.");
         }
 
-        Manager manager = managerMapper.toEntity(userDto);
-
-        if (manager.getTeamId() != null) {
-            log.warn("[TeamService] : Manager is already assigned to another team");
-            throw new ConflictException("Manager is already assigned to another team");
+        if (findAll().stream().map(Team::getManagerId).anyMatch(managerId::equals)) {
+            log.warn("[TeamService] : Manager {} is already assigned to another team", managerId);
+            throw new ConflictException("Manager is already assigned to another team.");
         }
 
         team.setManagerId(managerId);

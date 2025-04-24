@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.finance.facade;
 
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
-import cz.fi.muni.pa165.data.model.Transaction;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.mappers.TransactionMapper;
 import cz.fi.muni.pa165.finance.service.TransactionService;

@@ -104,7 +104,7 @@ public class GameServiceImpl implements GameService {
             throw new ResourceNotFoundException("Game with ID " + id + " not found.");
         }
 
-        gameRepository.delete(id);
+        gameRepository.deleteById(id);
         log.info("[GameService] Game with ID {} deleted successfully", id);
     }
 

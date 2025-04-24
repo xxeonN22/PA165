@@ -6,7 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @Slf4j
-@SpringBootApplication(scanBasePackages = {
+@SpringBootApplication(
+        scanBasePackages = {
         "cz.fi.muni.pa165.game",
         "cz.fi.muni.pa165.rest"
 })

@@ -1,12 +1,12 @@
 package cz.fi.muni.pa165.user.facade;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
-import cz.fi.muni.pa165.data.model.Manager;
+import cz.fi.muni.pa165.user.data.Manager;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
-import cz.fi.muni.pa165.data.model.User;
+import cz.fi.muni.pa165.user.data.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
 import cz.fi.muni.pa165.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;

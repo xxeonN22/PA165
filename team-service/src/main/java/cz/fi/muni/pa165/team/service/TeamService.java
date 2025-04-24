@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.team.service;
 
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.data.model.EuropeChampionsLeague;
-import cz.fi.muni.pa165.data.model.Team;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
 import java.math.BigDecimal;

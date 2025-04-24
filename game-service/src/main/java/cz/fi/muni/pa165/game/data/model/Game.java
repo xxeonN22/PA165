@@ -4,6 +4,9 @@ import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.Where;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -17,6 +20,8 @@ import java.util.Objects;
 @ToString(callSuper = true)
 @Entity
 @Table(name = "games")
+@SQLDelete(sql = "UPDATE games SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Game extends BaseEntity implements Serializable {
 
     @Column(name = "league_id", nullable = false)

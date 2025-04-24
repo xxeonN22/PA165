@@ -4,6 +4,6 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-  <include file="db/changelog/common-changelog.xml"/>
+  <include file="db/changelog/changesets/001_create_player_table.xml"/>
 
 </databaseChangeLog>

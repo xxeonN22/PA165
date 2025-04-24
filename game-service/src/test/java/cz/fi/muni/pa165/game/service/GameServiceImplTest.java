@@ -111,7 +111,7 @@ class GameServiceImplTest {
 
         gameService.delete(id);
 
-        verify(gameRepository).delete(id);
+        verify(gameRepository).deleteById(id);
     }
 
     @Test

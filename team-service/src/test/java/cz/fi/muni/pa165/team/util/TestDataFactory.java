@@ -6,8 +6,9 @@ import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
 import cz.fi.muni.pa165.data.enums.UserRole;
-import cz.fi.muni.pa165.data.model.*;
 import cz.fi.muni.pa165.team.api.dto.*;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -36,23 +37,23 @@ public class TestDataFactory {
     public static final BigDecimal DEFAULT_MARKET_VALUE = BigDecimal.valueOf(1_500_000);
     public static final int DEFAULT_STRENGTH = 85;
 
-    public static Manager createManager() {
-        return Manager.builder()
-                .firstName(DEFAULT_FIRST_NAME)
-                .lastName(DEFAULT_LAST_NAME)
-                .userName(DEFAULT_USERNAME)
-                .email(DEFAULT_EMAIL)
-                .password(DEFAULT_PASSWORD)
-                .role(UserRole.MANAGER)
-                .build();
-    }
-
-    public static Manager createAssignedManager(Long teamId) {
-        return createManager().toBuilder()
-                .id(DEFAULT_MANAGER_ID)
-                .teamId(teamId)
-                .build();
-    }
+//    public static Manager createManager() {
+//        return Manager.builder()
+//                .firstName(DEFAULT_FIRST_NAME)
+//                .lastName(DEFAULT_LAST_NAME)
+//                .userName(DEFAULT_USERNAME)
+//                .email(DEFAULT_EMAIL)
+//                .password(DEFAULT_PASSWORD)
+//                .role(UserRole.MANAGER)
+//                .build();
+//    }
+//
+//    public static Manager createAssignedManager(Long teamId) {
+//        return createManager().toBuilder()
+//                .id(DEFAULT_MANAGER_ID)
+//                .teamId(teamId)
+//                .build();
+//    }
 
     public static UserResponseDto createUserResponseDto(Long id) {
         return UserResponseDto.builder()

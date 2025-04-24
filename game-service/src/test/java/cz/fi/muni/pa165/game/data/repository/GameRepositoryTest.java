@@ -2,8 +2,9 @@ package cz.fi.muni.pa165.game.data.repository;
 
 import cz.fi.muni.pa165.game.data.model.Game;
 import cz.fi.muni.pa165.game.util.TestDataFactory;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -11,19 +12,17 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DataJpaTest
 class GameRepositoryTest {
 
+    @Autowired
     private GameRepository gameRepository;
-
-    @BeforeEach
-    void setUp() {
-        gameRepository = new GameRepository();
-    }
 
     @Test
     void saveAndFindById_shouldReturnGame() {
         Game game = TestDataFactory.createGame();
         gameRepository.save(game);
+
 
         Optional<Game> found = gameRepository.findById(game.getId());
         assertThat(found).isPresent().contains(game);
@@ -33,7 +32,6 @@ class GameRepositoryTest {
     void findAll_shouldReturnAllGames() {
         Game game1 = TestDataFactory.createGame();
         Game game2 = TestDataFactory.createGame().toBuilder()
-                .id(100L)
                 .build();
 
         gameRepository.save(game1);
@@ -44,11 +42,11 @@ class GameRepositoryTest {
     }
 
     @Test
-    void delete_shouldRemoveGame() {
+    void delete_ById_shouldRemoveGame() {
         Game game = TestDataFactory.createGame();
         gameRepository.save(game);
 
-        gameRepository.delete(game.getId());
+        gameRepository.deleteById(game.getId());
 
         assertThat(gameRepository.findById(game.getId())).isNotPresent();
     }
@@ -84,7 +82,6 @@ class GameRepositoryTest {
     void findUpcomingByLeagueAndSeason_shouldReturnFutureGamesOnly() {
         Game futureGame = TestDataFactory.createGame();
         Game pastGame = futureGame.toBuilder()
-                .id(100L)
                 .date(LocalDateTime.now().minusDays(3))
                 .build();
 
@@ -99,7 +96,6 @@ class GameRepositoryTest {
     void findUpcomingByLeagueSeasonAndTeam_shouldFilterCorrectly() {
         Game futureGame = TestDataFactory.createGame();
         Game otherGame = futureGame.toBuilder()
-                .id(100L)
                 .firstTeamId(2L)
                 .build();
 

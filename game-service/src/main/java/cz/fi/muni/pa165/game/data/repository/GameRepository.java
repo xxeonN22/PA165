@@ -1,66 +1,27 @@
 package cz.fi.muni.pa165.game.data.repository;
 
 import cz.fi.muni.pa165.game.data.model.Game;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Repository
-public class GameRepository {
+public interface GameRepository extends JpaRepository<Game, Long> {
 
-    private final Map<Long, Game> games = new HashMap<>();
+    @Query("SELECT g FROM Game g WHERE g.firstTeamId = :teamId OR g.secondTeamId = :teamId")
+    List<Game> findByTeamId(@Param("teamId") Long teamId);
 
-    public Optional<Game> findById(Long id) {
-        return Optional.ofNullable(games.get(id));
-    }
+    List<Game> findByLeagueIdAndSeasonYear(Long leagueId, int seasonYear);
 
-    public List<Game> findAll() {
-        return new ArrayList<>(games.values());
-    }
+    @Query("SELECT g FROM Game g WHERE g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
+            "AND g.date > CURRENT_DATE ")
+    List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear);
 
-    public void save(Game game) {
-        games.put(game.getId(), game);
-    }
-
-    public void delete(Long id) {
-        games.remove(id);
-    }
-
-    public boolean existsById(Long id) {
-        return games.containsKey(id);
-    }
-
-    public List<Game> findByTeamId(Long teamId) {
-        return games.values().stream()
-                .filter(game ->
-                        game.getFirstTeamId().equals(teamId) ||
-                                game.getSecondTeamId().equals(teamId))
-                .toList();
-    }
-
-    public List<Game> findByLeagueIdAndSeasonYear(Long leagueId, int seasonYear) {
-        return games.values().stream()
-                .filter(game -> leagueId.equals(game.getLeagueId()) && game.getSeasonYear() == seasonYear)
-                .toList();
-    }
-
-    public List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear) {
-        return games.values().stream()
-                .filter(game ->
-                        leagueId.equals(game.getLeagueId()) &&
-                                game.getSeasonYear() == seasonYear &&
-                                game.getDate().isAfter(LocalDateTime.now()))
-                .toList();
-    }
-
-    public List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId) {
-        return games.values().stream()
-                .filter(game ->
-                        leagueId.equals(game.getLeagueId()) &&
-                                game.getSeasonYear() == seasonYear &&
-                                game.getDate().isAfter(LocalDateTime.now()) &&
-                                (game.getFirstTeamId().equals(teamId) || game.getSecondTeamId().equals(teamId)))
-                .toList();
-    }
+    @Query("SELECT g FROM Game g WHERE g.leagueId = :leagueId AND g.seasonYear = :seasonYear " +
+            "AND g.date > CURRENT_DATE AND (g.firstTeamId = :teamId OR g.secondTeamId = :teamId)")
+    List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId);
 }

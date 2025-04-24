@@ -2,16 +2,15 @@ package cz.fi.muni.pa165.player.mappers;
 
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
-import cz.fi.muni.pa165.data.model.Player;
+import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 /**
  * MapStruct mapper for converting between {@link Player} entities and their DTO representations.
- * Uses {@link TeamSimpleResponseMapper} for nested team mappings.
  */
-@Mapper(componentModel = "spring", uses = { TeamSimpleResponseMapper.class })
+@Mapper(componentModel = "spring")
 public interface PlayerMapper {
 
     /**

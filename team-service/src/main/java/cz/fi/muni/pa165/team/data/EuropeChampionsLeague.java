@@ -1,5 +1,6 @@
-package cz.fi.muni.pa165.data.model;
+package cz.fi.muni.pa165.team.data;
 
+import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
