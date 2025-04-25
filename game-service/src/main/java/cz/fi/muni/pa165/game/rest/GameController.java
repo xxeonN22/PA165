@@ -123,7 +123,7 @@ public class GameController {
             @Valid @RequestBody ScheduleRequestDto request) {
         log.info("[GameController] POST /games/generate-schedule - Generating schedule");
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponseDto.ok("Schedule generated", gameFacade.generateSchedule(request)));
+                .body(ApiResponseDto.created("Schedule generated", gameFacade.generateSchedule(request)));
     }
 
     @Operation(summary = "Simulate a match by match ID", tags = {"Game Simulation"})

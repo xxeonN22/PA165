@@ -1,11 +1,11 @@
 package cz.fi.muni.pa165.game.data.model;
 
 import cz.fi.muni.pa165.data.enums.GameResult;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import cz.fi.muni.pa165.data.model.BaseEntity;
+import jakarta.persistence.*;
 import lombok.*;
+
+import java.io.Serializable;
 
 @Getter
 @Setter
@@ -13,8 +13,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Embeddable
-public class Result {
+@Entity
+@Table(name = "results")
+public class Result extends BaseEntity implements Serializable {
 
     @Column(name = "first_team_score", nullable = false)
     private int firstTeamScore;

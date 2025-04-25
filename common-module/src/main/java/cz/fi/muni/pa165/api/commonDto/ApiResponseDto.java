@@ -36,6 +36,15 @@ public class ApiResponseDto<T> {
                 .build();
     }
 
+    public static <T> ApiResponseDto<T> created(String message, T data) {
+        return ApiResponseDto.<T>builder()
+                .message(message)
+                .statusCode(201)
+                .data(data)
+                .timestamp(Instant.now(Clock.systemUTC()))
+                .build();
+    }
+
     public static <T> ApiResponseDto<T> ok(String message) {
         return ApiResponseDto.<T>builder()
                 .message(message)

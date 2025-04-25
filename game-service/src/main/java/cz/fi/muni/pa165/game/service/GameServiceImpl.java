@@ -126,6 +126,10 @@ public class GameServiceImpl implements GameService {
         List<TeamWithLeagueAndManagerDto> teams = teamServiceClient.getTeamsByLeague(leagueId).getData();
         EuropeChampionsLeagueDto fullLeague = teamServiceClient.getLeagueById(leagueId).getData();
 
+        if (fullLeague == null) {
+            log.warn("[GameService] League with ID {} not found", leagueId);
+            throw new ResourceNotFoundException("League with ID " + leagueId + " not found.");
+        }
         LeagueWithoutTeamsDto leagueShort = LeagueWithoutTeamsDto.builder()
                 .id(fullLeague.getId())
                 .name(fullLeague.getName())
