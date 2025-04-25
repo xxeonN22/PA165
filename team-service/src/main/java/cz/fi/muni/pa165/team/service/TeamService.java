@@ -1,11 +1,10 @@
 package cz.fi.muni.pa165.team.service;
 
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
+import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.data.Team;
-import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -18,10 +17,9 @@ public interface TeamService {
      *
      * @param team the team entity to create
      * @param leagueId the id of the league team should be part of
-     * @param initialBudgetAmount initial budget amount
      * @return the created team
      */
-    Team createTeam(Team team, Long leagueId, BigDecimal initialBudgetAmount);
+    Team createTeam(Team team, Long leagueId);
 
     /**
      * Updates an existing team by ID.
@@ -30,6 +28,16 @@ public interface TeamService {
      * @return the updated team
      */
     Team updateTeam(Long id, UpdateTeamRequestDto dto);
+
+
+    /**
+     * Updates the budget of a team.
+     *
+     * @param teamId the ID of the team
+     * @param budgetId the ID of the budget to assign
+     * @return the updated team
+     */
+    Team assignBudget(Long teamId, Long budgetId);
 
     /**
      * Finds a team by its ID.

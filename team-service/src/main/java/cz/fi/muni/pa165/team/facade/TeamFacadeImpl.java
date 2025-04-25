@@ -4,21 +4,18 @@ import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
-import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.Team;
+import cz.fi.muni.pa165.data.messaging.TeamBudgetMessageDto;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
 import cz.fi.muni.pa165.team.mappers.ManagerMapper;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import cz.fi.muni.pa165.team.mappers.TeamMapper;
-import cz.fi.muni.pa165.team.service.FinanceServiceClient;
-import cz.fi.muni.pa165.team.service.PlayerServiceClient;
-import cz.fi.muni.pa165.team.service.TeamService;
-import cz.fi.muni.pa165.team.service.UserServiceClient;
+import cz.fi.muni.pa165.team.service.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -38,10 +35,13 @@ public class TeamFacadeImpl implements TeamFacade {
     private final EuropeChampionsLeagueMapper leagueMapper;
     private final ManagerMapper managerMapper;
     private final PlayerMapper playerMapper;
+    private final TeamBudgetMessageProducer teamBudgetMessageProducer;
 
-    @Autowired
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public TeamFacadeImpl(TeamService teamService, FinanceServiceClient financeService, UserServiceClient userService, PlayerServiceClient playerService, TeamMapper teamMapper, EuropeChampionsLeagueMapper leagueMapper, ManagerMapper managerMapper, PlayerMapper playerMapper) {
+    public TeamFacadeImpl(TeamService teamService, FinanceServiceClient financeService, UserServiceClient userService,
+                          PlayerServiceClient playerService, TeamMapper teamMapper,
+                          EuropeChampionsLeagueMapper leagueMapper, ManagerMapper managerMapper, PlayerMapper playerMapper,
+                          TeamBudgetMessageProducer teamBudgetMessageProducer) {
         this.teamService = teamService;
         this.financeService = financeService;
         this.userService = userService;
@@ -50,6 +50,7 @@ public class TeamFacadeImpl implements TeamFacade {
         this.leagueMapper = leagueMapper;
         this.managerMapper = managerMapper;
         this.playerMapper = playerMapper;
+        this.teamBudgetMessageProducer = teamBudgetMessageProducer;
     }
 
     @Override
@@ -60,14 +61,13 @@ public class TeamFacadeImpl implements TeamFacade {
                 .name(teamDto.getName())
                 .build();
 
-        Team created = teamService.createTeam(team, teamDto.getLeagueId(), teamDto.getInitialBudgetAmount());
+        Team created = teamService.createTeam(team, teamDto.getLeagueId());
 
-        BaseTeamDto dto = teamMapper.toBaseTeamDto(created);
+        TeamBudgetMessageDto budgetMessage = new TeamBudgetMessageDto(created.getId(), teamDto.getInitialBudgetAmount());
 
-        BudgetResponseDto budget = financeService.getByTeamId(created.getId()).getData();
-        dto.setBudget(budget.getAmount());
-
-        return dto;
+        teamBudgetMessageProducer.sendTeamBudgetMessage(budgetMessage);
+        log.info("[TeamService] : Budget creation message sent for team '{}'", created.getName());
+        return teamMapper.toBaseTeamDto(created);
     }
 
     @Override

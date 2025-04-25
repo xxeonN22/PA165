@@ -76,28 +76,15 @@ class TeamServiceImplTest {
     @Test
     void createTeam_shouldCreateSuccessfully() {
         league.setId(leagueId);
-
-        BigDecimal budgetAmount = TestDataFactory.DEFAULT_BUDGET;
-
-        Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
-        BudgetResponseDto budgetResponse = TestDataFactory.createBudgetResponseDto(budgetId, teamId, budgetAmount);
-
-        ApiResponseDto<BudgetResponseDto> responseDto = ApiResponseDto.ok("Created", budgetResponse);
-
         when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
         when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> {
             Team saved = invocation.getArgument(0);
             saved.setId(TestDataFactory.DEFAULT_TEAM_ID);
             return saved;
         });
-        when(financeService.create(any(BudgetRequestDto.class))).thenReturn(responseDto);
 
-        Team result = teamService.createTeam(team, leagueId, budgetAmount);
-
+        Team result = teamService.createTeam(team, leagueId);
         assertThat(result.getId()).isEqualTo(teamId);
-        assertThat(result.getBudgetId()).isEqualTo(budgetId);
-
-        verify(financeService).create(any(BudgetRequestDto.class));
         verify(teamRepository, times(1)).save(any(Team.class));
     }
 
@@ -112,7 +99,7 @@ class TeamServiceImplTest {
         when(leagueRepository.findActiveById(leagueId)).thenReturn(Optional.of(league));
         when(teamRepository.existsByNameInLeagueAndActive(duplicate.getName(), leagueId)).thenReturn(true);
 
-        assertThatThrownBy(() -> teamService.createTeam(duplicate, leagueId, TestDataFactory.DEFAULT_BUDGET))
+        assertThatThrownBy(() -> teamService.createTeam(duplicate, leagueId))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists in this league");
     }

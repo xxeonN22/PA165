@@ -14,16 +14,14 @@ import cz.fi.muni.pa165.team.mappers.EuropeChampionsLeagueMapper;
 import cz.fi.muni.pa165.team.mappers.ManagerMapper;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
 import cz.fi.muni.pa165.team.mappers.TeamMapper;
-import cz.fi.muni.pa165.team.service.FinanceServiceClient;
-import cz.fi.muni.pa165.team.service.PlayerServiceClient;
-import cz.fi.muni.pa165.team.service.TeamService;
-import cz.fi.muni.pa165.team.service.UserServiceClient;
+import cz.fi.muni.pa165.team.service.*;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -65,6 +63,9 @@ class TeamFacadeImplTest {
     @Mock
     private EuropeChampionsLeagueMapper leagueMapper;
 
+    @Mock
+    private TeamBudgetMessageProducer teamBudgetMessageProducer;
+
     private Team team;
     private EuropeChampionsLeague league;
     private final Long teamId = DEFAULT_TEAM_ID;
@@ -82,18 +83,11 @@ class TeamFacadeImplTest {
     void createTeam_shouldReturnBaseTeamDto() {
         team.setId(teamId);
 
-        Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
         CreateTeamRequestDto requestDto = TestDataFactory.createSimpleCreateTeamRequestDto();
 
         BaseTeamDto expectedDto = TestDataFactory.createBaseTeamDtoFromCreateRequest(requestDto);
 
-        BudgetResponseDto budgetResponseDto = TestDataFactory.createBudgetResponseDto(budgetId,
-                teamId, requestDto.getInitialBudgetAmount());
-
-        when(financeService.getByTeamId(DEFAULT_TEAM_ID))
-                .thenReturn(ApiResponseDto.ok("ok", budgetResponseDto));
-
-        when(teamService.createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount())))
+        when(teamService.createTeam(any(Team.class), eq(requestDto.getLeagueId())))
                 .thenReturn(team);
 
         when(teamMapper.toBaseTeamDto(team)).thenReturn(expectedDto);
@@ -102,7 +96,7 @@ class TeamFacadeImplTest {
 
         assertThat(result).usingRecursiveComparison().isEqualTo(expectedDto);
 
-        verify(teamService).createTeam(any(Team.class), eq(requestDto.getLeagueId()), eq(requestDto.getInitialBudgetAmount()));
+        verify(teamService).createTeam(any(Team.class), eq(requestDto.getLeagueId()));
         verify(teamMapper).toBaseTeamDto(team);
     }
 
