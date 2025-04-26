@@ -86,6 +86,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional
     public Budget deduct(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
         Budget budget = findByTeamId(teamId);
@@ -109,6 +110,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional
     public Budget add(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
         Budget budget = findByTeamId(teamId);
@@ -128,6 +130,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional
     public void transferFunds(TransferFundsDto dto) {
         teamService.getTeamById(dto.getFromTeamId());
         teamService.getTeamById(dto.getToTeamId());
