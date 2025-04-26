@@ -1,6 +1,9 @@
 package cz.fi.muni.pa165.finance.rest;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
+import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.facade.TransactionFacade;
 import cz.fi.muni.pa165.finance.util.ObjectConverter;
@@ -29,6 +32,9 @@ class TransactionControllerWebMvcTest {
     @MockitoBean
     private TransactionFacade transactionFacade;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Test
     void create_validRequest_returnsCreated() throws Exception {
         TransactionRequestDto request = TransactionTestDataFactory.createTransactionRequestDto();
@@ -47,6 +53,20 @@ class TransactionControllerWebMvcTest {
     }
 
     @Test
+    void create_missingAmount_returnsBadRequest() throws Exception {
+        TransactionRequestDto invalidRequest = TransactionRequestDto.builder()
+                .fromTeamId(1L)
+                .toTeamId(2L)
+                .transferType(TransferType.TRANSFER_OUT)
+                .build();
+
+        mockMvc.perform(post("/transactions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void getById_existingId_returnsTransaction() throws Exception {
         Long id = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
         TransactionDto response = TransactionTestDataFactory.createTransactionDto();
@@ -57,6 +77,16 @@ class TransactionControllerWebMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(id.toString()))
                 .andExpect(jsonPath("$.data.amount").value(response.getAmount()));
+    }
+
+    @Test
+    void getById_nonExistingTransaction_returnsNotFound() throws Exception {
+        Long nonExistingId = 999L;
+
+        when(transactionFacade.findById(nonExistingId)).thenThrow(new ResourceNotFoundException("Transaction not found"));
+
+        mockMvc.perform(get("/transactions/" + nonExistingId))
+                .andExpect(status().isNotFound());
     }
 
     @Test
