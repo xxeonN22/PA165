@@ -1,7 +1,7 @@
-package cz.fi.muni.pa165.finance.data.repository;
+package cz.fi.muni.pa165.finance.repository;
 
 import cz.fi.muni.pa165.finance.data.model.Budget;
-import org.junit.jupiter.api.DisplayName;
+import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
