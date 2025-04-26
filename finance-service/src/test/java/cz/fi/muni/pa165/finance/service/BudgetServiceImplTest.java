@@ -56,22 +56,37 @@ public class BudgetServiceImplTest {
 
     @Test
     void create_validBudget_returnsBudgetWithGeneratedId() {
-        Budget created = budgetService.create(Budget.builder().teamId(teamId).amount(BigDecimal.valueOf(1_000_000)).build());
+        Budget budget = Budget.builder()
+                .teamId(teamId)
+                .amount(BigDecimal.valueOf(1_000_000))
+                .build();
+
+        when(budgetRepository.saveAndFlush(any(Budget.class))).thenAnswer(invocation -> {
+            Budget toSave = invocation.getArgument(0);
+            toSave.setId(1L);
+            return toSave;
+        });
+
+        Budget created = budgetService.create(budget);
 
         assertThat(created.getId()).isNotNull();
-        verify(budgetRepository).save(any(Budget.class));
+        verify(budgetRepository).saveAndFlush(any(Budget.class));
     }
 
     @Test
     void update_existingBudget_success() {
-        Budget updated = Budget.builder().teamId(teamId).amount(BigDecimal.valueOf(1_500_000)).build();
+        Budget updated = Budget.builder()
+                .teamId(teamId)
+                .amount(BigDecimal.valueOf(1_500_000))
+                .build();
 
         when(budgetRepository.findById(budgetId)).thenReturn(Optional.of(budget));
+        when(budgetRepository.save(any(Budget.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Budget result = budgetService.update(budgetId, updated);
 
         assertThat(result.getAmount()).isEqualTo(BigDecimal.valueOf(1_500_000));
-        verify(budgetRepository).save(updated);
+        verify(budgetRepository).save(any(Budget.class));
     }
 
     @Test
@@ -132,7 +147,7 @@ public class BudgetServiceImplTest {
 
         budgetService.delete(budgetId);
 
-        verify(budgetRepository).delete(budgetId);
+        verify(budgetRepository).deleteById(budgetId);
     }
 
     @Test
