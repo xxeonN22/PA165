@@ -16,7 +16,6 @@ public class BudgetTestDataFactory {
 
     public static Budget createBudget() {
         return Budget.builder()
-                .id(DEFAULT_BUDGET_ID)
                 .teamId(DEFAULT_TEAM_ID)
                 .amount(BigDecimal.valueOf(1_000_000))
                 .build();
