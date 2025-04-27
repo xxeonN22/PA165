@@ -39,7 +39,10 @@ public class Game extends BaseEntity implements Serializable {
     @Column(nullable = false)
     private LocalDateTime date;
 
-    @Embedded
+    @OneToOne(
+            cascade = CascadeType.ALL
+    )
+    @JoinColumn(name = "result_id", referencedColumnName = "id")
     private Result result;
 
     @Override

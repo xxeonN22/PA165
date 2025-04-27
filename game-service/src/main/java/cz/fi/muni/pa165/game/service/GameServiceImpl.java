@@ -13,9 +13,10 @@ import cz.fi.muni.pa165.game.data.model.*;
 import cz.fi.muni.pa165.game.data.repository.GameRepository;
 import cz.fi.muni.pa165.game.mappers.GameMapper;
 import cz.fi.muni.pa165.game.mappers.SimulationMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import java.util.Random;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class GameServiceImpl implements GameService {
 
     private final GameRepository gameRepository;
@@ -34,15 +36,8 @@ public class GameServiceImpl implements GameService {
 
     private final GameMapper gameMapper;
 
-    @Autowired
-    public GameServiceImpl(GameRepository gameRepository, TeamServiceClient teamServiceClient,  SimulationMapper simulationMapper, GameMapper gameMapper) {
-        this.gameRepository = gameRepository;
-        this.teamServiceClient = teamServiceClient;
-        this.simulationMapper = simulationMapper;
-        this.gameMapper = gameMapper;
-    }
-
     @Override
+    @Transactional(readOnly = true)
     public Game findById(Long id) {
         log.info("[GameService] : Finding game with ID: {}", id);
         return gameRepository.findById(id)
@@ -53,6 +48,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findAll() {
         log.info("[GameService] : Retrieving all games");
         return gameRepository.findAll();
@@ -62,33 +58,24 @@ public class GameServiceImpl implements GameService {
     public Game scheduleMatch(Game game) {
         log.info("[GameService] Scheduling new match between {} and {}", game.getFirstTeamId(), game.getSecondTeamId());
 
-        boolean conflict = gameRepository.findAll().stream().anyMatch(existing ->
-                existing.getFirstTeamId().equals(game.getFirstTeamId()) &&
-                        existing.getSecondTeamId().equals(game.getSecondTeamId()) &&
-                        existing.getDate().equals(game.getDate())
-        );
-
-        if (conflict) {
+        if (gameRepository.matchAlreadyExists(game.getFirstTeamId(), game.getSecondTeamId(), game.getDate())) {
             log.warn("[GameService] Match already scheduled between {} and {} on {}",
                     game.getFirstTeamId(), game.getSecondTeamId(), game.getDate());
             throw new ConflictException("This match already exists at this date.");
         }
 
-        gameRepository.save(game);
+        Game saved = gameRepository.save(game);
         log.info("[GameService] Match scheduled successfully with ID: {}", game.getId());
-        return game;
+        return saved;
     }
 
     @Override
+    @Transactional
     public void updateGameResult(Long gameId, Result result) {
         log.info("[GameService] Updating result for game ID: {}", gameId);
 
         Game existing = gameRepository.findById(gameId)
                 .orElseThrow(() -> new ResourceNotFoundException("Game with ID " + gameId + " not found."));
-
-        if (existing.getResult() != null) {
-            throw new ConflictException("Game already has a result.");
-        }
 
         existing.setResult(result);
         gameRepository.save(existing);
@@ -109,23 +96,30 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findByTeamId(Long teamId) {
         log.info("[GameService] Finding games for team ID: {}", teamId);
         return gameRepository.findByTeamId(teamId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findByLeagueIdAndSeasonYear(leagueId, seasonYear);
     }
 
     @Override
+    @Transactional
     public ScheduleResponseDto generateSchedule(Long leagueId, int seasonYear) {
         log.info("[GameService] Generating schedule for leagueId={} and seasonYear={}", leagueId, seasonYear);
 
         List<TeamWithLeagueAndManagerDto> teams = teamServiceClient.getTeamsByLeague(leagueId).getData();
         EuropeChampionsLeagueDto fullLeague = teamServiceClient.getLeagueById(leagueId).getData();
 
+        if (fullLeague == null) {
+            log.warn("[GameService] League with ID {} not found", leagueId);
+            throw new ResourceNotFoundException("League with ID " + leagueId + " not found.");
+        }
         LeagueWithoutTeamsDto leagueShort = LeagueWithoutTeamsDto.builder()
                 .id(fullLeague.getId())
                 .name(fullLeague.getName())
@@ -146,13 +140,12 @@ public class GameServiceImpl implements GameService {
                         .date(LocalDateTime.now().plusDays(games.size() + 1))
                         .result(null)
                         .build();
-
-                gameRepository.save(game);
                 games.add(game);
             }
         }
 
-        List<GameDetailResponseDto> gameSummaries = games.stream()
+        List<Game> savedGames = gameRepository.saveAll(games);
+        List<GameDetailResponseDto> gameSummaries = savedGames.stream()
                 .map(gameMapper::toSummaryDto)
                 .toList();
 
@@ -192,11 +185,13 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findUpcomingByLeagueAndSeason(leagueId, seasonYear);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId) {
         return gameRepository.findUpcomingByLeagueSeasonAndTeam(leagueId, seasonYear, teamId);
     }

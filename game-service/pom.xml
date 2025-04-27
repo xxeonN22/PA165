@@ -18,6 +18,7 @@
   <properties>
     <common-module.version>1.0-SNAPSHOT</common-module.version>
     <spring.security.crypto.version>6.4.4</spring.security.crypto.version>
+    <maven-failsafe-plugin-version>3.5.3</maven-failsafe-plugin-version>
   </properties>
 
   <dependencies>
@@ -99,7 +100,26 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
-    </plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <version>${maven-failsafe-plugin-version}</version>
+            <executions>
+              <execution>
+                <id>integration-test</id>
+                <goals>
+                  <goal>integration-test</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>verify</id>
+                <goals>
+                  <goal>verify</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
   </build>
 
 </project>

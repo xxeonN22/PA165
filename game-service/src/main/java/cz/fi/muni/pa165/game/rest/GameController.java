@@ -76,7 +76,7 @@ public class GameController {
         log.info("[GameController] POST /games/schedule - Scheduling new match");
         GameDetailResponseDto match = gameFacade.scheduleMatch(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponseDto.ok("Match scheduled", match));
+                .body(ApiResponseDto.created("Match scheduled", match));
     }
 
     @Operation(summary = "Update match result", tags = {"Game Management"})
@@ -103,7 +103,7 @@ public class GameController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get match history of a team", tags = {"Game History"})
+    @Operation(summary = "Get match history of a team along with planned matches", tags = {"Game History"})
     @ApiResponse(responseCode = "200", description = "Team match history retrieved",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiReadOnlyStandardResponses
@@ -123,7 +123,7 @@ public class GameController {
             @Valid @RequestBody ScheduleRequestDto request) {
         log.info("[GameController] POST /games/generate-schedule - Generating schedule");
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponseDto.ok("Schedule generated", gameFacade.generateSchedule(request)));
+                .body(ApiResponseDto.created("Schedule generated", gameFacade.generateSchedule(request)));
     }
 
     @Operation(summary = "Simulate a match by match ID", tags = {"Game Simulation"})
