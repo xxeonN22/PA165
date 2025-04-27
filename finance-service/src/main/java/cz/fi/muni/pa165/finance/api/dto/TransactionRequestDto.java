@@ -16,15 +16,12 @@ import java.math.BigDecimal;
 @Schema(name = "TransactionRequestDto", description = "DTO representing a request for financial transaction")
 public class TransactionRequestDto {
 
-    @NotNull(message = "Source team ID is required")
     @Schema(description = "ID of the team sending the funds", example = "1")
     private Long fromTeamId;
 
-    @NotNull(message = "Target team ID is required")
     @Schema(description = "ID of the team receiving the funds", example = "2")
     private Long toTeamId;
 
-    @NotNull(message = "Player ID is required")
     @Schema(description = "ID of the player involved in the transfer", example = "3")
     private Long playerId;
 
