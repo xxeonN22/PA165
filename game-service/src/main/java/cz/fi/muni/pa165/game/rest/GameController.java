@@ -103,7 +103,7 @@ public class GameController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get match history of a team", tags = {"Game History"})
+    @Operation(summary = "Get match history of a team along with planned matches", tags = {"Game History"})
     @ApiResponse(responseCode = "200", description = "Team match history retrieved",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiReadOnlyStandardResponses
