@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.exceptions.InvalidOperationException;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
@@ -95,7 +96,7 @@ public class BudgetServiceImpl implements BudgetService {
         BigDecimal amount = dto.getAmount();
 
         if (budget.getAmount().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds for deduction.");
+            throw new InvalidOperationException("Insufficient funds for deduction.");
         }
 
         budget.setAmount(budget.getAmount().subtract(amount));
@@ -142,7 +143,7 @@ public class BudgetServiceImpl implements BudgetService {
         BigDecimal amount = dto.getAmount();
 
         if (from.getAmount().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds in source team.");
+            throw new InvalidOperationException("Insufficient funds in source team.");
         }
 
         from.setAmount(from.getAmount().subtract(amount));

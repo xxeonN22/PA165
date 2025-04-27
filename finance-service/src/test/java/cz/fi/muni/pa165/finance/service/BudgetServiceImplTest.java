@@ -1,10 +1,11 @@
 package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
-import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.exceptions.InvalidOperationException;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.data.model.Budget;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,16 +14,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class BudgetServiceImplTest {
@@ -173,7 +173,7 @@ public class BudgetServiceImplTest {
         when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(budget));
 
         assertThatThrownBy(() -> budgetService.deduct(teamId, new UpdateBudgetRequestDto(BigDecimal.valueOf(2_000_000))))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(InvalidOperationException.class)
                 .hasMessage("Insufficient funds for deduction.");
     }
 
@@ -229,7 +229,7 @@ public class BudgetServiceImplTest {
                 .build();
 
         assertThatThrownBy(() -> budgetService.transferFunds(dto))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(InvalidOperationException.class)
                 .hasMessage("Insufficient funds in source team.");
     }
 

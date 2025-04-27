@@ -6,8 +6,6 @@ import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 public class TransactionTestDataFactory {
 
@@ -44,11 +42,6 @@ public class TransactionTestDataFactory {
                 .playerId(PLAYER_ID)
                 .amount(BigDecimal.valueOf(250_000))
                 .transferType(TransferType.TRANSFER_OUT)
-                .timestamp(
-                        LocalDateTime.of(2025, 4, 3, 12, 0)
-                                .atZone(ZoneId.of("UTC"))
-                                .toInstant()
-                )
                 .build();
     }
 
