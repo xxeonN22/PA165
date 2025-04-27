@@ -8,6 +8,7 @@ import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ public class BudgetServiceImpl implements BudgetService {
     private final TransactionService transactionService;
     private final TeamServiceClient teamService;
 
+    @Autowired
     public BudgetServiceImpl(BudgetRepository budgetRepository, TransactionService transactionService, TeamServiceClient teamService) {
         this.budgetRepository = budgetRepository;
         this.transactionService = transactionService;
