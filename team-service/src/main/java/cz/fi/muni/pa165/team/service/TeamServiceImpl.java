@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.team.service;
 
+import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
@@ -7,6 +8,7 @@ import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
@@ -259,15 +261,25 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("Player is not assigned to the specified source team.");
         }
 
-        BigDecimal price = player.getMarketValue();
+        BigDecimal playerMarketValue = player.getMarketValue();
+
+        BudgetResponseDto budget = financeService.getByTeamId(toTeamId).getData();
+        BigDecimal targetTeamBudget = budget.getAmount();
+
+        if (targetTeamBudget.compareTo(playerMarketValue) < 0) {
+            log.warn("[TeamService] : Target team does not have enough budget for the transfer.");
+            throw new ConflictException("Target team does not have enough budget for the transfer.");
+        }
+
         TransferFundsDto transferDto = TransferFundsDto.builder()
                 .fromTeamId(fromTeamId)
                 .toTeamId(toTeamId)
-                .amount(price)
+                .amount(playerMarketValue)
+                .transactionType(TransactionType.TEAM_TRANSFER)
                 .build();
 
         financeService.transfer(transferDto);
-        log.info("[TeamService] : Finance transfer of {} executed", price);
+        log.info("[TeamService] : Finance transfer of {} executed", playerMarketValue);
 
         removePlayer(fromTeamId, playerId);
         assignPlayer(toTeamId, playerId);

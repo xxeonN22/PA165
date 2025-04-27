@@ -1,7 +1,6 @@
 package cz.fi.muni.pa165.team.service;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
-import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
@@ -10,12 +9,13 @@ import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.data.enums.UserRole;
-import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.mappers.ManagerMapper;
@@ -42,16 +42,22 @@ class TeamServiceImplTest {
 
     @Mock
     private TeamRepository teamRepository;
+
     @Mock
     private EuropeChampionsLeagueRepository leagueRepository;
+
     @Mock
     private PlayerServiceClient playerService;
+
     @Mock
     private UserServiceClient userService;
+
     @Mock
     private FinanceServiceClient financeService;
+
     @Mock
     private ManagerMapper managerMapper;
+
     @Mock
     private PlayerMapper playerMapper;
 
@@ -60,7 +66,6 @@ class TeamServiceImplTest {
 
     private Team team;
     private EuropeChampionsLeague league;
-
     private final Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
     private final Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
     private final Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
@@ -217,7 +222,6 @@ class TeamServiceImplTest {
 
         when(userService.getUserById(userDto.getId()))
                 .thenReturn(ApiResponseDto.ok("User found", userDto));
-//        when(managerMapper.toEntity(userDto)).thenReturn(TestDataFactory.createManager());
 
         team.setManagerId(null);
         teamService.assignManager(team.getId(), userDto.getId());
@@ -684,16 +688,26 @@ class TeamServiceImplTest {
         player.setMarketValue(marketValue);
 
         when(playerService.getPlayerById(playerId)).thenReturn(ApiResponseDto.ok("Player", player));
+
         UpsertPlayerRequestDto updateDto = new UpsertPlayerRequestDto();
         when(playerMapper.toUpsertDto(any(PlayerResponseDto.class))).thenReturn(updateDto);
+
+        BudgetResponseDto budget = BudgetResponseDto.builder()
+                .budgetId(1L)
+                .teamId(toId)
+                .amount(marketValue.add(BigDecimal.valueOf(500_000)))
+                .build();
+        when(financeService.getByTeamId(toId)).thenReturn(ApiResponseDto.ok("Budget", budget));
 
         teamService.transferPlayer(teamId, toId, playerId);
 
         verify(financeService).transfer(argThat(dto ->
                 dto.getFromTeamId().equals(teamId) &&
                         dto.getToTeamId().equals(toId) &&
-                        dto.getAmount().equals(marketValue)
+                        dto.getAmount().equals(marketValue) &&
+                        dto.getTransactionType().equals(TransactionType.TEAM_TRANSFER)
         ));
+
         verify(playerService, times(2)).updatePlayer(eq(playerId), any());
     }
 
@@ -820,10 +834,6 @@ class TeamServiceImplTest {
     void findAll_shouldNotReturnDeletedTeams() {
         Team activeTeam = TestDataFactory.createTeam("Active Team").toBuilder()
                 .deletedAt(null)
-                .build();
-
-        Team deletedTeam = TestDataFactory.createTeam("Deleted Team").toBuilder()
-                .deletedAt(Instant.now())
                 .build();
 
         when(teamRepository.findAllActive()).thenReturn(List.of(activeTeam));
