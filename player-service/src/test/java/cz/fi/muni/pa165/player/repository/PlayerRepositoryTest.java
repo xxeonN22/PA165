@@ -20,7 +20,7 @@ class PlayerRepositoryTest {
     private PlayerRepository playerRepository;
 
     private final Long nonExistentId = 123L;
-    private final Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
+
     private Player player;
 
     @BeforeEach
@@ -47,7 +47,6 @@ class PlayerRepositoryTest {
 
         List<Player> players = playerRepository.findAll();
 
-        assertThat(players).hasSize(2);
         assertThat(players).containsExactlyInAnyOrder(playerOne, playerTwo);
     }
 
@@ -57,13 +56,13 @@ class PlayerRepositoryTest {
 
         Optional<Player> found = playerRepository.findById(player.getId());
 
-        assertThat(found).isPresent();
-        assertThat(found.get()).isEqualTo(player);
+        assertThat(found).isPresent().contains(player);
     }
 
     @Test
     void findById_nonExistingPlayer_returnsEmpty() {
         Optional<Player> result = playerRepository.findById(nonExistentId);
+
         assertThat(result).isEmpty();
     }
 
@@ -79,11 +78,77 @@ class PlayerRepositoryTest {
     void existsById_existingPlayer_returnsTrue() {
         playerRepository.save(player);
 
-        assertThat(playerRepository.existsById(player.getId())).isTrue();
+        boolean exists = playerRepository.existsById(player.getId());
+
+        assertThat(exists).isTrue();
     }
 
     @Test
     void existsById_nonExistingPlayer_returnsFalse() {
-        assertThat(playerRepository.existsById(nonExistentId)).isFalse();
+        boolean exists = playerRepository.existsById(nonExistentId);
+
+        assertThat(exists).isFalse();
+    }
+
+    @Test
+    void findByTeamId_shouldReturnPlayersAssignedToTeam() {
+        Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
+
+        Player playerWithTeam = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(teamId)
+                .build();
+
+        Player anotherPlayer = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(999L)
+                .build();
+
+        playerRepository.saveAll(List.of(playerWithTeam, anotherPlayer));
+
+        List<Player> players = playerRepository.findByTeamId(teamId);
+
+        assertThat(players).containsExactly(playerWithTeam);
+    }
+
+    @Test
+    void findByTeamId_shouldReturnEmptyListWhenNoPlayersAssignedToTeam() {
+        Player playerWithoutTeam = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(999L)
+                .build();
+
+        playerRepository.save(playerWithoutTeam);
+
+        List<Player> players = playerRepository.findByTeamId(1L);
+
+        assertThat(players).isEmpty();
+    }
+
+    @Test
+    void findByTeamIdIsNull_shouldReturnFreeAgentPlayers() {
+        Player freeAgent = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(null)
+                .build();
+
+        Player assignedPlayer = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(100L)
+                .build();
+
+        playerRepository.saveAll(List.of(freeAgent, assignedPlayer));
+
+        List<Player> freeAgents = playerRepository.findByTeamIdIsNull();
+
+        assertThat(freeAgents).containsExactly(freeAgent);
+    }
+
+    @Test
+    void findByTeamIdIsNull_shouldReturnEmptyListWhenNoFreeAgents() {
+        Player assignedPlayer = TestDataFactory.createPlayerEntity().toBuilder()
+                .teamId(100L)
+                .build();
+
+        playerRepository.save(assignedPlayer);
+
+        List<Player> freeAgents = playerRepository.findByTeamIdIsNull();
+
+        assertThat(freeAgents).isEmpty();
     }
 }
