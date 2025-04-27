@@ -41,6 +41,13 @@ public interface BudgetMapper {
      */
     Budget toEntity(UpdateBudgetRequestDto dto);
 
+    /**
+     * Converts a {@link TeamBudgetMessageDto} to a {@link Budget} entity.
+     * Used when receiving a budget creation message, mapping the {@code initialBudgetAmount} field to {@code amount}.
+     *
+     * @param messageDto the incoming team budget message DTO
+     * @return the corresponding budget entity
+     */
     @Mapping(target = "amount", source = "initialBudgetAmount")
     Budget toEntity(TeamBudgetMessageDto messageDto);
 }
