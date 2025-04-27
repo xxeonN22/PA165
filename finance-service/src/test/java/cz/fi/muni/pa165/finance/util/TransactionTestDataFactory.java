@@ -2,8 +2,8 @@ package cz.fi.muni.pa165.finance.util;
 
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
 import cz.fi.muni.pa165.data.enums.TransferType;
-import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -49,6 +49,15 @@ public class TransactionTestDataFactory {
                                 .atZone(ZoneId.of("UTC"))
                                 .toInstant()
                 )
+                .build();
+    }
+
+    public static TransactionRequestDto createInvalidTransactionRequestDto() {
+        return TransactionRequestDto.builder()
+                .fromTeamId(null)
+                .toTeamId(null)
+                .amount(BigDecimal.valueOf(-500))
+                .transferType(null)
                 .build();
     }
 }
