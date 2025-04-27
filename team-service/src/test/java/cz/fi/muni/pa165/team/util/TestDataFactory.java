@@ -29,31 +29,10 @@ public class TestDataFactory {
 
     public static final String DEFAULT_FIRST_NAME = "Samuel";
     public static final String DEFAULT_LAST_NAME = "Tuka";
-    public static final String DEFAULT_USERNAME = "sam22";
-    public static final String DEFAULT_EMAIL = "samueltuka1@gmail.com";
-    public static final String DEFAULT_PASSWORD = "test123";
 
     public static final BigDecimal DEFAULT_BUDGET = BigDecimal.valueOf(2_000_000);
     public static final BigDecimal DEFAULT_MARKET_VALUE = BigDecimal.valueOf(1_500_000);
     public static final int DEFAULT_STRENGTH = 85;
-
-//    public static Manager createManager() {
-//        return Manager.builder()
-//                .firstName(DEFAULT_FIRST_NAME)
-//                .lastName(DEFAULT_LAST_NAME)
-//                .userName(DEFAULT_USERNAME)
-//                .email(DEFAULT_EMAIL)
-//                .password(DEFAULT_PASSWORD)
-//                .role(UserRole.MANAGER)
-//                .build();
-//    }
-//
-//    public static Manager createAssignedManager(Long teamId) {
-//        return createManager().toBuilder()
-//                .id(DEFAULT_MANAGER_ID)
-//                .teamId(teamId)
-//                .build();
-//    }
 
     public static UserResponseDto createUserResponseDto(Long id) {
         return UserResponseDto.builder()
@@ -98,12 +77,6 @@ public class TestDataFactory {
                 .build();
     }
 
-    public static TeamSimpleResponseDto createTeamSimpleDto(Long id) {
-        return TeamSimpleResponseDto.builder()
-                .id(id)
-                .build();
-    }
-
     public static EuropeChampionsLeague createLeague() {
         return EuropeChampionsLeague.builder()
                 .name(DEFAULT_LEAGUE_NAME)
@@ -116,12 +89,6 @@ public class TestDataFactory {
         return createLeague().toBuilder()
                 .id(DEFAULT_LEAGUE_ID)
                 .deletedAt(null)
-                .build();
-    }
-
-    public static EuropeChampionsLeague createDeletedLeague() {
-        return createActiveLeague().toBuilder()
-                .deletedAt(Instant.now())
                 .build();
     }
 
@@ -164,18 +131,6 @@ public class TestDataFactory {
                 .marketValue(DEFAULT_MARKET_VALUE.intValue())
                 .position(PlayerPosition.DEFENDER)
                 .strength(DEFAULT_STRENGTH)
-                .build();
-    }
-
-    public static PlayerResponseDto createPlayerWithoutTeam(Long id) {
-        return createPlayerResponseDto(id).toBuilder()
-                .team(null)
-                .build();
-    }
-
-    public static PlayerResponseDto createPlayerAssignedToTeam(Long id, Long teamId) {
-        return createPlayerResponseDto(id).toBuilder()
-                .team(createTeamSimpleDto(teamId))
                 .build();
     }
 
@@ -276,6 +231,15 @@ public class TestDataFactory {
                 .id(id)
                 .name(name)
                 .country(country)
+                .build();
+    }
+
+    public static Team createTeamInLeague(EuropeChampionsLeague league, Long managerId, Long budgetId, String name) {
+        return createTeam(name).toBuilder()
+                .managerId(managerId)
+                .league(league)
+                .budgetId(budgetId)
+                .deletedAt(null)
                 .build();
     }
 }
