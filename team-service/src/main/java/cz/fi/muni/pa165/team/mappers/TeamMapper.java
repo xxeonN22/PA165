@@ -63,6 +63,7 @@ public interface TeamMapper {
      * @param team the team entity
      * @return the team DTO with league and manager data
      */
+    @Mapping(target = "team", expression = "java(toBaseTeamDto(team))")
     TeamWithLeagueAndManagerDto toTeamWithLeagueAndManagerDto(Team team);
 
     /**
