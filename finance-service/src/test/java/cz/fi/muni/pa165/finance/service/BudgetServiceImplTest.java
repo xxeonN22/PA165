@@ -232,4 +232,22 @@ public class BudgetServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Insufficient funds in source team.");
     }
+
+    @Test
+    void teamHasBudget_budgetExists_returnsTrue() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.of(Budget.builder().teamId(teamId).build()));
+
+        boolean result = budgetService.teamHasBudget(teamId);
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void teamHasBudget_budgetDoesNotExist_returnsFalse() {
+        when(budgetRepository.findByTeamId(teamId)).thenReturn(Optional.empty());
+
+        boolean result = budgetService.teamHasBudget(teamId);
+
+        assertThat(result).isFalse();
+    }
 }
