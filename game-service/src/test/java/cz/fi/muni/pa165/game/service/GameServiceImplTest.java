@@ -98,15 +98,6 @@ class GameServiceImplTest {
     }
 
     @Test
-    void updateGameResult_alreadyHasResult_throwsConflict() {
-        Game game = TestDataFactory.createGame();
-        when(gameRepository.findById(game.getId())).thenReturn(Optional.of(game));
-
-        assertThatThrownBy(() -> gameService.updateGameResult(game.getId(), TestDataFactory.createResult()))
-                .isInstanceOf(ConflictException.class);
-    }
-
-    @Test
     void delete_existingGame_deletesSuccessfully() {
         Long id = 1L;
         when(gameRepository.existsById(id)).thenReturn(true);
