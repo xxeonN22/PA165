@@ -6,6 +6,7 @@ import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.mappers.TransactionMapper;
 import cz.fi.muni.pa165.finance.service.TransactionService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class TransactionFacadeImpl implements TransactionFacade {
     private final TransactionService transactionService;
     private final TransactionMapper mapper;
 
+    @Autowired
     public TransactionFacadeImpl(TransactionService transactionService, TransactionMapper mapper) {
         this.transactionService = transactionService;
         this.mapper = mapper;
