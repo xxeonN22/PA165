@@ -8,7 +8,6 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.Objects;
 
 @Getter
@@ -20,15 +19,12 @@ import java.util.Objects;
 @Schema(name = "TransactionDto", description = "DTO representing a transfer or release of a player")
 public class TransactionDto extends ReferenceEntityDto {
 
-    @NotNull(message = "Source team ID is required")
     @Schema(description = "ID of the team sending the funds", example = "1")
     private Long fromTeamId;
 
-    @NotNull(message = "Target team ID is required")
     @Schema(description = "ID of the team receiving the funds", example = "1")
     private Long toTeamId;
 
-    @NotNull(message = "Player ID is required")
     @Schema(description = "ID of the player involved in the transfer", example = "1")
     private Long playerId;
 
@@ -39,10 +35,6 @@ public class TransactionDto extends ReferenceEntityDto {
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of the transfer (e.g., TRANSFER_IN, TRANSFER_OUT)", example = "TRANSFER_IN")
     private TransferType transferType;
-
-    @NotNull(message = "Timestamp is required")
-    @Schema(description = "Timestamp of the transaction", example = "2025-04-02T15:30:00")
-    private Instant timestamp;
 
     @Override
     public boolean equals(Object o) {
