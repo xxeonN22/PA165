@@ -8,6 +8,7 @@ import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.mappers.BudgetMapper;
 import cz.fi.muni.pa165.finance.service.BudgetService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class BudgetFacadeImpl implements BudgetFacade {
     private final BudgetService budgetService;
     private final BudgetMapper mapper;
 
+    @Autowired
     public BudgetFacadeImpl(BudgetService budgetService, BudgetMapper mapper) {
         this.budgetService = budgetService;
         this.mapper = mapper;

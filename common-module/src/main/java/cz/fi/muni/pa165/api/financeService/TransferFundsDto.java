@@ -1,5 +1,6 @@
 package cz.fi.muni.pa165.api.financeService;
 
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -28,4 +29,8 @@ public class TransferFundsDto {
     @Min(value = 0, message = "Amount must be positive")
     @Schema(description = "Amount of money to transfer", example = "90000.0")
     private BigDecimal amount;
+
+    @NotNull(message = "Transaction type is required")
+    @Schema(description = "Type of the transaction", example = "TEAM_TRANSFER")
+    private TransactionType transactionType;
 }

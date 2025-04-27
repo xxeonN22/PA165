@@ -1,13 +1,15 @@
 package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
+import cz.fi.muni.pa165.exceptions.InvalidOperationException;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ public class BudgetServiceImpl implements BudgetService {
     private final TransactionService transactionService;
     private final TeamServiceClient teamService;
 
+    @Autowired
     public BudgetServiceImpl(BudgetRepository budgetRepository, TransactionService transactionService, TeamServiceClient teamService) {
         this.budgetRepository = budgetRepository;
         this.transactionService = transactionService;
@@ -93,7 +96,7 @@ public class BudgetServiceImpl implements BudgetService {
         BigDecimal amount = dto.getAmount();
 
         if (budget.getAmount().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds for deduction.");
+            throw new InvalidOperationException("Insufficient funds for deduction.");
         }
 
         budget.setAmount(budget.getAmount().subtract(amount));
@@ -103,7 +106,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .fromTeamId(teamId)
                 .toTeamId(null)
                 .amount(amount)
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build());
 
         return budget;
@@ -123,7 +126,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .fromTeamId(null)
                 .toTeamId(teamId)
                 .amount(amount)
-                .transferType(TransferType.TRANSFER_IN)
+                .transferType(TransactionType.TRANSFER_IN)
                 .build());
 
         return budget;
@@ -140,7 +143,7 @@ public class BudgetServiceImpl implements BudgetService {
         BigDecimal amount = dto.getAmount();
 
         if (from.getAmount().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds in source team.");
+            throw new InvalidOperationException("Insufficient funds in source team.");
         }
 
         from.setAmount(from.getAmount().subtract(amount));
@@ -153,7 +156,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .toTeamId(dto.getToTeamId())
                 .amount(amount)
                 .playerId(null)
-                .transferType(TransferType.TEAM_TRANSFER)
+                .transferType(TransactionType.TEAM_TRANSFER)
                 .build());
 
         log.info("[BudgetService] Transferred {} from team {} to team {}", amount, dto.getFromTeamId(), dto.getToTeamId());

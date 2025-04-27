@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.finance.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
+import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
@@ -12,7 +13,6 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -35,21 +35,19 @@ public class TransactionController {
     }
 
     @Operation(summary = "Create a new transaction record", tags = {"Transaction Management"})
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Transaction successfully created",
-                    content = @Content(schema = @Schema(implementation = TransactionDto.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid request body")
-    })
+    @ApiResponse(responseCode = "201", description = "Transaction successfully created",
+            content = @Content(schema = @Schema(implementation = TransactionDto.class)))
+    @ApiModificationResponses
     @PostMapping
     public ResponseEntity<ApiResponseDto<TransactionDto>> create(@Valid @RequestBody TransactionRequestDto dto) {
-        log.info("[TransactionController] Creating new transaction for transferType: {}", dto.getTransferType());
+        log.info("[TransactionController] Creating new transaction for transactionType: {}", dto.getTransferType());
         TransactionDto response = transactionFacade.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("Transaction created successfully", response));
     }
 
     @Operation(summary = "Delete a transaction", tags = {"Transaction Management"})
-    @ApiResponse(responseCode = "200", description = "Transaction successfully deleted")
+    @ApiResponse(responseCode = "204", description = "Transaction successfully deleted")
     @ApiDeleteResponses
     @DeleteMapping("/{transactionId}")
     public ResponseEntity<Void> delete(

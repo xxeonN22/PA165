@@ -24,7 +24,7 @@ public class Team extends BaseEntity implements Serializable {
     @Column(name = "budget_id")
     private Long budgetId;
 
-    @Column(name = "manager_id", nullable = false)
+    @Column(name = "manager_id")
     private Long managerId;
 
     @ManyToOne(fetch = FetchType.LAZY)

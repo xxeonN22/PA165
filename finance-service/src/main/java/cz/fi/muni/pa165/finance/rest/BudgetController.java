@@ -8,6 +8,7 @@ import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.api.openapi.ApiUnprocessableEntityResponse;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -15,7 +16,6 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -63,7 +63,7 @@ public class BudgetController {
     }
 
     @Operation(summary = "Delete a budget", tags = {"Budget Management"})
-    @ApiResponse(responseCode = "200", description = "Budget deleted")
+    @ApiResponse(responseCode = "204", description = "Budget deleted")
     @ApiDeleteResponses
     @DeleteMapping("/{budgetId}")
     public ResponseEntity<Void> delete(
@@ -109,6 +109,7 @@ public class BudgetController {
     @ApiResponse(responseCode = "200", description = "Amount deducted",
             content = @Content(schema = @Schema(implementation = BudgetResponseDto.class)))
     @ApiModificationResponses
+    @ApiUnprocessableEntityResponse
     @PostMapping("/{teamId}/deduct")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> deductFromBudget(
             @Parameter(description = "Team ID") @PathVariable Long teamId,
@@ -118,11 +119,10 @@ public class BudgetController {
     }
 
     @Operation(summary = "Add amount to team's budget", tags = {"Budget Transactions"})
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Amount added",
-                    content = @Content(schema = @Schema(implementation = BudgetResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Team or budget not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Amount added",
+            content = @Content(schema = @Schema(implementation = BudgetResponseDto.class)))
+    @ApiModificationResponses
+    @ApiUnprocessableEntityResponse
     @PostMapping("/{teamId}/add")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> addToBudget(
             @Parameter(description = "Team ID") @PathVariable Long teamId,

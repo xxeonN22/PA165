@@ -104,16 +104,22 @@ class TeamFacadeImplTest {
     void updateTeam_shouldReturnUpdatedBaseTeamDto() {
         Long id = team.getId();
         UpdateTeamRequestDto dto = TestDataFactory.createUpdateTeamRequestDto("HC Košice Updated", BigDecimal.valueOf(2_200_000));
-        BaseTeamDto baseTeamDto = TestDataFactory.createBaseTeamDto(id, dto.getName(), dto.getBudget());
+        BaseTeamDto baseTeamDto = TestDataFactory.createBaseTeamDto(id, dto.getName(), null);
+        BudgetResponseDto budgetResponseDto = TestDataFactory.createBudgetResponseDto();
 
         when(teamService.updateTeam(id, dto)).thenReturn(team);
         when(teamMapper.toBaseTeamDto(team)).thenReturn(baseTeamDto);
+        when(financeService.getByTeamId(id)).thenReturn(ApiResponseDto.ok("Budget retrieved", budgetResponseDto));
 
         BaseTeamDto result = teamFacade.updateTeam(id, dto);
 
-        assertThat(result).isEqualTo(baseTeamDto);
+        assertThat(result.getId()).isEqualTo(id);
+        assertThat(result.getName()).isEqualTo(dto.getName());
+        assertThat(result.getBudget()).isEqualTo(budgetResponseDto.getAmount());
+
         verify(teamService).updateTeam(id, dto);
         verify(teamMapper).toBaseTeamDto(team);
+        verify(financeService).getByTeamId(id);
     }
 
     @Test

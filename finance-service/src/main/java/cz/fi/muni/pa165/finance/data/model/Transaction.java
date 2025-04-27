@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.data.model;
 
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,7 +23,7 @@ public class Transaction extends BaseEntity implements Serializable {
     @Column(name = "from_team_id")
     private Long fromTeamId;
 
-    @Column(name = "to_team_id", nullable = false)
+    @Column(name = "to_team_id")
     private Long toTeamId;
 
     @Column(name = "player_id")
@@ -34,7 +34,7 @@ public class Transaction extends BaseEntity implements Serializable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "transfer_type", nullable = false)
-    private TransferType transferType;
+    private TransactionType transferType;
 
     @Override
     public boolean equals(Object o) {

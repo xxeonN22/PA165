@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.api.dto;
 
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -16,15 +16,12 @@ import java.math.BigDecimal;
 @Schema(name = "TransactionRequestDto", description = "DTO representing a request for financial transaction")
 public class TransactionRequestDto {
 
-    @NotNull(message = "Source team ID is required")
     @Schema(description = "ID of the team sending the funds", example = "1")
     private Long fromTeamId;
 
-    @NotNull(message = "Target team ID is required")
     @Schema(description = "ID of the team receiving the funds", example = "2")
     private Long toTeamId;
 
-    @NotNull(message = "Player ID is required")
     @Schema(description = "ID of the player involved in the transfer", example = "3")
     private Long playerId;
 
@@ -34,5 +31,5 @@ public class TransactionRequestDto {
 
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of the transfer (e.g., TRANSFER_IN, TRANSFER_OUT)", example = "TRANSFER_IN")
-    private TransferType transferType;
+    private TransactionType transferType;
 }

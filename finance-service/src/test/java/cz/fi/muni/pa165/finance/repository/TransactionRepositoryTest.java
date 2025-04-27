@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.finance.repository;
 
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
-import cz.fi.muni.pa165.data.enums.TransferType;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ class TransactionRepositoryTest {
                 .toTeamId(200L)
                 .playerId(300L)
                 .amount(BigDecimal.valueOf(50000))
-                .transferType(TransferType.TEAM_TRANSFER)
+                .transferType(TransactionType.TEAM_TRANSFER)
                 .build();
         Transaction saved = transactionRepository.save(transaction);
 
@@ -51,7 +51,7 @@ class TransactionRepositoryTest {
                 .toTeamId(201L)
                 .playerId(301L)
                 .amount(BigDecimal.valueOf(100000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build());
 
         transactionRepository.save(Transaction.builder()
@@ -59,7 +59,7 @@ class TransactionRepositoryTest {
                 .toTeamId(202L)
                 .playerId(302L)
                 .amount(BigDecimal.valueOf(200000))
-                .transferType(TransferType.TRANSFER_IN)
+                .transferType(TransactionType.TRANSFER_IN)
                 .build());
 
         List<Transaction> transactions = transactionRepository.findAll();
@@ -74,7 +74,7 @@ class TransactionRepositoryTest {
                 .toTeamId(203L)
                 .playerId(303L)
                 .amount(BigDecimal.valueOf(300000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
         Transaction saved = transactionRepository.save(transaction);
 
@@ -96,7 +96,7 @@ class TransactionRepositoryTest {
                 .fromTeamId(100L)
                 .toTeamId(200L)
                 .playerId(300L)
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
 
         assertThatThrownBy(() -> transactionRepository.saveAndFlush(invalidTransaction))
@@ -123,14 +123,14 @@ class TransactionRepositoryTest {
                 .toTeamId(500L)
                 .playerId(600L)
                 .amount(BigDecimal.valueOf(10000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
         Transaction tx2 = Transaction.builder()
                 .fromTeamId(400L)
                 .toTeamId(501L)
                 .playerId(601L)
                 .amount(BigDecimal.valueOf(15000))
-                .transferType(TransferType.TRANSFER_IN)
+                .transferType(TransactionType.TRANSFER_IN)
                 .build();
 
         transactionRepository.save(tx1);
@@ -155,14 +155,14 @@ class TransactionRepositoryTest {
                 .toTeamId(800L)
                 .playerId(900L)
                 .amount(BigDecimal.valueOf(20000))
-                .transferType(TransferType.TEAM_TRANSFER)
+                .transferType(TransactionType.TEAM_TRANSFER)
                 .build();
         Transaction tx2 = Transaction.builder()
                 .fromTeamId(701L)
                 .toTeamId(800L)
                 .playerId(901L)
                 .amount(BigDecimal.valueOf(25000))
-                .transferType(TransferType.TRANSFER_IN)
+                .transferType(TransactionType.TRANSFER_IN)
                 .build();
 
         transactionRepository.save(tx1);

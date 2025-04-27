@@ -7,6 +7,7 @@ import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.service.FinanceServiceClient;
 import cz.fi.muni.pa165.team.service.PlayerServiceClient;
+import cz.fi.muni.pa165.team.service.TeamBudgetMessageProducer;
 import cz.fi.muni.pa165.team.service.UserServiceClient;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
 import jakarta.transaction.Transactional;
@@ -45,6 +46,9 @@ class TeamControllerIT {
 
     @MockitoBean
     private PlayerServiceClient playerServiceClient;
+
+    @MockitoBean
+    private TeamBudgetMessageProducer teamBudgetMessageProducer;
 
     @Test
     void createTeam_validRequest_returnsCreated() throws Exception {

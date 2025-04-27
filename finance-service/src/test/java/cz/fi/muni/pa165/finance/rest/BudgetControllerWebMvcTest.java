@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import cz.fi.muni.pa165.finance.util.BudgetTestDataFactory;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -144,13 +145,20 @@ class BudgetControllerWebMvcTest {
 
     @Test
     void transferFunds_validRequest_returnsNoContent() throws Exception {
-        TransferFundsDto dto = BudgetTestDataFactory.createTransferFundsDto();
+        Long fromId = BudgetTestDataFactory.DEFAULT_TEAM_ID;
+        Long toId = BudgetTestDataFactory.DEFAULT_TEAM_ID + 1;
+        BigDecimal amount = BigDecimal.valueOf(100);
+
+        TransferFundsDto dto = BudgetTestDataFactory.createTransferFundsDto(fromId, toId, amount);
+        dto.setTransactionType(TransactionType.TEAM_TRANSFER);
+
+        doNothing().when(budgetFacade).transferFunds(refEq(dto));
 
         mockMvc.perform(post("/budgets/transfer")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isNoContent());
 
-        verify(budgetFacade).transferFunds(refEq(dto));
+        verify(budgetFacade, times(1)).transferFunds(refEq(dto));
     }
 }
