@@ -3,7 +3,6 @@ package cz.fi.muni.pa165.team.repository;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.util.TestDataFactory;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -19,15 +18,10 @@ class EuropeChampionsLeagueRepositoryTest {
     @Autowired
     private EuropeChampionsLeagueRepository leagueRepository;
 
-    private EuropeChampionsLeague league;
-
-    @BeforeEach
-    void setUp() {
-        this.league = TestDataFactory.createLeague();
-    }
-
     @Test
     void saveAndFindById_shouldReturnSavedLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeagueWithName("Save League");
+
         leagueRepository.save(league);
 
         Optional<EuropeChampionsLeague> found = leagueRepository.findById(league.getId());
@@ -38,17 +32,18 @@ class EuropeChampionsLeagueRepositoryTest {
     @Test
     void findById_shouldReturnEmptyIfNotExists() {
         Long nonExistentId = 1000L;
+
         Optional<EuropeChampionsLeague> result = leagueRepository.findById(nonExistentId);
+
         assertThat(result).isEmpty();
     }
 
     @Test
     void findAll_shouldReturnAllLeagues() {
-        EuropeChampionsLeague league1 = TestDataFactory.createLeague();
-        EuropeChampionsLeague league2 = league1.toBuilder().name("Švajčiarska liga").build();
+        EuropeChampionsLeague league1 = TestDataFactory.createLeagueWithName("League 1");
+        EuropeChampionsLeague league2 = TestDataFactory.createLeagueWithName("League 2");
 
-        leagueRepository.save(league1);
-        leagueRepository.save(league2);
+        leagueRepository.saveAll(List.of(league1, league2));
 
         List<EuropeChampionsLeague> result = leagueRepository.findAll();
 
@@ -57,6 +52,7 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void delete_shouldRemoveLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeagueWithName("Delete League");
         leagueRepository.save(league);
 
         leagueRepository.deleteById(league.getId());
@@ -66,11 +62,12 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void findAllActive_shouldReturnOnlyActiveLeagues() {
-        EuropeChampionsLeague activeLeague = TestDataFactory.createLeague();
-        EuropeChampionsLeague deletedLeague = activeLeague.toBuilder().name("Deleted League").deletedAt(java.time.Instant.now()).build();
+        EuropeChampionsLeague activeLeague = TestDataFactory.createLeagueWithName("Active League");
+        EuropeChampionsLeague deletedLeague = TestDataFactory.createLeagueWithName("Deleted League").toBuilder()
+                .deletedAt(java.time.Instant.now())
+                .build();
 
-        leagueRepository.save(activeLeague);
-        leagueRepository.save(deletedLeague);
+        leagueRepository.saveAll(List.of(activeLeague, deletedLeague));
 
         List<EuropeChampionsLeague> result = leagueRepository.findAllActive();
 
@@ -80,6 +77,7 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void findActiveById_shouldReturnActiveLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeagueWithName("Find Active League");
         leagueRepository.save(league);
 
         Optional<EuropeChampionsLeague> found = leagueRepository.findActiveById(league.getId());
@@ -89,7 +87,9 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void findActiveById_shouldReturnEmptyIfLeagueIsDeleted() {
-        EuropeChampionsLeague deletedLeague = league.toBuilder().deletedAt(java.time.Instant.now()).build();
+        EuropeChampionsLeague deletedLeague = TestDataFactory.createLeagueWithName("Deleted League").toBuilder()
+                .deletedAt(java.time.Instant.now())
+                .build();
         leagueRepository.save(deletedLeague);
 
         Optional<EuropeChampionsLeague> found = leagueRepository.findActiveById(deletedLeague.getId());
@@ -99,6 +99,7 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void existsByNameAndActive_shouldReturnTrueForExistingActiveLeague() {
+        EuropeChampionsLeague league = TestDataFactory.createLeagueWithName("Active League Check");
         leagueRepository.save(league);
 
         boolean exists = leagueRepository.existsByNameAndActive(league.getName());
@@ -108,7 +109,9 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void existsByNameAndActive_shouldReturnFalseForDeletedLeague() {
-        EuropeChampionsLeague deletedLeague = league.toBuilder().deletedAt(java.time.Instant.now()).build();
+        EuropeChampionsLeague deletedLeague = TestDataFactory.createLeagueWithName("Deleted League Check").toBuilder()
+                .deletedAt(java.time.Instant.now())
+                .build();
         leagueRepository.save(deletedLeague);
 
         boolean exists = leagueRepository.existsByNameAndActive(deletedLeague.getName());
@@ -125,6 +128,7 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void existsByNameAndActiveExcludingId_shouldReturnFalseWhenExcluded() {
+        EuropeChampionsLeague league = TestDataFactory.createLeagueWithName("Exclude League");
         leagueRepository.save(league);
 
         boolean exists = leagueRepository.existsByNameAndActiveExcludingId(league.getName(), league.getId());
@@ -134,12 +138,12 @@ class EuropeChampionsLeagueRepositoryTest {
 
     @Test
     void existsByNameAndActiveExcludingId_shouldReturnTrueIfOtherLeagueWithSameNameExists() {
-        leagueRepository.save(league);
+        EuropeChampionsLeague firstLeague = TestDataFactory.createLeagueWithName("SameName League");
+        EuropeChampionsLeague secondLeague = TestDataFactory.createLeagueWithName("SameName League 2");
 
-        EuropeChampionsLeague anotherLeague = TestDataFactory.createLeague().toBuilder().name(league.getName()).build();
-        leagueRepository.save(anotherLeague);
+        leagueRepository.saveAll(List.of(firstLeague, secondLeague));
 
-        boolean exists = leagueRepository.existsByNameAndActiveExcludingId(league.getName(), 999L);
+        boolean exists = leagueRepository.existsByNameAndActiveExcludingId(firstLeague.getName(), 9999L);
 
         assertThat(exists).isTrue();
     }

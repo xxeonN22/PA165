@@ -63,7 +63,6 @@ public class TestDataFactory {
 
     public static Team createAvailableTeam() {
         return createTeam(DEFAULT_TEAM_NAME).toBuilder()
-                .id(DEFAULT_TEAM_ID)
                 .managerId(null)
                 .deletedAt(null)
                 .build();
@@ -71,7 +70,6 @@ public class TestDataFactory {
 
     public static Team createDeletedTeam() {
         return createTeam(DEFAULT_TEAM_NAME).toBuilder()
-                .id(2L)
                 .managerId(null)
                 .deletedAt(Instant.now())
                 .build();
@@ -240,6 +238,12 @@ public class TestDataFactory {
                 .league(league)
                 .budgetId(budgetId)
                 .deletedAt(null)
+                .build();
+    }
+
+    public static EuropeChampionsLeague createLeagueWithName(String name) {
+        return createLeague().toBuilder()
+                .name(name)
                 .build();
     }
 }

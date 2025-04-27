@@ -18,24 +18,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 class TeamRepositoryTest {
 
+    private final Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
+
     @Autowired
     private TeamRepository teamRepository;
-
     @Autowired
-    private EuropeChampionsLeagueRepository leagueRepository;
 
+    private EuropeChampionsLeagueRepository leagueRepository;
     private EuropeChampionsLeague league;
-    private final Long budgetId = TestDataFactory.DEFAULT_BUDGET_ID;
 
     @BeforeEach
     void setUp() {
-        this.league = TestDataFactory.createActiveLeague();
-        leagueRepository.save(league);
+        this.league = leagueRepository.save(
+                TestDataFactory.createLeagueWithName("League_1")
+        );
     }
 
     @Test
     void saveAndFindById_shouldReturnSavedTeam() {
-        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, TestDataFactory.DEFAULT_TEAM_NAME);
+        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, "HC Košice");
         teamRepository.save(team);
 
         Optional<Team> found = teamRepository.findById(team.getId());
@@ -51,8 +52,8 @@ class TeamRepositoryTest {
 
     @Test
     void findAll_shouldReturnAllTeams() {
-        Team team1 = TestDataFactory.createTeamInLeague(league, 100L, 99L, "HC Košice");
-        Team team2 = TestDataFactory.createTeamInLeague(league, 200L, 100L, "HC Slovan Bratislava");
+        Team team1 = TestDataFactory.createTeamInLeague(league, 101L, 99L, "HC Košice");
+        Team team2 = TestDataFactory.createTeamInLeague(league, 102L, 100L, "HC Slovan Bratislava");
 
         teamRepository.saveAll(List.of(team1, team2));
 
@@ -63,7 +64,7 @@ class TeamRepositoryTest {
 
     @Test
     void delete_shouldRemoveTeam() {
-        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, TestDataFactory.DEFAULT_TEAM_NAME);
+        Team team = TestDataFactory.createTeamInLeague(league, 103L, budgetId, "HC Poprad");
         teamRepository.save(team);
 
         teamRepository.deleteById(team.getId());
@@ -80,7 +81,7 @@ class TeamRepositoryTest {
 
         Team deletedTeam = TestDataFactory.createDeletedTeam().toBuilder()
                 .league(league)
-                .budgetId(100L)
+                .budgetId(999L)
                 .build();
 
         teamRepository.saveAll(List.of(activeTeam, deletedTeam));
@@ -92,16 +93,16 @@ class TeamRepositoryTest {
 
     @Test
     void findActiveById_shouldReturnActiveTeam() {
-        Team team = TestDataFactory.createAvailableTeam().toBuilder()
+        Team activeTeam = TestDataFactory.createAvailableTeam().toBuilder()
                 .league(league)
                 .budgetId(budgetId)
                 .build();
 
-        teamRepository.save(team);
+        teamRepository.save(activeTeam);
 
-        Optional<Team> found = teamRepository.findActiveById(team.getId());
+        Optional<Team> found = teamRepository.findActiveById(activeTeam.getId());
 
-        assertThat(found).isPresent().contains(team);
+        assertThat(found).isPresent().contains(activeTeam);
     }
 
     @Test
@@ -120,7 +121,7 @@ class TeamRepositoryTest {
 
     @Test
     void findAvailableTeams_shouldReturnTeamsWithoutManager() {
-        Team teamWithManager = TestDataFactory.createTeamInLeague(league, 123L, 99L, "HC Nitra");
+        Team teamWithManager = TestDataFactory.createTeamInLeague(league, 104L, 99L, "HC Nitra");
         Team availableTeam = TestDataFactory.createAvailableTeam().toBuilder()
                 .league(league)
                 .budgetId(100L)
@@ -135,11 +136,12 @@ class TeamRepositoryTest {
 
     @Test
     void findByLeagueIdAndActive_shouldReturnTeamsFromGivenLeague() {
-        EuropeChampionsLeague anotherLeague = TestDataFactory.createOtherLeague();
-        leagueRepository.save(anotherLeague);
+        EuropeChampionsLeague anotherLeague = leagueRepository.save(
+                TestDataFactory.createLeagueWithName("Another League_2")
+        );
 
-        Team teamInLeague = TestDataFactory.createTeamInLeague(league, 100L, budgetId, "Team A");
-        Team teamInOtherLeague = TestDataFactory.createTeamInLeague(anotherLeague, 200L, 999L, "Team B");
+        Team teamInLeague = TestDataFactory.createTeamInLeague(league, 105L, budgetId, "Team A");
+        Team teamInOtherLeague = TestDataFactory.createTeamInLeague(anotherLeague, 106L, 1000L, "Team B");
 
         teamRepository.saveAll(List.of(teamInLeague, teamInOtherLeague));
 
@@ -150,7 +152,7 @@ class TeamRepositoryTest {
 
     @Test
     void existsByNameInLeagueAndActive_shouldReturnTrueWhenTeamExists() {
-        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, TestDataFactory.DEFAULT_TEAM_NAME);
+        Team team = TestDataFactory.createTeamInLeague(league, 107L, budgetId, "HC Košice");
         teamRepository.save(team);
 
         boolean exists = teamRepository.existsByNameInLeagueAndActive(team.getName(), league.getId());
@@ -181,7 +183,7 @@ class TeamRepositoryTest {
 
     @Test
     void existsByNameInLeagueAndActiveExcludingTeam_shouldReturnFalseWhenExcluded() {
-        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, TestDataFactory.DEFAULT_TEAM_NAME);
+        Team team = TestDataFactory.createTeamInLeague(league, 108L, budgetId, "Excluded Team");
         teamRepository.save(team);
 
         boolean exists = teamRepository.existsByNameInLeagueAndActiveExcludingTeam(team.getName(), league.getId(), team.getId());
@@ -191,13 +193,12 @@ class TeamRepositoryTest {
 
     @Test
     void existsByNameInLeagueAndActiveExcludingTeam_shouldReturnTrueWhenOtherConflictingTeamExists() {
-        Team team = TestDataFactory.createTeamInLeague(league, 100L, budgetId, TestDataFactory.DEFAULT_TEAM_NAME);
-        teamRepository.save(team);
+        Team firstTeam = TestDataFactory.createTeamInLeague(league, 109L, budgetId, "Duplicate Name");
+        Team secondTeam = TestDataFactory.createTeamInLeague(league, 110L, 1000L, "Duplicate Name");
 
-        Team conflictingTeam = TestDataFactory.createTeamInLeague(league, 200L, 999L, TestDataFactory.DEFAULT_TEAM_NAME);
-        teamRepository.save(conflictingTeam);
+        teamRepository.saveAll(List.of(firstTeam, secondTeam));
 
-        boolean exists = teamRepository.existsByNameInLeagueAndActiveExcludingTeam(team.getName(), league.getId(), 9999L);
+        boolean exists = teamRepository.existsByNameInLeagueAndActiveExcludingTeam(firstTeam.getName(), league.getId(), 99999L);
 
         assertThat(exists).isTrue();
     }
