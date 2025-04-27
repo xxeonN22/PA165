@@ -42,7 +42,7 @@ public class TransactionController {
     })
     @PostMapping
     public ResponseEntity<ApiResponseDto<TransactionDto>> create(@Valid @RequestBody TransactionRequestDto dto) {
-        log.info("[TransactionController] Creating new transaction for transferType: {}", dto.getTransferType());
+        log.info("[TransactionController] Creating new transaction for transactionType: {}", dto.getTransferType());
         TransactionDto response = transactionFacade.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("Transaction created successfully", response));

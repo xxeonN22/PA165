@@ -1,6 +1,6 @@
 package cz.fi.muni.pa165.finance.api.dto;
 
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -34,5 +34,5 @@ public class TransactionRequestDto {
 
     @NotNull(message = "Transfer type is required")
     @Schema(description = "Type of the transfer (e.g., TRANSFER_IN, TRANSFER_OUT)", example = "TRANSFER_IN")
-    private TransferType transferType;
+    private TransactionType transferType;
 }

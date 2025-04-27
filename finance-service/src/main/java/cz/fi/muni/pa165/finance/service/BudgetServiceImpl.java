@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.exceptions.InvalidOperationException;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
@@ -106,7 +106,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .fromTeamId(teamId)
                 .toTeamId(null)
                 .amount(amount)
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build());
 
         return budget;
@@ -126,7 +126,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .fromTeamId(null)
                 .toTeamId(teamId)
                 .amount(amount)
-                .transferType(TransferType.TRANSFER_IN)
+                .transferType(TransactionType.TRANSFER_IN)
                 .build());
 
         return budget;
@@ -156,7 +156,7 @@ public class BudgetServiceImpl implements BudgetService {
                 .toTeamId(dto.getToTeamId())
                 .amount(amount)
                 .playerId(null)
-                .transferType(TransferType.TEAM_TRANSFER)
+                .transferType(TransactionType.TEAM_TRANSFER)
                 .build());
 
         log.info("[BudgetService] Transferred {} from team {} to team {}", amount, dto.getFromTeamId(), dto.getToTeamId());

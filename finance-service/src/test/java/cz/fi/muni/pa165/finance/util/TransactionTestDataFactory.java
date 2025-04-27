@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.finance.util;
 
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 
@@ -20,7 +20,7 @@ public class TransactionTestDataFactory {
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
                 .amount(BigDecimal.valueOf(250_000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
     }
 
@@ -30,7 +30,7 @@ public class TransactionTestDataFactory {
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
                 .amount(BigDecimal.valueOf(250_000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
     }
 
@@ -41,7 +41,7 @@ public class TransactionTestDataFactory {
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)
                 .amount(BigDecimal.valueOf(250_000))
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
     }
 

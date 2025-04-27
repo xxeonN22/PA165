@@ -2,7 +2,7 @@ package cz.fi.muni.pa165.finance.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
-import cz.fi.muni.pa165.data.enums.TransferType;
+import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.facade.TransactionFacade;
@@ -57,7 +57,7 @@ class TransactionControllerWebMvcTest {
         TransactionRequestDto invalidRequest = TransactionRequestDto.builder()
                 .fromTeamId(1L)
                 .toTeamId(2L)
-                .transferType(TransferType.TRANSFER_OUT)
+                .transferType(TransactionType.TRANSFER_OUT)
                 .build();
 
         mockMvc.perform(post("/transactions")
