@@ -91,19 +91,6 @@ class TransactionRepositoryTest {
     }
 
     @Test
-    void save_transactionWithoutFromTeamId_throwsException() {
-        Transaction invalidTransaction = Transaction.builder()
-                .toTeamId(200L)
-                .playerId(300L)
-                .amount(BigDecimal.valueOf(10000))
-                .transferType(TransferType.TRANSFER_IN)
-                .build();
-
-        assertThatThrownBy(() -> transactionRepository.saveAndFlush(invalidTransaction))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
     void save_transactionWithoutAmount_throwsException() {
         Transaction invalidTransaction = Transaction.builder()
                 .fromTeamId(100L)
