@@ -23,7 +23,7 @@ public class Transaction extends BaseEntity implements Serializable {
     @Column(name = "from_team_id")
     private Long fromTeamId;
 
-    @Column(name = "to_team_id", nullable = false)
+    @Column(name = "to_team_id")
     private Long toTeamId;
 
     @Column(name = "player_id")
