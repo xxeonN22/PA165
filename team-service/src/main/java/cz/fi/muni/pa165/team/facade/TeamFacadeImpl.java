@@ -37,7 +37,6 @@ public class TeamFacadeImpl implements TeamFacade {
     private final PlayerMapper playerMapper;
     private final TeamBudgetMessageProducer teamBudgetMessageProducer;
 
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public TeamFacadeImpl(TeamService teamService, FinanceServiceClient financeService, UserServiceClient userService,
                           PlayerServiceClient playerService, TeamMapper teamMapper,
                           EuropeChampionsLeagueMapper leagueMapper, ManagerMapper managerMapper, PlayerMapper playerMapper,
@@ -74,7 +73,12 @@ public class TeamFacadeImpl implements TeamFacade {
     public BaseTeamDto updateTeam(Long id, UpdateTeamRequestDto dto) {
         log.info("[TeamFacade] : Updating team ID '{}'", id);
         Team updated = teamService.updateTeam(id, dto);
-        return teamMapper.toBaseTeamDto(updated);
+
+        BaseTeamDto baseTeamDto = teamMapper.toBaseTeamDto(updated);
+        ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(id);
+        baseTeamDto.setBudget(budgetResponse.getData().getAmount());
+
+        return baseTeamDto;
     }
 
     @Override
@@ -113,15 +117,26 @@ public class TeamFacadeImpl implements TeamFacade {
     public TeamSimpleResponseDto findSimpleById(Long teamId) {
         log.info("[TeamFacade] - Retrieving simple team info for ID: {}", teamId);
         Team team = teamService.findById(teamId);
-        return teamMapper.toSimpleDto(team);
+        TeamSimpleResponseDto dto = teamMapper.toSimpleDto(team);
+
+        ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(teamId);
+        dto.setBudget(budgetResponse.getData().getAmount());
+
+        return dto;
     }
 
     @Override
     public List<TeamSimpleResponseDto> findSimplesByIds(List<Long> teamIds) {
         log.info("[TeamFacade] Finding simple teams for IDs: {}", teamIds);
         List<Team> teams = teamService.findByIds(teamIds);
+
         return teams.stream()
-                .map(teamMapper::toSimpleDto)
+                .map(team -> {
+                    TeamSimpleResponseDto dto = teamMapper.toSimpleDto(team);
+                    ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(team.getId());
+                    dto.setBudget(budgetResponse.getData().getAmount());
+                    return dto;
+                })
                 .toList();
     }
 
@@ -261,7 +276,17 @@ public class TeamFacadeImpl implements TeamFacade {
     @Override
     public EuropeChampionsLeagueDto findLeagueById(Long id) {
         log.info("[TeamFacade] : Finding league by ID '{}'", id);
-        return leagueMapper.toDto(teamService.findLeagueById(id));
+
+        EuropeChampionsLeagueDto leagueDto = leagueMapper.toDto(teamService.findLeagueById(id));
+
+        if (leagueDto.getTeams() != null) {
+            for (TeamSimpleResponseDto team : leagueDto.getTeams()) {
+                ApiResponseDto<BudgetResponseDto> budgetResponse = financeService.getByTeamId(team.getId());
+                team.setBudget(budgetResponse.getData().getAmount());
+            }
+        }
+
+        return leagueDto;
     }
 
     @Override
