@@ -48,7 +48,7 @@ class GameRepositoryTest {
     @Test
     void findUpcomingByLeagueAndSeason_shouldReturnFutureGamesOnly() {
         Game futureGame = TestDataFactory.createGame();
-        Game pastGame = futureGame.toBuilder()
+        Game pastGame = TestDataFactory.createGame().toBuilder()
                 .date(LocalDateTime.now().minusDays(3))
                 .build();
 
@@ -62,7 +62,7 @@ class GameRepositoryTest {
     @Test
     void findUpcomingByLeagueSeasonAndTeam_shouldFilterCorrectly() {
         Game futureGame = TestDataFactory.createGame();
-        Game otherGame = futureGame.toBuilder()
+        Game otherGame = TestDataFactory.createGame().toBuilder()
                 .firstTeamId(2L)
                 .build();
 
@@ -139,8 +139,19 @@ class GameRepositoryTest {
                 .leagueId(7L)
                 .seasonYear(2025)
                 .build();
-        Game otherLeague = future.toBuilder().leagueId(99L).build();
-        Game otherSeason = future.toBuilder().seasonYear(1999).build();
+        Game otherLeague = TestDataFactory.createGame()
+                .toBuilder()
+                .date(LocalDateTime.now().plusDays(5))
+                .leagueId(99L)
+                .seasonYear(2025)
+                .build();
+        Game otherSeason = TestDataFactory.createGame()
+                .toBuilder()
+                .date(LocalDateTime.now().plusDays(5))
+                .leagueId(99L)
+                .seasonYear(1999)
+                .build();
+
         gameRepository.saveAll(List.of(future, otherLeague, otherSeason));
 
         List<Game> found = gameRepository.findUpcomingByLeagueAndSeason(7L, 2025);
@@ -185,7 +196,11 @@ class GameRepositoryTest {
                 .toBuilder()
                 .date(LocalDateTime.now().plusDays(3))
                 .build();
-        Game otherTeam = f2.toBuilder().firstTeamId(999L).secondTeamId(888L).build();
+        Game otherTeam = TestDataFactory.createGame()
+                .toBuilder()
+                .date(LocalDateTime.now().plusDays(3))
+                .firstTeamId(999L).secondTeamId(888L).build();
+
         gameRepository.saveAll(List.of(f1, f2, otherTeam));
 
         List<Game> found = gameRepository.findUpcomingByLeagueSeasonAndTeam(
