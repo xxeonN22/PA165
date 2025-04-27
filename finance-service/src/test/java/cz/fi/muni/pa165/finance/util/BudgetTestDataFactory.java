@@ -49,4 +49,12 @@ public class BudgetTestDataFactory {
                 .amount(BigDecimal.valueOf(250_000))
                 .build();
     }
+
+    public static TransferFundsDto createTransferFundsDto(Long fromTeamId, Long toTeamId, BigDecimal amount) {
+        return TransferFundsDto.builder()
+                .fromTeamId(fromTeamId)
+                .toTeamId(toTeamId)
+                .amount(amount)
+                .build();
+    }
 }
