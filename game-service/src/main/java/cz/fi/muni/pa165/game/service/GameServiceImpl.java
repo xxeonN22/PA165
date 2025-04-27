@@ -37,6 +37,7 @@ public class GameServiceImpl implements GameService {
     private final GameMapper gameMapper;
 
     @Override
+    @Transactional(readOnly = true)
     public Game findById(Long id) {
         log.info("[GameService] : Finding game with ID: {}", id);
         return gameRepository.findById(id)
@@ -47,6 +48,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findAll() {
         log.info("[GameService] : Retrieving all games");
         return gameRepository.findAll();
@@ -68,15 +70,12 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public void updateGameResult(Long gameId, Result result) {
         log.info("[GameService] Updating result for game ID: {}", gameId);
 
         Game existing = gameRepository.findById(gameId)
                 .orElseThrow(() -> new ResourceNotFoundException("Game with ID " + gameId + " not found."));
-
-        if (existing.getResult() != null) {
-            throw new ConflictException("Game already has a result.");
-        }
 
         existing.setResult(result);
         gameRepository.save(existing);
@@ -97,12 +96,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findByTeamId(Long teamId) {
         log.info("[GameService] Finding games for team ID: {}", teamId);
         return gameRepository.findByTeamId(teamId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findByLeagueIdAndSeasonYear(leagueId, seasonYear);
     }
@@ -184,11 +185,13 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findUpcomingByLeagueAndSeason(Long leagueId, int seasonYear) {
         return gameRepository.findUpcomingByLeagueAndSeason(leagueId, seasonYear);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> findUpcomingByLeagueSeasonAndTeam(Long leagueId, int seasonYear, Long teamId) {
         return gameRepository.findUpcomingByLeagueSeasonAndTeam(leagueId, seasonYear, teamId);
     }

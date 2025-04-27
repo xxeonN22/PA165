@@ -4,6 +4,8 @@ import cz.fi.muni.pa165.data.enums.GameResult;
 import cz.fi.muni.pa165.data.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.io.Serializable;
 
@@ -15,6 +17,8 @@ import java.io.Serializable;
 @ToString
 @Entity
 @Table(name = "results")
+@SQLDelete(sql = "UPDATE results SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Result extends BaseEntity implements Serializable {
 
     @Column(name = "first_team_score", nullable = false)
