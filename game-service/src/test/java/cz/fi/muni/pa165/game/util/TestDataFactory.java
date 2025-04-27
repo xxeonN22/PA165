@@ -41,9 +41,9 @@ public class TestDataFactory {
                 .seasonYear(2025)
                 .date(LocalDateTime.now().plusDays(3))
                 .result(createResultDto())
-                .league(createLeagueDto())
-                .firstTeam(createTeamResponseDto("HC Kometa Brno", "Jaromír", "Jágr"))
-                .secondTeam(createTeamResponseDto("Sparta Praha", "Jakub", "Novák"))
+                .leagueId(1L)
+                .firstTeamId(1L)
+                .secondTeamId(2L)
                 .build();
     }
 

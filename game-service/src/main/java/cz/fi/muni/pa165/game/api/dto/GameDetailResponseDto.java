@@ -26,11 +26,11 @@ public class GameDetailResponseDto extends ReferenceEntityDto {
     private ResultDto result;
 
     @Schema(description = "League where the game was played")
-    private LeagueWithoutTeamsAndIdDto league;
+    private Long leagueId;
 
     @Schema(description = "First team participating")
-    private TeamNameAndManagerDto firstTeam;
+    private Long firstTeamId;
 
     @Schema(description = "Second team participating")
-    private TeamNameAndManagerDto secondTeam;
+    private Long secondTeamId;
 }

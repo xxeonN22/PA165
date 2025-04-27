@@ -5,6 +5,7 @@ import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.teamService.BaseTeamDto;
 import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
 import cz.fi.muni.pa165.api.teamService.TeamWithLeagueAndManagerDto;
+import cz.fi.muni.pa165.game.api.dto.ScheduleMatchRequestDto;
 import cz.fi.muni.pa165.game.api.dto.ScheduleRequestDto;
 import cz.fi.muni.pa165.game.api.dto.ScheduleResponseDto;
 import cz.fi.muni.pa165.game.data.model.Game;
@@ -24,6 +25,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +61,7 @@ class GameControllerIT {
         gameRepository.deleteAll();
         
         leagueId = TestDataFactory.LEAGUE_ID;
-        seasonYear = 2025;
+        seasonYear = LocalDateTime.now().getYear();
         
         EuropeChampionsLeagueDto leagueDto = new EuropeChampionsLeagueDto();
         leagueDto.setId(leagueId);
@@ -161,5 +163,28 @@ class GameControllerIT {
         
         List<Game> savedGames = gameRepository.findAll();
         assertThat(savedGames).isEmpty();
+    }
+
+    @Test
+    void scheduleGame_validRequest_returnsCreatedGameWithTeamIds() throws Exception {
+        ScheduleMatchRequestDto requestDto = ScheduleMatchRequestDto.builder()
+                .firstTeamId(1L)
+                .secondTeamId(2L)
+                .scheduledTime(LocalDateTime.now().plusDays(1))
+                .leagueId(1L)
+                .seasonYear(seasonYear)
+                .build();
+
+        MvcResult result = mockMvc.perform(post("/games/schedule")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ObjectConverter.convertObjectToJson(requestDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.statusCode").value("201"))
+                .andExpect(jsonPath("$.message").value("Match scheduled"))
+                .andExpect(jsonPath("$.data").exists())
+                .andExpect(jsonPath("$.data.firstTeamId").value(1L))
+                .andExpect(jsonPath("$.data.secondTeamId").value(2L))
+                .andExpect(jsonPath("$.data.leagueId").value(1L))
+                .andReturn();
     }
 } 

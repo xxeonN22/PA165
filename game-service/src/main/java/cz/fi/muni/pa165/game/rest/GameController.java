@@ -76,7 +76,7 @@ public class GameController {
         log.info("[GameController] POST /games/schedule - Scheduling new match");
         GameDetailResponseDto match = gameFacade.scheduleMatch(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponseDto.ok("Match scheduled", match));
+                .body(ApiResponseDto.created("Match scheduled", match));
     }
 
     @Operation(summary = "Update match result", tags = {"Game Management"})

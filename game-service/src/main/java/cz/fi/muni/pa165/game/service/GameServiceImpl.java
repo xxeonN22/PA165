@@ -13,9 +13,10 @@ import cz.fi.muni.pa165.game.data.model.*;
 import cz.fi.muni.pa165.game.data.repository.GameRepository;
 import cz.fi.muni.pa165.game.mappers.GameMapper;
 import cz.fi.muni.pa165.game.mappers.SimulationMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import java.util.Random;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class GameServiceImpl implements GameService {
 
     private final GameRepository gameRepository;
@@ -33,14 +35,6 @@ public class GameServiceImpl implements GameService {
     private final SimulationMapper simulationMapper;
 
     private final GameMapper gameMapper;
-
-    @Autowired
-    public GameServiceImpl(GameRepository gameRepository, TeamServiceClient teamServiceClient,  SimulationMapper simulationMapper, GameMapper gameMapper) {
-        this.gameRepository = gameRepository;
-        this.teamServiceClient = teamServiceClient;
-        this.simulationMapper = simulationMapper;
-        this.gameMapper = gameMapper;
-    }
 
     @Override
     public Game findById(Long id) {
@@ -62,21 +56,15 @@ public class GameServiceImpl implements GameService {
     public Game scheduleMatch(Game game) {
         log.info("[GameService] Scheduling new match between {} and {}", game.getFirstTeamId(), game.getSecondTeamId());
 
-        boolean conflict = gameRepository.findAll().stream().anyMatch(existing ->
-                existing.getFirstTeamId().equals(game.getFirstTeamId()) &&
-                        existing.getSecondTeamId().equals(game.getSecondTeamId()) &&
-                        existing.getDate().equals(game.getDate())
-        );
-
-        if (conflict) {
+        if (gameRepository.matchAlreadyExists(game.getFirstTeamId(), game.getSecondTeamId(), game.getDate())) {
             log.warn("[GameService] Match already scheduled between {} and {} on {}",
                     game.getFirstTeamId(), game.getSecondTeamId(), game.getDate());
             throw new ConflictException("This match already exists at this date.");
         }
 
-        gameRepository.save(game);
+        Game saved = gameRepository.save(game);
         log.info("[GameService] Match scheduled successfully with ID: {}", game.getId());
-        return game;
+        return saved;
     }
 
     @Override
@@ -120,6 +108,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public ScheduleResponseDto generateSchedule(Long leagueId, int seasonYear) {
         log.info("[GameService] Generating schedule for leagueId={} and seasonYear={}", leagueId, seasonYear);
 
@@ -150,13 +139,12 @@ public class GameServiceImpl implements GameService {
                         .date(LocalDateTime.now().plusDays(games.size() + 1))
                         .result(null)
                         .build();
-
-                gameRepository.save(game);
                 games.add(game);
             }
         }
 
-        List<GameDetailResponseDto> gameSummaries = games.stream()
+        List<Game> savedGames = gameRepository.saveAll(games);
+        List<GameDetailResponseDto> gameSummaries = savedGames.stream()
                 .map(gameMapper::toSummaryDto)
                 .toList();
 

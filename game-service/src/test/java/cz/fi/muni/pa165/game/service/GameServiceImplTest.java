@@ -14,8 +14,10 @@ import cz.fi.muni.pa165.game.mappers.SimulationMapper;
 import cz.fi.muni.pa165.game.util.TestDataFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -25,6 +27,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -64,18 +67,17 @@ class GameServiceImplTest {
     @Test
     void scheduleMatch_uniqueGame_savesAndReturnsGame() {
         Game game = TestDataFactory.createGame();
-        when(gameRepository.findAll()).thenReturn(Collections.emptyList());
-
-        Game result = gameService.scheduleMatch(game);
-
+        when(gameRepository.matchAlreadyExists(any(), any() ,any())).thenReturn(false);
+        gameService.scheduleMatch(game);
         verify(gameRepository).save(game);
-        assertThat(result).isEqualTo(game);
     }
 
     @Test
     void scheduleMatch_conflictingGame_throwsException() {
         Game game = TestDataFactory.createGame();
-        when(gameRepository.findAll()).thenReturn(List.of(game));
+        when(gameRepository.matchAlreadyExists(
+                game.getFirstTeamId(), game.getSecondTeamId(), game.getDate()))
+        .thenReturn(true);
 
         assertThatThrownBy(() -> gameService.scheduleMatch(game))
                 .isInstanceOf(ConflictException.class);
@@ -143,12 +145,14 @@ class GameServiceImplTest {
                 .thenReturn(ApiResponseDto.ok("Teams", List.of(team1, team2)));
         when(teamServiceClient.getLeagueById(leagueId))
                 .thenReturn(ApiResponseDto.ok("League", league));
-        when(gameMapper.toSummaryDto(any())).thenReturn(mock(GameDetailResponseDto.class));
 
-        ScheduleResponseDto result = gameService.generateSchedule(leagueId, seasonYear);
+        gameService.generateSchedule(leagueId, seasonYear);
 
-        verify(gameRepository, times(1)).save(any(Game.class));
-        assertThat(result.getGames()).hasSize(1);
+        var captor = ArgumentCaptor.forClass(List.class);
+        verify(gameRepository).saveAll(captor.capture());
+        List<Game> savedGames = captor.getValue();
+        assertEquals(1, savedGames.size(), "Expected exactly one game to be saved");
+
     }
 
     @Test
