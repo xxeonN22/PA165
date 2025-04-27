@@ -9,18 +9,18 @@ import cz.fi.muni.pa165.finance.data.model.Budget;
 import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional
 public class BudgetServiceImpl implements BudgetService {
 
     private final BudgetRepository budgetRepository;
-
     private final TransactionService transactionService;
-
     private final TeamServiceClient teamService;
 
     public BudgetServiceImpl(BudgetRepository budgetRepository, TransactionService transactionService, TeamServiceClient teamService) {
@@ -31,27 +31,23 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Override
     public Budget create(Budget budget) {
-        Long id = 1L;
-        budget.setId(id);
-
-        budgetRepository.save(budget);
-        log.info("[BudgetService] Budget created");
-        return budget;
+        Budget savedBudget = budgetRepository.saveAndFlush(budget);
+        log.info("[BudgetService] Budget created with ID: {}", savedBudget.getId());
+        return savedBudget;
     }
 
     @Override
     public Budget update(Long id, Budget updatedBudget) {
-        if (budgetRepository.findById(id).isEmpty()) {
-            log.warn("[BudgetService] Update failed. Budget with ID {} not found", id);
-            throw new ResourceNotFoundException("Budget not found with ID: " + id);
-        }
-        updatedBudget.setId(id);
-        budgetRepository.save(updatedBudget);
-        log.info("[BudgetService] Budget with ID {} updated successfully", id);
-        return updatedBudget;
+        Budget existingBudget = budgetRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Budget not found with ID: " + id));
+
+        existingBudget.setAmount(updatedBudget.getAmount());
+
+        return budgetRepository.save(existingBudget);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Budget findById(Long id) {
         log.info("[BudgetService] Finding budget with ID: {}", id);
         return budgetRepository.findById(id)
@@ -62,6 +58,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Budget findByTeamId(Long teamId) {
         log.info("[BudgetService] Finding budget for team ID: {}", teamId);
         return budgetRepository.findByTeamId(teamId)
@@ -72,6 +69,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Budget> findAll() {
         log.info("[BudgetService] Retrieving all budgets");
         return budgetRepository.findAll();
@@ -83,15 +81,14 @@ public class BudgetServiceImpl implements BudgetService {
             log.warn("[BudgetService] Delete failed. Budget with ID {} not found", id);
             throw new ResourceNotFoundException("Budget with ID " + id + " not found.");
         }
-
-        budgetRepository.delete(id);
+        budgetRepository.deleteById(id);
         log.info("[BudgetService] Budget with ID {} deleted", id);
     }
 
     @Override
+    @Transactional
     public Budget deduct(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
-
         Budget budget = findByTeamId(teamId);
         BigDecimal amount = dto.getAmount();
 
@@ -113,9 +110,9 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional
     public Budget add(Long teamId, UpdateBudgetRequestDto dto) {
         teamService.getTeamById(teamId);
-
         Budget budget = findByTeamId(teamId);
         BigDecimal amount = dto.getAmount();
 
@@ -133,6 +130,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional
     public void transferFunds(TransferFundsDto dto) {
         teamService.getTeamById(dto.getFromTeamId());
         teamService.getTeamById(dto.getToTeamId());
@@ -162,6 +160,7 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean teamHasBudget(Long teamId) {
         return budgetRepository.findByTeamId(teamId).isPresent();
     }

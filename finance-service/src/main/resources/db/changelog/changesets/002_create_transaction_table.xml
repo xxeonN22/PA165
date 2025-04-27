@@ -13,15 +13,9 @@
         <constraints primaryKey="true" nullable="false"/>
       </column>
 
-      <column name="from_team_id" type="BIGINT">
-        <constraints nullable="false"/>
-      </column>
-      <column name="to_team_id" type="BIGINT">
-        <constraints nullable="false"/>
-      </column>
-      <column name="player_id" type="BIGINT">
-        <constraints nullable="false"/>
-      </column>
+      <column name="from_team_id" type="BIGINT"/>
+      <column name="to_team_id" type="BIGINT"/>
+      <column name="player_id" type="BIGINT"/>
       <column name="amount" type="DECIMAL(19,2)">
         <constraints nullable="false"/>
       </column>

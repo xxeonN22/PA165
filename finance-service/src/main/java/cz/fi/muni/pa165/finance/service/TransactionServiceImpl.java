@@ -5,11 +5,13 @@ import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Slf4j
 @Service
+@Transactional
 public class TransactionServiceImpl implements TransactionService {
 
     private final TransactionRepository transactionRepository;
@@ -20,15 +22,13 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public Transaction create(Transaction transaction) {
-        Long id = 1L;
-        transaction.setId(id);
-
-        transactionRepository.save(transaction);
+        Transaction savedTransaction = transactionRepository.save(transaction);
         log.info("[TransactionService] Transaction created");
-        return transaction;
+        return savedTransaction;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Transaction findById(Long id) {
         log.info("[TransactionService] Finding transaction with ID: {}", id);
         return transactionRepository.findById(id)
@@ -39,6 +39,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Transaction> findAll() {
         log.info("[TransactionService] Retrieving all transactions");
         return transactionRepository.findAll();
@@ -50,7 +51,7 @@ public class TransactionServiceImpl implements TransactionService {
             log.warn("[TransactionService] Delete failed. Transaction with ID {} not found", id);
             throw new ResourceNotFoundException("Transaction with ID " + id + " not found.");
         }
-        transactionRepository.delete(id);
+        transactionRepository.deleteById(id);
         log.info("[TransactionService] Transaction with ID {} deleted", id);
     }
 }

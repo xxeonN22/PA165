@@ -1,28 +1,17 @@
 package cz.fi.muni.pa165.finance.data.repository;
 
 import cz.fi.muni.pa165.finance.data.model.Transaction;
+import cz.fi.muni.pa165.data.enums.TransferType;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.List;
 
 @Repository
-public class TransactionRepository {
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
-    private final Map<Long, Transaction> transactions = new HashMap<>();
+    List<Transaction> findByFromTeamId(Long fromTeamId);
 
-    public Optional<Transaction> findById(Long id) {
-        return Optional.ofNullable(transactions.get(id));
-    }
-
-    public List<Transaction> findAll() {
-        return new ArrayList<>(transactions.values());
-    }
-
-    public void save(Transaction transaction) {
-        transactions.put(transaction.getId(), transaction);
-    }
-
-    public void delete(Long id) {
-        transactions.remove(id);
-    }
+    List<Transaction> findByToTeamId(Long toTeamId);
 }
+

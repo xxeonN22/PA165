@@ -1,54 +1,78 @@
 package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.finance.data.model.Transaction;
-import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.util.TransactionTestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class TransactionServiceImplTest {
 
-    private TransactionServiceImpl transactionService;
+    @Mock
     private TransactionRepository transactionRepository;
+
+    @InjectMocks
+    private TransactionServiceImpl transactionService;
+
+    private Transaction transaction;
+    private final Long nonExistentId = 999L;
 
     @BeforeEach
     void setUp() {
-        transactionRepository = new TransactionRepository();
-        transactionService = new TransactionServiceImpl(transactionRepository);
+        transaction = TransactionTestDataFactory.createTransaction();
     }
 
     @Test
     void create_validTransaction_transactionCreated() {
-        Transaction tx = TransactionTestDataFactory.createTransaction();
-        tx.setId(null);
+        when(transactionRepository.save(any(Transaction.class))).thenReturn(transaction);
 
-        Transaction created = transactionService.create(tx);
+        Transaction created = transactionService.create(transaction);
+
+        assertThat(created).isNotNull();
+        verify(transactionRepository).save(transaction);
+    }
+
+    @Test
+    void create_validTransaction_assignsId() {
+        Transaction toSave = TransactionTestDataFactory.createTransaction();
+        toSave.setId(null);
+
+        Transaction saved = TransactionTestDataFactory.createTransaction();
+        saved.setId(1L);
+
+        when(transactionRepository.save(any(Transaction.class))).thenReturn(saved);
+
+        Transaction created = transactionService.create(toSave);
 
         assertThat(created.getId()).isNotNull();
-        assertThat(transactionRepository.findById(created.getId())).isPresent();
-        assertThat(transactionRepository.findAll()).contains(created);
+        assertThat(created.getId()).isEqualTo(1L);
+        verify(transactionRepository).save(toSave);
     }
 
     @Test
     void findById_existingTransaction_returnsTransaction() {
-        Transaction tx = TransactionTestDataFactory.createTransaction();
-        transactionRepository.save(tx);
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
 
-        Transaction found = transactionService.findById(tx.getId());
+        Transaction found = transactionService.findById(transaction.getId());
 
-        assertThat(found).isEqualTo(tx);
+        assertThat(found).isEqualTo(transaction);
     }
 
     @Test
     void findById_nonExistentTransaction_throwsException() {
-        Long nonExistentId = 999L;
+        when(transactionRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> transactionService.findById(nonExistentId))
                 .isInstanceOf(ResourceNotFoundException.class)
@@ -57,32 +81,26 @@ class TransactionServiceImplTest {
 
     @Test
     void findAll_returnsAllTransactions() {
-        Transaction tx1 = TransactionTestDataFactory.createTransaction();
-        Transaction tx2 = TransactionTestDataFactory.createTransaction();
-        tx2.setId(2L);
-        tx2.setAmount(BigDecimal.valueOf(123_000));
-
-        transactionRepository.save(tx1);
-        transactionRepository.save(tx2);
+        List<Transaction> transactions = List.of(transaction);
+        when(transactionRepository.findAll()).thenReturn(transactions);
 
         List<Transaction> all = transactionService.findAll();
 
-        assertThat(all).containsExactlyInAnyOrder(tx1, tx2);
+        assertThat(all).containsExactlyElementsOf(transactions);
     }
 
     @Test
     void delete_existingTransaction_removesTransaction() {
-        Transaction tx = TransactionTestDataFactory.createTransaction();
-        transactionRepository.save(tx);
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
 
-        transactionService.delete(tx.getId());
+        transactionService.delete(transaction.getId());
 
-        assertThat(transactionRepository.findById(tx.getId())).isEmpty();
+        verify(transactionRepository).deleteById(transaction.getId());
     }
 
     @Test
     void delete_nonExistentTransaction_throwsException() {
-        Long nonExistentId = 999L;
+        when(transactionRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> transactionService.delete(nonExistentId))
                 .isInstanceOf(ResourceNotFoundException.class)

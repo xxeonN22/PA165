@@ -20,6 +20,7 @@ public interface BudgetMapper {
      * @param budget the budget entity
      * @return the corresponding response DTO
      */
+    @Mapping(source = "id", target = "budgetId")
     BudgetResponseDto toBudgetResponseDto(Budget budget);
 
     /**

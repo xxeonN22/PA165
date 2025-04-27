@@ -18,7 +18,6 @@ public class TransactionTestDataFactory {
 
     public static Transaction createTransaction() {
         return Transaction.builder()
-                .id(DEFAULT_TRANSACTION_ID)
                 .fromTeamId(FROM_TEAM_ID)
                 .toTeamId(TO_TEAM_ID)
                 .playerId(PLAYER_ID)

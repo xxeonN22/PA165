@@ -20,13 +20,13 @@ import java.util.Objects;
 @Table(name = "transactions")
 public class Transaction extends BaseEntity implements Serializable {
 
-    @Column(name = "from_team_id", nullable = false)
+    @Column(name = "from_team_id")
     private Long fromTeamId;
 
     @Column(name = "to_team_id", nullable = false)
     private Long toTeamId;
 
-    @Column(name = "player_id", nullable = false)
+    @Column(name = "player_id")
     private Long playerId;
 
     @Column(nullable = false)
