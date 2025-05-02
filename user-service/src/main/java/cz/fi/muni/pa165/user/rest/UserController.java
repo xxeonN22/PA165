@@ -2,12 +2,9 @@ package cz.fi.muni.pa165.user.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
-import cz.fi.muni.pa165.api.openapi.ApiLoginResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
-import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
-import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 import cz.fi.muni.pa165.user.facade.UserFacade;
@@ -39,25 +36,13 @@ public class UserController {
     @ApiResponse(responseCode = "201", description = "User successfully registered",
             content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     @ApiModificationResponses
-    @PostMapping("/register")
+    @PostMapping
     public ResponseEntity<ApiResponseDto<UserResponseDto>> register(@Valid @RequestBody UserRegisterRequestDto dto) {
         log.info("[UserController] POST /users/register - Attempt to register user with email: {}", dto.getEmail());
         UserResponseDto response = userFacade.register(dto);
         log.info("[UserController] User registered successfully with ID: {}", response.getId());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.ok("User registered successfully", response));
-    }
-
-    @Operation(summary = "Login with email and password", tags = {"User Authentication"})
-    @ApiResponse(responseCode = "200", description = "Login successful",
-            content = @Content(schema = @Schema(implementation = UserLoginResponseDto.class)))
-    @ApiLoginResponses
-    @PostMapping("/login")
-    public ResponseEntity<ApiResponseDto<UserLoginResponseDto>> login(@Valid @RequestBody UserLoginRequestDto dto) {
-        log.info("[UserController] POST /users/login - Login attempt for email: {}", dto.getEmail());
-        UserLoginResponseDto response = userFacade.authenticate(dto);
-        log.info("[UserController] Login successful for user: {}", response.getUserName());
-        return ResponseEntity.ok(ApiResponseDto.ok("Login successful", response));
     }
 
     @Operation(summary = "Get user by ID", tags = {"User Retrieval"})

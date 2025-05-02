@@ -34,6 +34,9 @@ class UserControllerTest {
     @InjectMocks
     private UserController userController;
 
+    @InjectMocks
+    private AuthController authController;
+
     @Test
     void register_validRequest_returnsCreatedUser() {
         UserRegisterRequestDto registerRequest = TestDataFactory.createUserRegisterRequestDto();
@@ -59,7 +62,7 @@ class UserControllerTest {
 
         Mockito.when(userFacade.authenticate(loginRequest)).thenReturn(expectedResponse);
 
-        ResponseEntity<ApiResponseDto<UserLoginResponseDto>> response = userController.login(loginRequest);
+        ResponseEntity<ApiResponseDto<UserLoginResponseDto>> response = authController.login(loginRequest);
 
         assertThat(response).isNotNull();
         assertThat(response.getStatusCode()).isEqualTo(OK);
@@ -108,7 +111,7 @@ class UserControllerTest {
 
         Mockito.when(userFacade.authenticate(loginRequest)).thenThrow(new UnauthorizedException("Invalid credentials"));
 
-        assertThatThrownBy(() -> userController.login(loginRequest))
+        assertThatThrownBy(() -> authController.login(loginRequest))
                 .isInstanceOf(UnauthorizedException.class)
                 .hasMessageContaining("Invalid credentials");
 
