@@ -46,7 +46,7 @@ class GameControllerWebMvcTest {
 
         mockMvc.perform(get("/games"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Games retrieved"))
+                .andExpect(jsonPath("$.message").value("All games retrieved"))
                 .andExpect(jsonPath("$.data").isArray());
     }
 
@@ -58,7 +58,7 @@ class GameControllerWebMvcTest {
         Mockito.when(gameFacade.findGameSummariesByLeagueAndSeason(leagueId, year))
                 .thenReturn(List.of(TestDataFactory.createGameDetailResponseDto()));
 
-        mockMvc.perform(get("/games/filter")
+        mockMvc.perform(get("/games")
                         .param("leagueId", leagueId.toString())
                         .param("seasonYear", String.valueOf(year)))
                 .andExpect(status().isOk())
