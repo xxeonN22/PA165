@@ -6,17 +6,17 @@ The `game-service` is a microservice in the **Ice Hockey Manager** project respo
 
 ## Functionality
 
-| Endpoint                         | Method | Description                         |
-|----------------------------------|--------|-------------------------------------|
-| `/games/{gameId}`                | GET    | Retrieve a game by its ID           |
-| `/games`                         | GET    | Get all games (optionally filtered by league and season)                                    |
-| `/games/schedule`                | POST   | Schedule a new match                |
-| `/games/{gameId}/result`         | PUT    | Update the result of a match        |
-| `/games/{gameId}`                | DELETE | Delete a game by ID                 |
+| Endpoint               | Method | Description                         |
+|------------------------|--------|-------------------------------------|
+| `/games/{gameId}`      | GET    | Retrieve a game by its ID           |
+| `/games`               | GET    | Get all games (optionally filtered by league and season)                                    |
+| `/games`       | POST   | Schedule a new match                |
+| `/games/{gameId}/result` | PUT    | Update the result of a match        |
+| `/games/{gameId}`      | DELETE | Delete a game by ID                 |
 | `/games/history?teamId={teamId}` | GET    | Retrieve match history of a team    |
-| `/games/generate-schedule`       | POST   | Generate an entire league schedule for a season |
-| `/games/{matchId}/simulate`      | POST   | Simulate a specific match           |
-| `/games/upcoming`                | POST   | Retrieve upcoming matches (for team or league based on input) |
+| `/games/schedules`      | POST   | Generate an entire league schedule for a season |
+| `/games/{matchId}/simulation` | POST   | Simulate a specific match           |
+| `/games/upcoming`      | POST   | Retrieve upcoming matches (for team or league based on input) |
 
 ---
 

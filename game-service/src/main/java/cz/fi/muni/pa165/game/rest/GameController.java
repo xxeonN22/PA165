@@ -68,10 +68,10 @@ public class GameController {
     @ApiResponse(responseCode = "201", description = "Match scheduled",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
-    @PostMapping("/schedule")
+    @PostMapping
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> scheduleMatch(
             @Valid @RequestBody ScheduleMatchRequestDto request) {
-        log.info("[GameController] POST /games/schedule - Scheduling new match");
+        log.info("[GameController] POST /games - Scheduling new match");
         GameDetailResponseDto match = gameFacade.scheduleMatch(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.created("Match scheduled", match));
@@ -116,10 +116,10 @@ public class GameController {
     @ApiResponse(responseCode = "201", description = "Schedule generated",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = GameDetailResponseDto.class))))
     @ApiModificationResponses
-    @PostMapping("/generate-schedule")
+    @PostMapping("/schedules")
     public ResponseEntity<ApiResponseDto<ScheduleResponseDto>> generateSchedule(
             @Valid @RequestBody ScheduleRequestDto request) {
-        log.info("[GameController] POST /games/generate-schedule - Generating schedule");
+        log.info("[GameController] POST /games/schedules - Generating schedule");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.created("Schedule generated", gameFacade.generateSchedule(request)));
     }
@@ -128,10 +128,10 @@ public class GameController {
     @ApiResponse(responseCode = "200", description = "Match simulated",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
-    @PostMapping("/{matchId}/simulate")
+    @PostMapping("/{matchId}/simulation")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> simulateMatch(
             @Parameter(description = "Match ID") @PathVariable Long matchId) {
-        log.info("[GameController] POST /games/{}/simulate - Simulating match", matchId);
+        log.info("[GameController] POST /games/{}/simulation - Simulating match", matchId);
         GameDetailResponseDto result = gameFacade.simulateMatch(matchId);
         return ResponseEntity.ok(ApiResponseDto.ok("Match simulated", result));
     }
