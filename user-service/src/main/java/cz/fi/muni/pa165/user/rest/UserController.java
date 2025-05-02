@@ -38,7 +38,7 @@ public class UserController {
     @ApiModificationResponses
     @PostMapping
     public ResponseEntity<ApiResponseDto<UserResponseDto>> register(@Valid @RequestBody UserRegisterRequestDto dto) {
-        log.info("[UserController] POST /users/register - Attempt to register user with email: {}", dto.getEmail());
+        log.info("[UserController] POST /users - Attempt to register user with email: {}", dto.getEmail());
         UserResponseDto response = userFacade.register(dto);
         log.info("[UserController] User registered successfully with ID: {}", response.getId());
         return ResponseEntity.status(HttpStatus.CREATED)
