@@ -17,6 +17,7 @@
   <properties>
     <common-module.version>1.0-SNAPSHOT</common-module.version>
     <spring.security.crypto.version>6.4.4</spring.security.crypto.version>
+    <logstash.logback.encoder.version>7.4</logstash.logback.encoder.version>
   </properties>
 
   <dependencies>
@@ -97,6 +98,19 @@
     <dependency>
       <groupId>org.liquibase</groupId>
       <artifactId>liquibase-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>net.logstash.logback</groupId>
+      <artifactId>logstash-logback-encoder</artifactId>
+      <version>${logstash.logback.encoder.version}</version>
     </dependency>
   </dependencies>
 
