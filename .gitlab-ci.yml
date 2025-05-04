@@ -37,9 +37,18 @@ test_project:
   artifacts:
     when: always
     reports:
-      junit: target/surefire-reports/*.xml
+      junit:
+        - user-service/target/surefire-reports/*.xml
+        - team-service/target/surefire-reports/*.xml
+        - player-service/target/surefire-reports/*.xml
+        - game-service/target/surefire-reports/*.xml
+        - finance-service/target/surefire-reports/*.xml
     paths:
-      - target/surefire-reports/
+      - user-service/target/surefire-reports/
+      - team-service/target/surefire-reports/
+      - player-service/target/surefire-reports/
+      - game-service/target/surefire-reports/
+      - finance-service/target/surefire-reports/
   rules:
     - changes:
         - src/**/*
