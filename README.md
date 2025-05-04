@@ -1,4 +1,5 @@
-# ICE HOCKEY MANAGER
+# ICE HOCKEY MANAGER   [![pipeline status](https://gitlab.fi.muni.cz/xtuka/pa165-semester-project/badges/main/pipeline.svg)](https://gitlab.fi.muni.cz/xtuka/pa165-semester-project/-/commits/main)
+
 
 ### Project Overview
 Ice Hockey Manager is a Java Enterprise project developed using **Spring Boot**. The application allows players to manage hockey teams across multiple European leagues, draft players, trade free agents, and track match results generated randomly.
