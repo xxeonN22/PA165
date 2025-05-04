@@ -64,7 +64,11 @@ checkstyle:
   artifacts:
     when: always
     paths:
-      - target/checkstyle-result.xml
+      - user-service/target/checkstyle-result.xml
+      - team-service/target/checkstyle-result.xml
+      - player-service/target/checkstyle-result.xml
+      - game-service/target/checkstyle-result.xml
+      - finance-service/target/checkstyle-result.xml
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
