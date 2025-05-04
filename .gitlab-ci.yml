@@ -60,7 +60,7 @@ test_project:
 checkstyle:
   stage: checkstyle
   script:
-    - ./mvnw checkstyle:checkstyle -B $MAVEN_CLI_OPTS
+    - ./mvnw -B --no-transfer-progress -DskipTests verify $MAVEN_CLI_OPTS
   artifacts:
     when: always
     paths:
