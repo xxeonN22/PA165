@@ -12,12 +12,12 @@
   <packaging>pom</packaging>
   <name>hockey-manager</name>
   <modules>
+    <module>common-module</module>
+    <module>user-service</module>
     <module>team-service</module>
     <module>player-service</module>
     <module>game-service</module>
-    <module>user-service</module>
     <module>finance-service</module>
-    <module>common-module</module>
   </modules>
   <properties>
     <spring-boot.version>3.4.3</spring-boot.version>
