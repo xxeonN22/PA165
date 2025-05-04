@@ -51,7 +51,7 @@ test_project:
       - finance-service/target/surefire-reports/
   rules:
     - changes:
-        - src/**/*
+        - "*/src/**/*"
 
 checkstyle:
   stage: checkstyle
