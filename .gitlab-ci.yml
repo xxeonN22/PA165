@@ -16,8 +16,12 @@ cache:
   key: maven-cache
   paths:
     - .m2/repository/
-    - target/
     - .mvn/
+    - user-service/target/
+    - team-service/target/
+    - player-service/target/
+    - game-service/target/
+    - finance-service/target/
 
 before_script:
   - chmod +x mvnw
