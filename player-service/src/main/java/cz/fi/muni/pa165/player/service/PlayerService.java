@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.player.service;
 
-import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.player.data.Player;
 
 import java.util.List;
 
@@ -21,8 +21,8 @@ public interface PlayerService {
     /**
      * Updates an existing player by ID.
      *
-     * @param id             the ID of the player to update
-     * @param updatedPlayer  the player entity containing updated data
+     * @param id            the ID of the player to update
+     * @param updatedPlayer the player entity containing updated data
      * @return the updated player
      */
     Player update(Long id, Player updatedPlayer);
