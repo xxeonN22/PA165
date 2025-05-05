@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.game.service;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.teamService.EuropeChampionsLeagueDto;
+import cz.fi.muni.pa165.api.teamService.TeamDetailResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamWithLeagueAndManagerDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -43,4 +44,13 @@ public interface TeamServiceClient {
      */
     @GetMapping("/leagues/{leagueId}")
     ApiResponseDto<EuropeChampionsLeagueDto> getLeagueById(@PathVariable("leagueId") Long leagueId);
+
+    /**
+     * Retrieves a team by its ID.
+     *
+     * @param teamId the ID of the team
+     * @return an {@link ApiResponseDto} containing team details
+     */
+    @GetMapping("/teams/{teamId}")
+    ApiResponseDto<TeamDetailResponseDto> getTeamById(@PathVariable("teamId") Long teamId);
 }
