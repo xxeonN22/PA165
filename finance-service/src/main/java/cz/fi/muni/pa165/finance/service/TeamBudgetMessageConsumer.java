@@ -20,7 +20,6 @@ public class TeamBudgetMessageConsumer {
     private final BudgetMapper budgetMapper;
     private final JmsTemplate jmsTemplate;
 
-
     /**
      * Process incoming team budget messages and creates budget for the team
      */
