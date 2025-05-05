@@ -107,7 +107,7 @@ class PlayerControllerIT {
     void delete_nonExistingPlayer_returnsNotFound() throws Exception {
         mockMvc.perform(delete("/players/{playerId}", 9999L))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Player with ID 9999 not found."));
+                .andExpect(jsonPath("$.message").value("Player with ID 9999 was not found."));
     }
 
     @Test

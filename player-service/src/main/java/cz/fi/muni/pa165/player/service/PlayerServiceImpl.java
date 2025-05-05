@@ -15,12 +15,10 @@ import java.util.List;
 public class PlayerServiceImpl implements PlayerService {
 
     private final PlayerRepository playerRepository;
-    private final TeamServiceClient teamService;
 
     @Autowired
-    public PlayerServiceImpl(PlayerRepository playerRepository, TeamServiceClient teamService) {
+    public PlayerServiceImpl(PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;
-        this.teamService = teamService;
     }
 
     @Override
@@ -79,10 +77,11 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        Player existingPlayer = findById(id);
+    public void delete(Long playerId) {
+        playerRepository.findById(playerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Player with ID " + playerId + " was not found."));
 
-        playerRepository.delete(existingPlayer);
-        log.info("[PlayerService] Player with ID {} deleted", id);
+        playerRepository.deleteById(playerId);
+        log.info("[PlayerService] Player with ID {} deleted", playerId);
     }
 }
