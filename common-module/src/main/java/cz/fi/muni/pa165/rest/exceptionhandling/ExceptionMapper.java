@@ -16,10 +16,8 @@ public class ExceptionMapper {
 
     static {
         STATUS_MAP.put(UnauthorizedException.class, HttpStatus.UNAUTHORIZED);
-        STATUS_MAP.put(ForbiddenOperationException.class, HttpStatus.FORBIDDEN);
         STATUS_MAP.put(ResourceNotFoundException.class, HttpStatus.NOT_FOUND);
         STATUS_MAP.put(ConflictException.class, HttpStatus.CONFLICT);
-        STATUS_MAP.put(InvalidRequestException.class, HttpStatus.BAD_REQUEST);
         STATUS_MAP.put(InvalidOperationException.class, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
