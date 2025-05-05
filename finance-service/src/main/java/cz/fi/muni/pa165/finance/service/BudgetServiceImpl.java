@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.finance.service;
 
 import cz.fi.muni.pa165.api.financeService.TransferFundsDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
+import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.InvalidOperationException;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
@@ -33,8 +34,13 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     @Override
-    public Budget create(Budget budget) {
-        Budget savedBudget = budgetRepository.saveAndFlush(budget);
+    public Budget create(Budget newBudget) {
+        budgetRepository.findByTeamId(newBudget.getTeamId())
+                .ifPresent(budget -> {
+                    throw new ConflictException("Budget for teamId " + newBudget.getTeamId() + " already exists");
+                });
+
+        Budget savedBudget = budgetRepository.saveAndFlush(newBudget);
         log.info("[BudgetService] Budget created with ID: {}", savedBudget.getId());
         return savedBudget;
     }
