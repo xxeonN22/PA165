@@ -17,12 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 class UserRepositoryTest {
 
+    private static final String NON_EXISTENT_EMAIL = "nonexistent@gmail.com";
+
     @Autowired
     private UserRepository userRepository;
-
     private User defaultUser;
     private User adminUser;
-    private final String nonExistentEmail = "nonexistent@gmail.com";
 
     @BeforeEach
     void setUp() {
@@ -59,7 +59,7 @@ class UserRepositoryTest {
 
     @Test
     void findByEmail_userDoesNotExist_returnsEmptyOptional() {
-        Optional<User> result = userRepository.findActiveByEmail(nonExistentEmail);
+        Optional<User> result = userRepository.findActiveByEmail(NON_EXISTENT_EMAIL);
 
         assertThat(result).isEmpty();
     }
@@ -73,7 +73,7 @@ class UserRepositoryTest {
 
     @Test
     void existsByEmail_emailDoesNotExist_returnsFalse() {
-        boolean exists = userRepository.existsActiveByEmail(nonExistentEmail);
+        boolean exists = userRepository.existsActiveByEmail(NON_EXISTENT_EMAIL);
 
         assertThat(exists).isFalse();
     }
