@@ -3,8 +3,7 @@ package cz.fi.muni.pa165.rest.exceptionhandling;
 import cz.fi.muni.pa165.exceptions.AbstractBusinessException;
 import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,10 +14,10 @@ import org.springframework.web.util.UrlPathHelper;
 
 import java.util.List;
 
+@Slf4j
 @RestControllerAdvice
 public class CustomRestGlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(CustomRestGlobalExceptionHandler.class);
     private static final UrlPathHelper URL_PATH_HELPER = new UrlPathHelper();
 
     @ExceptionHandler(AbstractBusinessException.class)
