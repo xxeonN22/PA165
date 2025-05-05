@@ -11,10 +11,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
         "cz.fi.muni.pa165.rest",
 })
 @EnableFeignClients
-public class PlayerServiceApp
-{
-    public static void main( String[] args )
-    {
+public class PlayerServiceApp {
+    public static void main(String[] args) {
         SpringApplication.run(PlayerServiceApp.class, args);
         log.info("[PlayerServiceApp] : Player service has started successfully.");
     }
