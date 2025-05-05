@@ -1,10 +1,10 @@
 package cz.fi.muni.pa165.finance.rest;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
+import cz.fi.muni.pa165.api.financeService.TransactionDto;
 import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
-import cz.fi.muni.pa165.api.financeService.TransactionDto;
 import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
 import cz.fi.muni.pa165.finance.facade.TransactionFacade;
 import io.swagger.v3.oas.annotations.Operation;
