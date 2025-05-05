@@ -87,7 +87,7 @@ Ensure you have the following installed:
 
 ```bash
   git clone git@gitlab.fi.muni.cz:xtuka/pa165-semester-project.git
-  cd ice-hockey-manager
+  cd pa165-semester-project
 ```
 
 #### ⚙️ Check if all the ports are available
@@ -117,7 +117,7 @@ Replace **port** with the actual port number and **PID** with the process ID fro
 #### 🐳 Run all the services via docker compose
 
 ```bash
-  docker compose up build --no-cache
+  docker compose build --no-cache
   docker compose up
 ```
 
