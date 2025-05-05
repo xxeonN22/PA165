@@ -1,9 +1,9 @@
 package cz.fi.muni.pa165.finance.mappers;
 
-import cz.fi.muni.pa165.finance.data.model.Transaction;
-import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
-import org.mapstruct.Mapper;
 import cz.fi.muni.pa165.api.financeService.TransactionDto;
+import cz.fi.muni.pa165.finance.api.dto.TransactionRequestDto;
+import cz.fi.muni.pa165.finance.data.model.Transaction;
+import org.mapstruct.Mapper;
 
 /**
  * MapStruct mapper for converting between {@link Transaction} entities and their DTO representations.
