@@ -27,7 +27,6 @@ public interface PlayerServiceClient {
     @GetMapping("/players/{playerId}")
     ApiResponseDto<PlayerResponseDto> getPlayerById(@PathVariable("playerId") Long playerId);
 
-
     /**
      * Retrieves all players assigned to a specific team.
      *
@@ -54,7 +53,5 @@ public interface PlayerServiceClient {
      * @return an API response containing the updated player
      */
     @PutMapping("/players/{playerId}")
-    ApiResponseDto<PlayerResponseDto> updatePlayer(
-            @PathVariable("playerId") Long playerId,
-            @RequestBody UpsertPlayerRequestDto dto);
+    ApiResponseDto<PlayerResponseDto> updatePlayer(@PathVariable("playerId") Long playerId, @RequestBody UpsertPlayerRequestDto dto);
 }
