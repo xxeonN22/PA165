@@ -9,11 +9,11 @@ import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
-import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
@@ -42,7 +42,7 @@ public class TeamServiceImpl implements TeamService {
     @Autowired
     public TeamServiceImpl(TeamRepository teamRepository,
                            EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerServiceClient playerService, UserServiceClient userService, 
+                           PlayerServiceClient playerService, UserServiceClient userService,
                            FinanceServiceClient financeService, PlayerMapper playerMapper) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
