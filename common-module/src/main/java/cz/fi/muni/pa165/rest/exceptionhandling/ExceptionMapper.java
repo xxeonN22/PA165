@@ -25,7 +25,7 @@ public class ExceptionMapper {
 
     public static ResponseEntity<ApiError> toResponseEntity(AbstractBusinessException ex, String path) {
         HttpStatus status = STATUS_MAP.getOrDefault(ex.getClass(), HttpStatus.INTERNAL_SERVER_ERROR);
-        ApiError apiError = new ApiError(status, ex.getMessage(), path, null);
+        ApiError apiError = new ApiError(status, ex.getMessage(), path);
         return new ResponseEntity<>(apiError, status);
     }
 }
