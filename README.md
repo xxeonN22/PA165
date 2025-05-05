@@ -133,6 +133,28 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 
 ---
 
+### 🔄 ActiveMQ Artemis communication
+TODO
+---
+
+### 📈 Observability (Prometheus + Loki + Grafana)
+TODO
+---
+
+### 🌱 Database seeding and optional clearing
+TODO
+---
+
+### ☁️ Openshift APIs
+TODO
+---
+
+### ▶️ Runnable scenario
+TODO
+---
+
+---
+
 ### Contributors
 | First Name | Last Name | GitLab Link                                    |
 |------------|-----------|------------------------------------------------|
