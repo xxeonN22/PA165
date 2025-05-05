@@ -1,9 +1,10 @@
 package cz.fi.muni.pa165.player.service;
 
-import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
+import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +15,9 @@ import java.util.List;
 public class PlayerServiceImpl implements PlayerService {
 
     private final PlayerRepository playerRepository;
-
     private final TeamServiceClient teamService;
 
+    @Autowired
     public PlayerServiceImpl(PlayerRepository playerRepository, TeamServiceClient teamService) {
         this.playerRepository = playerRepository;
         this.teamService = teamService;
