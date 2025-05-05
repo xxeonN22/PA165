@@ -202,4 +202,33 @@ class TeamRepositoryTest {
 
         assertThat(exists).isTrue();
     }
+
+    @Test
+    void existsByManagerIdAndActive_shouldReturnTrue_whenManagerAssignedToActiveTeam() {
+        Long managerId = TestDataFactory.DEFAULT_MANAGER_ID;
+        Team team = TestDataFactory.createTeamInLeague(league, managerId, budgetId, "Team With Manager");
+        teamRepository.save(team);
+
+        boolean exists = teamRepository.existsByManagerIdAndActive(managerId);
+
+        assertThat(exists).isTrue();
+    }
+
+    @Test
+    void existsByManagerIdAndActive_shouldReturnFalse_whenManagerNotAssignedToAnyActiveTeam() {
+        Long managerId = TestDataFactory.DEFAULT_MANAGER_ID;
+
+        boolean resultNoTeams = teamRepository.existsByManagerIdAndActive(managerId);
+        assertThat(resultNoTeams).isFalse();
+
+        Team deletedTeam = TestDataFactory.createDeletedTeam().toBuilder()
+                .managerId(managerId)
+                .league(league)
+                .budgetId(budgetId)
+                .build();
+        teamRepository.save(deletedTeam);
+
+        boolean resultDeleted = teamRepository.existsByManagerIdAndActive(managerId);
+        assertThat(resultDeleted).isFalse();
+    }
 }

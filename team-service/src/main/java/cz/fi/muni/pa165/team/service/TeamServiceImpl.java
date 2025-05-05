@@ -24,9 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -160,7 +158,7 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("User is not a manager.");
         }
 
-        if (findAll().stream().map(Team::getManagerId).anyMatch(managerId::equals)) {
+        if (teamRepository.existsByManagerIdAndActive(managerId)) {
             log.warn("[TeamService] : Manager {} is already assigned to another team", managerId);
             throw new ConflictException("Manager is already assigned to another team.");
         }
@@ -339,7 +337,8 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
         findById(teamId);
 
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();
+        List<PlayerResponseDto> players = Optional.ofNullable(playerService.getPlayersByTeamId(teamId).getData())
+                .orElse(Collections.emptyList());
 
         return players.stream()
                 .map(PlayerResponseDto::getId)
@@ -352,7 +351,8 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Getting team roster with stats for team {}", teamId);
         findById(teamId);
 
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();
+        List<PlayerResponseDto> players = Optional.ofNullable(playerService.getPlayersByTeamId(teamId).getData())
+                .orElse(Collections.emptyList());
 
         List<PlayerWithStatsOnlyResponseDto> playerStats = players.stream()
                 .map(player -> {
