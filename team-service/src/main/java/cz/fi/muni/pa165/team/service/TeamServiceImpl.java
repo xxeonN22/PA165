@@ -73,12 +73,11 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     @Transactional
-    public Team assignBudget(Long teamId, Long budgetId) {
+    public void assignBudget(Long teamId, Long budgetId) {
         Team team = findById(teamId);
         team.setBudgetId(budgetId);
         teamRepository.save(team);
         log.info("[TeamService] : Budget with ID {} assigned to team {}", budgetId, teamId);
-        return team;
     }
 
     @Override
