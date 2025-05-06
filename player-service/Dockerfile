@@ -1,10 +1,11 @@
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY . /app
 
-RUN mvn clean package -pl player-service -am -DskipTests
+COPY . .
 
-FROM eclipse-temurin:21.0.2_13-jre-jammy
+RUN mvn -B -pl player-service -am clean package -Dmaven.test.skip=true
+
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=build /app/player-service/target/player-service-*.jar app.jar
-CMD ["java","-jar","app.jar"]
+CMD ["java", "-jar", "app.jar"]
