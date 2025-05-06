@@ -134,12 +134,13 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 ---
 
 ### 🔄 ActiveMQ Artemis communication
-TODO
+- TODO - Will be added later
+
 ---
 
 ### 📈 Observability (Prometheus + Loki + Grafana)
 
-#### ✅ Prerequisites
+####  Prerequisites
 
 - **Repository was cloned successfully**
 - **All - services, prometheus, grafana, promtail, loki, exporters, artemis, databases - are up and running**
@@ -158,20 +159,26 @@ TODO
 ![img.png](docs/grafana/spring-dashboard.png)
 
 ![img_1.png](docs/grafana/postgres-dashboard.png)
+
 ---
 
 ### 🌱 Database seeding and optional clearing
-TODO
----
 
-### ☁️ Openshift APIs
-TODO
+- Database seeding and optional clear is meant to be used in dev mode. 
+- Seeders work only in `dev` mode thanks to this annotation `@Profile("dev")` above `DatabaseSeeder` class that is present in each service under `util` folder.
+- Ensure there is `.env` file in the root of the project.
+- Put `SPRING_PROFILES_ACTIVE=dev` in the `.env`
+- `docker compose down -v` to remove existing containers, networks and volumes
+- `docker compose up` to run services again, now you should be able to see seeding in the logs of services
+- In case you don't want seeding, just change `SPRING_PROFILES_ACTIVE` to `prod` in the `.env`
 ---
 
 ### ▶️ Runnable scenario
-TODO
+- TODO - Will be added after implementation.
 ---
 
+### ☁️ Openshift APIs
+- TODO - Will be added in case we implement this optional task.
 ---
 
 ### Contributors
