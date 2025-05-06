@@ -11,6 +11,8 @@ services:
     depends_on:
       - team-service-db
       - artemis
+    environment:
+      - SPRING_PROFILES_ACTIVE
 
   team-service-db:
     image: postgres:latest
@@ -33,6 +35,8 @@ services:
       - "8082:8082"
     depends_on:
       - player-service-db
+    environment:
+      - SPRING_PROFILES_ACTIVE
 
   player-service-db:
     image: postgres:latest
@@ -55,6 +59,8 @@ services:
       - "8083:8083"
     depends_on:
       - game-service-db
+    environment:
+      - SPRING_PROFILES_ACTIVE
 
   game-service-db:
     image: postgres:latest
@@ -78,6 +84,8 @@ services:
     depends_on:
       - finance-service-db
       - artemis
+    environment:
+      - SPRING_PROFILES_ACTIVE
 
   finance-service-db:
     image: postgres:latest
@@ -100,6 +108,8 @@ services:
       - "8085:8085"
     depends_on:
       - user-service-db
+    environment:
+      - SPRING_PROFILES_ACTIVE
 
   user-service-db:
     image: postgres:latest

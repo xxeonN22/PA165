@@ -18,3 +18,8 @@ spring:
 team:
   service:
     url: http://team-service:8081
+
+app:
+  db:
+    seed: false
+    clear: false
