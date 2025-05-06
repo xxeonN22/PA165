@@ -12,12 +12,12 @@
   <packaging>pom</packaging>
   <name>hockey-manager</name>
   <modules>
+    <module>common-module</module>
+    <module>user-service</module>
     <module>team-service</module>
     <module>player-service</module>
     <module>game-service</module>
-    <module>user-service</module>
     <module>finance-service</module>
-    <module>common-module</module>
   </modules>
   <properties>
     <spring-boot.version>3.4.3</spring-boot.version>
@@ -104,6 +104,18 @@
                 <version>${lombok.mapstruct.binding.version}</version>
               </path>
             </annotationProcessorPaths>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-checkstyle-plugin</artifactId>
+          <version>3.6.0</version>
+          <configuration>
+            <configLocation>checkstyle.xml</configLocation>
+            <consoleOutput>true</consoleOutput>
+            <outputFile>target/checkstyle-result.xml</outputFile>
+            <outputFileFormat>xml</outputFileFormat>
+            <failsOnError>false</failsOnError>
           </configuration>
         </plugin>
       </plugins>
