@@ -1,4 +1,5 @@
-# ICE HOCKEY MANAGER
+# ICE HOCKEY MANAGER   [![pipeline status](https://gitlab.fi.muni.cz/xtuka/pa165-semester-project/badges/main/pipeline.svg)](https://gitlab.fi.muni.cz/xtuka/pa165-semester-project/-/commits/main)
+
 
 ### Project Overview
 Ice Hockey Manager is a Java Enterprise project developed using **Spring Boot**. The application allows players to manage hockey teams across multiple European leagues, draft players, trade free agents, and track match results generated randomly.
@@ -86,7 +87,7 @@ Ensure you have the following installed:
 
 ```bash
   git clone git@gitlab.fi.muni.cz:xtuka/pa165-semester-project.git
-  cd ice-hockey-manager
+  cd pa165-semester-project
 ```
 
 #### ⚙️ Check if all the ports are available
@@ -116,7 +117,7 @@ Replace **port** with the actual port number and **PID** with the process ID fro
 #### 🐳 Run all the services via docker compose
 
 ```bash
-  docker compose up build --no-cache
+  docker compose build --no-cache
   docker compose up
 ```
 
@@ -130,6 +131,54 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 - **User Service** → [http://localhost:8085/swagger-ui/index.html](http://localhost:8085/swagger-ui/index.html)
 - **Finance Service** → [http://localhost:8086/swagger-ui/index.html](http://localhost:8086/swagger-ui/index.html)
 
+---
+
+### 🔄 ActiveMQ Artemis communication
+- TODO - Will be added later
+
+---
+
+### 📈 Observability (Prometheus + Loki + Grafana)
+
+####  Prerequisites
+
+- **Repository was cloned successfully**
+- **All - services, prometheus, grafana, promtail, loki, exporters, artemis, databases - are up and running**
+
+#### 🧾 Instructions for running Grafana and displaying dashboards for monitoring metrics
+1. Navigate to the URL `http://localhost:3000/login` and login using `admin` username and `admin` password.
+2. You don't need to update the password, just simply press `Skip` at the bottom left.
+3. You will be redirected to the `Home` screen.
+4. Click on the `Dashboards` on the left side panel. You will be redirected to `http://localhost:3000/dashboards`.
+5. Click on one of the dashboards in the list - `Postgres` or `Spring Boot`.
+6. It will navigate you to the next screen. Click on `Spring Boot Observability` or `PostgresSQL Database`.
+7. Do some requests from using Swagger open API and the data will show up.
+8. If you don's see data, make sure there is `Last 5 minutes` and `10s` refresh rate selected.
+9. At `SQL dashboard` you can select database from the list. There is `instance` filter at the top.
+
+![img.png](docs/grafana/spring-dashboard.png)
+
+![img_1.png](docs/grafana/postgres-dashboard.png)
+
+---
+
+### 🌱 Database seeding and optional clearing
+
+- Database seeding and optional clear is meant to be used in dev mode. 
+- Seeders work only in `dev` mode thanks to this annotation `@Profile("dev")` above `DatabaseSeeder` class that is present in each service under `util` folder.
+- Ensure there is `.env` file in the root of the project.
+- Put `SPRING_PROFILES_ACTIVE=dev` in the `.env`
+- `docker compose down -v` to remove existing containers, networks and volumes
+- `docker compose up` to run services again, now you should be able to see seeding in the logs of services
+- In case you don't want seeding, just change `SPRING_PROFILES_ACTIVE` to `prod` in the `.env`
+---
+
+### ▶️ Runnable scenario
+- TODO - Will be added after implementation.
+---
+
+### ☁️ Openshift APIs
+- TODO - Will be added in case we implement this optional task.
 ---
 
 ### Contributors
