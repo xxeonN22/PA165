@@ -23,13 +23,11 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TransactionControllerTest {
 
+    private final Long transactionId = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
     @Mock
     private TransactionFacade transactionFacade;
-
     @InjectMocks
     private TransactionController transactionController;
-
-    private final Long transactionId = TransactionTestDataFactory.DEFAULT_TRANSACTION_ID;
 
     @Test
     void create_validTransaction_returnsCreatedTransaction() {
