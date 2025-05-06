@@ -20,6 +20,7 @@ import java.util.Objects;
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorValue("ADMIN")
 public class User extends BaseEntity implements Serializable {
 
     @Column(name = "first_name", nullable = false)
@@ -39,7 +40,7 @@ public class User extends BaseEntity implements Serializable {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", insertable = false, updatable = false)
+    @Column(insertable = false, updatable = false)
     private UserRole role;
 
     @Override

@@ -26,6 +26,14 @@ services:
     volumes:
       - team_service_data:/var/lib/postgresql/data
 
+  team-service-exporter:
+    image: prometheuscommunity/postgres-exporter
+    container_name: team-service-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://user:secret@team-service-db:5432/team_service_db?sslmode=disable"
+    depends_on:
+      - team-service-db
+
   player-service:
     build:
       context: .
@@ -50,6 +58,14 @@ services:
     volumes:
       - player_service_data:/var/lib/postgresql/data
 
+  player-service-exporter:
+    image: prometheuscommunity/postgres-exporter
+    container_name: player-service-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://user:secret@player-service-db:5432/player_service_db?sslmode=disable"
+    depends_on:
+      - player-service-db
+
   game-service:
     build:
       context: .
@@ -73,6 +89,14 @@ services:
       - "5435:5432"
     volumes:
       - game_service_data:/var/lib/postgresql/data
+
+  game-service-exporter:
+    image: prometheuscommunity/postgres-exporter
+    container_name: game-service-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://user:secret@game-service-db:5432/game_service_db?sslmode=disable"
+    depends_on:
+      - game-service-db
 
   finance-service:
     build:
@@ -99,6 +123,14 @@ services:
     volumes:
       - finance_service_data:/var/lib/postgresql/data
 
+  finance-service-exporter:
+    image: prometheuscommunity/postgres-exporter
+    container_name: finance-service-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://user:secret@finance-service-db:5432/finance_service_db?sslmode=disable"
+    depends_on:
+      - finance-service-db
+
   user-service:
     build:
       context: .
@@ -122,15 +154,23 @@ services:
       - "5437:5432"
     volumes:
       - user_service_data:/var/lib/postgresql/data
-      
+
+  user-service-exporter:
+    image: prometheuscommunity/postgres-exporter
+    container_name: user-service-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://user:secret@user-service-db:5432/user_service_db?sslmode=disable"
+    depends_on:
+      - user-service-db
+
   artemis:
     image: apache/activemq-artemis:latest
     container_name: artemis
     ports:
-      - "8161:8161" # Web Console
-      - "61616:61616" # Core Protocol
-      - "5672:5672" # AMQP
-      - "61613:61613" # STOMP
+      - "8161:8161"
+      - "61616:61616"
+      - "5672:5672"
+      - "61613:61613"
     environment:
       ARTEMIS_USER: artemis
       ARTEMIS_PASSWORD: artemis
@@ -142,6 +182,47 @@ services:
       - artemis_data:/var/lib/artemis/data
       - artemis_etc:/var/lib/artemis/etc
 
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus-pa165
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana-pa165
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+
+  loki:
+    image: grafana/loki:2.9.4
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki-data:/loki
+
+  promtail:
+    image: grafana/promtail:2.9.4
+    container_name: promtail
+    volumes:
+      - ./promtail-config.yaml:/etc/promtail/promtail-config.yaml
+      - /var/lib/docker/containers:/var/lib/docker/containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/promtail-config.yaml
+    depends_on:
+      - loki
+
 volumes:
   team_service_data:
   player_service_data:
@@ -150,3 +231,5 @@ volumes:
   user_service_data:
   artemis_data:
   artemis_etc:
+  grafana_data:
+  loki-data:
