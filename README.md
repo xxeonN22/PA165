@@ -138,7 +138,26 @@ TODO
 ---
 
 ### 📈 Observability (Prometheus + Loki + Grafana)
-TODO
+
+#### ✅ Prerequisites
+
+- **Repository was cloned successfully**
+- **All - services, prometheus, grafana, promtail, loki, exporters, artemis, databases - are up and running**
+
+#### 🧾 Instructions for running Grafana and displaying dashboards for monitoring metrics
+1. Navigate to the URL `http://localhost:3000/login` and login using `admin` username and `admin` password.
+2. You don't need to update the password, just simply press `Skip` at the bottom left.
+3. You will be redirected to the `Home` screen.
+4. Click on the `Dashboards` on the left side panel. You will be redirected to `http://localhost:3000/dashboards`.
+5. Click on one of the dashboards in the list - `Postgres` or `Spring Boot`.
+6. It will navigate you to the next screen. Click on `Spring Boot Observability` or `PostgresSQL Database`.
+7. Do some requests from using Swagger open API and the data will show up.
+8. If you don's see data, make sure there is `Last 5 minutes` and `10s` refresh rate selected.
+9. At `SQL dashboard` you can select database from the list. There is `instance` filter at the top.
+
+![img.png](docs/grafana/spring-dashboard.png)
+
+![img_1.png](docs/grafana/postgres-dashboard.png)
 ---
 
 ### 🌱 Database seeding and optional clearing
