@@ -160,7 +160,9 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
-      - grafana-storage:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
 
   loki:
     image: grafana/loki:2.9.4
@@ -189,5 +191,5 @@ volumes:
   user_service_data:
   artemis_data:
   artemis_etc:
-  grafana-storage:
+  grafana_data:
   loki-data:
