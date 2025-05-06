@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: 'postgres-database'
+    folder: 'Postgres'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards/postgres

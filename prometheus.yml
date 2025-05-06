@@ -26,3 +26,23 @@ scrape_configs:
     metrics_path: '/actuator/prometheus'
     static_configs:
       - targets: ['finance-service:8086']
+
+  - job_name: 'user-db'
+    static_configs:
+      - targets: ['user-service-exporter:9187']
+
+  - job_name: 'team-db'
+    static_configs:
+      - targets: ['team-service-exporter:9187']
+
+  - job_name: 'player-db'
+    static_configs:
+      - targets: ['player-service-exporter:9187']
+
+  - job_name: 'game-db'
+    static_configs:
+      - targets: ['game-service-exporter:9187']
+
+  - job_name: 'finance-db'
+    static_configs:
+      - targets: ['finance-service-exporter:9187']
