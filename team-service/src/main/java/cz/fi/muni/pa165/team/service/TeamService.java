@@ -33,11 +33,10 @@ public interface TeamService {
     /**
      * Updates the budget of a team.
      *
-     * @param teamId the ID of the team
+     * @param teamId   the ID of the team
      * @param budgetId the ID of the budget to assign
-     * @return the updated team
      */
-    Team assignBudget(Long teamId, Long budgetId);
+    void assignBudget(Long teamId, Long budgetId);
 
     /**
      * Finds a team by its ID.

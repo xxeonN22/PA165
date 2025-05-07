@@ -202,7 +202,7 @@ public class TeamController {
     @Operation(summary = "Transfer player between teams", tags = {"Team Players"})
     @ApiResponse(responseCode = "204", description = "Player transferred successfully")
     @ApiModificationResponses
-    @PostMapping("/transfer")
+    @PostMapping("/transfers")
     public ResponseEntity<Void> transferPlayer(
             @Valid @RequestBody TransferPlayerRequestDto dto) {
 

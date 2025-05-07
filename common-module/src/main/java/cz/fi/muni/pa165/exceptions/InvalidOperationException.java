@@ -1,19 +1,10 @@
 package cz.fi.muni.pa165.exceptions;
 
+/**
+ * Thrown when a requested operation is invalid or not allowed in the current context.
+ */
 public class InvalidOperationException extends AbstractBusinessException {
     public InvalidOperationException(String message) {
         super(message);
-    }
-
-    public InvalidOperationException(String message, Throwable cause) {
-        super(message, cause);
-    }
-
-    public InvalidOperationException(Throwable cause) {
-        super(cause);
-    }
-
-    public InvalidOperationException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
-        super(message, cause, enableSuppression, writableStackTrace);
     }
 }

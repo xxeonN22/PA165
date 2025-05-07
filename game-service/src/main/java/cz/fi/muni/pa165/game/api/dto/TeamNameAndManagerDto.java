@@ -2,7 +2,6 @@ package cz.fi.muni.pa165.game.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter

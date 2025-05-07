@@ -4,9 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
-import cz.fi.muni.pa165.player.data.Player;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
-import cz.fi.muni.pa165.player.data.repository.PlayerRepository;
 import cz.fi.muni.pa165.player.util.TestDataFactory;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -20,7 +18,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,9 +32,6 @@ class PlayerControllerIT {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    private PlayerRepository playerRepository;
-
     @Test
     void create_validRequest_returnsCreated() throws Exception {
         UpsertPlayerRequestDto requestDto = TestDataFactory.createPlayerRequestDto();
@@ -45,17 +41,17 @@ class PlayerControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.message").value("Player created successfully"))
-                .andExpect(jsonPath("$.data.firstName").value("Connor"));
+                .andExpect(jsonPath("$.message").value("Player created successfully"));
     }
 
     @Test
     void getPlayer_existingPlayer_returnsPlayer() throws Exception {
-        Player saved = playerRepository.save(TestDataFactory.createPlayerEntity());
+        Long playerId = createPlayer("Connor", "McDavid");
 
-        mockMvc.perform(get("/players/{playerId}", saved.getId()))
+        mockMvc.perform(get("/players/{playerId}", playerId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.firstName").value("Connor"));
+                .andExpect(jsonPath("$.data.firstName").value("Connor"))
+                .andExpect(jsonPath("$.data.lastName").value("McDavid"));
     }
 
     @Test
@@ -67,7 +63,7 @@ class PlayerControllerIT {
 
     @Test
     void update_existingPlayer_returnsUpdatedPlayer() throws Exception {
-        Player saved = playerRepository.save(TestDataFactory.createPlayerEntity());
+        Long playerId = createPlayer("Connor", "McDavid");
 
         UpsertPlayerRequestDto updateDto = TestDataFactory.createPlayerRequestDto();
         updateDto.setFirstName("Leon");
@@ -75,11 +71,12 @@ class PlayerControllerIT {
 
         String updateJson = objectMapper.writeValueAsString(updateDto);
 
-        mockMvc.perform(put("/players/{playerId}", saved.getId())
+        mockMvc.perform(put("/players/{playerId}", playerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.firstName").value("Leon"));
+                .andExpect(jsonPath("$.data.firstName").value("Leon"))
+                .andExpect(jsonPath("$.data.lastName").value("Draisaitl"));
     }
 
     @Test
@@ -96,31 +93,34 @@ class PlayerControllerIT {
 
     @Test
     void delete_existingPlayer_returnsNoContent() throws Exception {
-        Player saved = playerRepository.save(TestDataFactory.createPlayerEntity());
+        Long playerId = createPlayer("Connor", "McDavid");
 
-        mockMvc.perform(delete("/players/{playerId}", saved.getId()))
+        mockMvc.perform(delete("/players/{playerId}", playerId))
                 .andExpect(status().isNoContent());
 
-        assertThat(playerRepository.findById(saved.getId())).isEmpty();
+        mockMvc.perform(get("/players/{playerId}", playerId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Player with ID " + playerId + " not found."));
     }
 
     @Test
     void delete_nonExistingPlayer_returnsNotFound() throws Exception {
         mockMvc.perform(delete("/players/{playerId}", 9999L))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Player with ID 9999 not found."));
+                .andExpect(jsonPath("$.message").value("Player with ID 9999 was not found."));
     }
 
     @Test
     void getAllPlayers_returnsList() throws Exception {
-        playerRepository.save(TestDataFactory.createPlayerEntity());
-        playerRepository.save(TestDataFactory.createPlayerEntity());
+        createPlayer("Connor", "McDavid");
+        createPlayer("Leon", "Draisaitl");
 
         String response = mockMvc.perform(get("/players"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        ApiResponseDto<List<PlayerResponseDto>> players = objectMapper.readValue(response, new TypeReference<>() {});
+        ApiResponseDto<List<PlayerResponseDto>> players = objectMapper.readValue(response, new TypeReference<>() {
+        });
         assertThat(players.getData()).hasSizeGreaterThanOrEqualTo(2);
     }
 
@@ -134,5 +134,22 @@ class PlayerControllerIT {
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors").isArray());
+    }
+
+    private Long createPlayer(String firstName, String lastName) throws Exception {
+        UpsertPlayerRequestDto dto = TestDataFactory.createPlayerRequestDto();
+        dto.setFirstName(firstName);
+        dto.setLastName(lastName);
+
+        String json = objectMapper.writeValueAsString(dto);
+
+        String response = mockMvc.perform(post("/players")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        ApiResponseDto<PlayerResponseDto> created = objectMapper.readValue(response, new TypeReference<>() {});
+        return created.getData().getId();
     }
 }

@@ -49,7 +49,7 @@ class UserRestControllerIT {
     @Test
     void register_validRequest_persistsUserAndReturnsCreated() throws Exception {
         String requestJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isCreated())
@@ -59,11 +59,11 @@ class UserRestControllerIT {
     @Test
     void register_duplicateEmail_returnsConflict() throws Exception {
         String json = objectMapper.writeValueAsString(userRegisterRequestDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isConflict())
@@ -73,13 +73,13 @@ class UserRestControllerIT {
     @Test
     void login_validCredentials_returnsSuccess() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
         UserLoginRequestDto loginDto = new UserLoginRequestDto(userRegisterRequestDto.getEmail(), userRegisterRequestDto.getPassword());
         String loginJson = objectMapper.writeValueAsString(loginDto);
-        mockMvc.perform(post("/users/login")
+        mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
@@ -90,13 +90,13 @@ class UserRestControllerIT {
     @Test
     void login_wrongPassword_returnsUnauthorized() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
         UserLoginRequestDto loginDto = new UserLoginRequestDto(userRegisterRequestDto.getEmail(), "wrongPassword");
         String loginJson = objectMapper.writeValueAsString(loginDto);
-        mockMvc.perform(post("/users/login")
+        mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isUnauthorized())
@@ -106,7 +106,7 @@ class UserRestControllerIT {
     @Test
     void getUser_existingUser_returnsUser() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        String response = mockMvc.perform(post("/users/register")
+        String response = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -130,7 +130,7 @@ class UserRestControllerIT {
     @Test
     void update_existingUser_returnsUpdatedUser() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        String response = mockMvc.perform(post("/users/register")
+        String response = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -163,7 +163,7 @@ class UserRestControllerIT {
     void register_invalidRequest_returnsBadRequest() throws Exception {
         UserRegisterRequestDto invalidDto = new UserRegisterRequestDto();
         String json = objectMapper.writeValueAsString(invalidDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -174,7 +174,7 @@ class UserRestControllerIT {
     @Test
     void register_passwordIsHashedInDatabase() throws Exception {
         String json = objectMapper.writeValueAsString(userRegisterRequestDto);
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
@@ -187,7 +187,7 @@ class UserRestControllerIT {
     void login_nullEmailAndPassword_returnsBadRequest() throws Exception {
         UserLoginRequestDto invalid = new UserLoginRequestDto(null, null);
         String json = objectMapper.writeValueAsString(invalid);
-        mockMvc.perform(post("/users/login")
+        mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -199,7 +199,7 @@ class UserRestControllerIT {
     void login_blankEmailAndPassword_returnsBadRequest() throws Exception {
         UserLoginRequestDto invalid = new UserLoginRequestDto(" ", "");
         String json = objectMapper.writeValueAsString(invalid);
-        mockMvc.perform(post("/users/login")
+        mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -210,7 +210,7 @@ class UserRestControllerIT {
     @Test
     void update_blankUsername_returnsBadRequest() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
-        String response = mockMvc.perform(post("/users/register")
+        String response = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -233,7 +233,7 @@ class UserRestControllerIT {
     void delete_existingUser_returnsNoContent() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
 
-        String responseJson = mockMvc.perform(post("/users/register")
+        String responseJson = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -255,12 +255,12 @@ class UserRestControllerIT {
     void register_existingEmailOrUserName_returnsConflict() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
 
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isConflict())

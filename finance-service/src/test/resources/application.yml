@@ -10,6 +10,3 @@ spring:
 team:
   service:
     url: http://team-service:8081
-player:
-  service:
-    url: http://player-service:8082

@@ -21,14 +21,6 @@ public interface EuropeChampionsLeagueMapper {
     EuropeChampionsLeagueDto toDto(EuropeChampionsLeague league);
 
     /**
-     * Converts a full {@link EuropeChampionsLeagueDto} to a {@link EuropeChampionsLeague} entity.
-     *
-     * @param dto the full DTO containing league data
-     * @return the corresponding league entity
-     */
-    EuropeChampionsLeague toEntity(EuropeChampionsLeagueDto dto);
-
-    /**
      * Converts an {@link UpsertLeagueRequestDto} to a {@link EuropeChampionsLeague} entity.
      * Typically used for updating an existing league.
      *

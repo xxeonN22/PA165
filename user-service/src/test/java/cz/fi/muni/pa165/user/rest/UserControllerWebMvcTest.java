@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = {UserController.class})
+@WebMvcTest(controllers = {UserController.class, AuthController.class})
 @Import(CustomRestGlobalExceptionHandler.class)
 class UserControllerWebMvcTest {
 
@@ -86,7 +86,7 @@ class UserControllerWebMvcTest {
 
         String requestJson = ObjectConverter.convertObjectToJson(request);
 
-        String resultJson = mockMvc.perform(post("/users/register")
+        String resultJson = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson)
                         .accept(MediaType.APPLICATION_JSON))
@@ -108,7 +108,7 @@ class UserControllerWebMvcTest {
 
         String requestJson = ObjectConverter.convertObjectToJson(request);
 
-        String responseJson = mockMvc.perform(post("/users/login")
+        String responseJson = mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson)
                         .accept(MediaType.APPLICATION_JSON))
@@ -132,7 +132,7 @@ class UserControllerWebMvcTest {
 
         String requestJson = ObjectConverter.convertObjectToJson(request);
 
-        mockMvc.perform(post("/users/login")
+        mockMvc.perform(post("/auth")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson)
                         .accept(MediaType.APPLICATION_JSON))
@@ -203,7 +203,7 @@ class UserControllerWebMvcTest {
 
         String requestJson = ObjectConverter.convertObjectToJson(registerRequest);
 
-        mockMvc.perform(post("/users/register")
+        mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson)
                         .accept(MediaType.APPLICATION_JSON))

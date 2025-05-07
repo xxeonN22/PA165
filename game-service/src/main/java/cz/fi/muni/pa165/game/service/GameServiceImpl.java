@@ -9,7 +9,10 @@ import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.game.api.dto.GameDetailResponseDto;
 import cz.fi.muni.pa165.game.api.dto.ScheduleResponseDto;
-import cz.fi.muni.pa165.game.data.model.*;
+import cz.fi.muni.pa165.game.data.model.Game;
+import cz.fi.muni.pa165.game.data.model.PlayerStats;
+import cz.fi.muni.pa165.game.data.model.Result;
+import cz.fi.muni.pa165.game.data.model.TeamStats;
 import cz.fi.muni.pa165.game.data.repository.GameRepository;
 import cz.fi.muni.pa165.game.mappers.GameMapper;
 import cz.fi.muni.pa165.game.mappers.SimulationMapper;
@@ -58,6 +61,11 @@ public class GameServiceImpl implements GameService {
     public Game scheduleMatch(Game game) {
         log.info("[GameService] Scheduling new match between {} and {}", game.getFirstTeamId(), game.getSecondTeamId());
 
+        teamServiceClient.getTeamById(game.getFirstTeamId());
+        teamServiceClient.getTeamById(game.getSecondTeamId());
+
+        teamServiceClient.getLeagueById(game.getLeagueId());
+
         if (gameRepository.matchAlreadyExists(game.getFirstTeamId(), game.getSecondTeamId(), game.getDate())) {
             log.warn("[GameService] Match already scheduled between {} and {} on {}",
                     game.getFirstTeamId(), game.getSecondTeamId(), game.getDate());
@@ -65,7 +73,7 @@ public class GameServiceImpl implements GameService {
         }
 
         Game saved = gameRepository.save(game);
-        log.info("[GameService] Match scheduled successfully with ID: {}", game.getId());
+        log.info("[GameService] Match scheduled successfully with ID: {}", saved.getId());
         return saved;
     }
 

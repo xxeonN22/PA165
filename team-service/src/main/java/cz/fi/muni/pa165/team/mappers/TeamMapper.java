@@ -2,10 +2,6 @@ package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.teamService.*;
 import cz.fi.muni.pa165.team.data.Team;
-import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
-import cz.fi.muni.pa165.team.api.dto.TeamWithoutIdDto;
-import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
-import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -29,25 +25,6 @@ public interface TeamMapper {
     TeamDto toDto(Team team);
 
     /**
-     * Inverse conversion of {@link #toDto(Team)}.
-     * Converts a {@link TeamDto} back to a {@link Team} entity.
-     *
-     * @param dto the team DTO
-     * @return the corresponding team entity
-     */
-    @InheritInverseConfiguration
-    Team toEntity(TeamDto dto);
-
-    /**
-     * Converts an {@link UpdateTeamRequestDto} to a {@link Team} entity.
-     * Typically used to apply updates to an existing team.
-     *
-     * @param dto the update request DTO
-     * @return the corresponding team entity with updated fields
-     */
-    Team toEntity(UpdateTeamRequestDto dto);
-
-    /**
      * Converts a {@link Team} entity to a detailed DTO {@link TeamDetailResponseDto},
      * including nested manager, league, and players information.
      *
@@ -65,26 +42,6 @@ public interface TeamMapper {
      */
     @Mapping(target = "team", expression = "java(toBaseTeamDto(team))")
     TeamWithLeagueAndManagerDto toTeamWithLeagueAndManagerDto(Team team);
-
-    /**
-     * Converts a {@link CreateTeamRequestDto} to a {@link Team} entity.
-     * The ID field is ignored and typically generated during persistence.
-     *
-     * @param dto the create team request DTO
-     * @return the corresponding team entity
-     */
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "league", ignore = true)
-    @Mapping(target = "managerId", ignore = true)
-    Team toEntity(CreateTeamRequestDto dto);
-
-    /**
-     * Converts a {@link TeamWithoutIdDto} to a {@link Team} entity.
-     *
-     * @param dto the team without id DTO
-     * @return the corresponding team entity
-     */
-    Team toEntity(TeamWithoutIdDto dto);
 
     /**
      * Converts a {@link Team} entity to a {@link BaseTeamDto} DTO.

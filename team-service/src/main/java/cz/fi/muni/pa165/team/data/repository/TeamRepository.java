@@ -82,4 +82,17 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
     boolean existsByNameInLeagueAndActiveExcludingTeam(@Param("name") String name,
                                                        @Param("leagueId") Long leagueId,
                                                        @Param("excludeTeamId") Long excludeTeamId);
+
+    /**
+     * Checks whether any active (not soft-deleted) team is already assigned to the given manager ID.
+     *
+     * @param managerId the manager ID
+     * @return true if the manager is already assigned to a team, false otherwise
+     */
+    @Query("""
+    SELECT CASE WHEN COUNT(team) > 0 THEN true ELSE false END
+    FROM Team team
+    WHERE team.deletedAt IS NULL AND team.managerId = :managerId
+""")
+    boolean existsByManagerIdAndActive(@Param("managerId") Long managerId);
 }

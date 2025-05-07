@@ -44,36 +44,34 @@ public class GameController {
         return ResponseEntity.ok(ApiResponseDto.ok("Game retrieved", gameFacade.findById(gameId)));
     }
 
-    @Operation(summary = "Get all games", tags = {"Game Retrieval"})
+    @Operation(summary = "Get all games or filter by league and season", tags = {"Game Retrieval"})
     @ApiResponse(responseCode = "200", description = "Games retrieved",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = GameDetailResponseDto.class))))
     @ApiReadOnlyStandardResponses
     @GetMapping
-    public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getAllGames() {
-        log.info("[GameController] GET /games - Retrieving all games");
-        return ResponseEntity.ok(ApiResponseDto.ok("Games retrieved", gameFacade.findAllSummaries()));
-    }
+    public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getGames(
+            @Parameter(description = "Optional League ID") @RequestParam(required = false) Long leagueId,
+            @Parameter(description = "Optional Season year") @RequestParam(required = false) Integer seasonYear) {
 
-    @Operation(summary = "Get games by league and season", tags = {"Game Retrieval"})
-    @ApiResponse(responseCode = "200", description = "Games retrieved",
-            content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
-    @ApiReadOnlyStandardResponses
-    @GetMapping("/filter")
-    public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getGamesByLeagueAndSeason(
-            @Parameter(description = "League ID") @RequestParam Long leagueId,
-            @Parameter(description = "Season year") @RequestParam int seasonYear) {
-        log.info("[GameController] GET /games/filter?leagueId={}&seasonYear={}", leagueId, seasonYear);
-        return ResponseEntity.ok(ApiResponseDto.ok("Games retrieved", gameFacade.findGameSummariesByLeagueAndSeason(leagueId, seasonYear)));
+        if (leagueId != null && seasonYear != null) {
+            log.info("[GameController] GET /games?leagueId={}&seasonYear={} - Filtered fetch", leagueId, seasonYear);
+            return ResponseEntity.ok(ApiResponseDto.ok("Filtered games retrieved",
+                    gameFacade.findGameSummariesByLeagueAndSeason(leagueId, seasonYear)));
+        }
+
+        log.info("[GameController] GET /games - Fetching all games");
+        return ResponseEntity.ok(ApiResponseDto.ok("All games retrieved",
+                gameFacade.findAllSummaries()));
     }
 
     @Operation(summary = "Schedule a new match", tags = {"Game Management"})
     @ApiResponse(responseCode = "201", description = "Match scheduled",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
-    @PostMapping("/schedule")
+    @PostMapping
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> scheduleMatch(
             @Valid @RequestBody ScheduleMatchRequestDto request) {
-        log.info("[GameController] POST /games/schedule - Scheduling new match");
+        log.info("[GameController] POST /games - Scheduling new match");
         GameDetailResponseDto match = gameFacade.scheduleMatch(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.created("Match scheduled", match));
@@ -118,10 +116,10 @@ public class GameController {
     @ApiResponse(responseCode = "201", description = "Schedule generated",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = GameDetailResponseDto.class))))
     @ApiModificationResponses
-    @PostMapping("/generate-schedule")
+    @PostMapping("/schedules")
     public ResponseEntity<ApiResponseDto<ScheduleResponseDto>> generateSchedule(
             @Valid @RequestBody ScheduleRequestDto request) {
-        log.info("[GameController] POST /games/generate-schedule - Generating schedule");
+        log.info("[GameController] POST /games/schedules - Generating schedule");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.created("Schedule generated", gameFacade.generateSchedule(request)));
     }
@@ -130,10 +128,10 @@ public class GameController {
     @ApiResponse(responseCode = "200", description = "Match simulated",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
-    @PostMapping("/{matchId}/simulate")
+    @PostMapping("/{matchId}/simulation")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> simulateMatch(
             @Parameter(description = "Match ID") @PathVariable Long matchId) {
-        log.info("[GameController] POST /games/{}/simulate - Simulating match", matchId);
+        log.info("[GameController] POST /games/{}/simulation - Simulating match", matchId);
         GameDetailResponseDto result = gameFacade.simulateMatch(matchId);
         return ResponseEntity.ok(ApiResponseDto.ok("Match simulated", result));
     }

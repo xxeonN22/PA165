@@ -19,6 +19,7 @@ public class TeamBudgetMessageProducer {
 
     /**
      * Send a team budget creation message to the queue
+     *
      * @param teamBudgetMessageDto the message to send
      */
     public void sendTeamBudgetMessage(TeamBudgetMessageDto teamBudgetMessageDto) {
@@ -27,6 +28,12 @@ public class TeamBudgetMessageProducer {
         log.info("[TeamBudgetMessageProducer] Message sent successfully for team: {}", teamBudgetMessageDto.teamId());
     }
 
+    /**
+     * JMS listener that processes budget creation acknowledgements received
+     * from the finance-service. It assigns the newly created budget ID to the corresponding team.
+     *
+     * @param ackDto the acknowledgement DTO containing the team ID and assigned budget ID
+     */
     @JmsListener(destination = JmsConfig.TEAM_BUDGET_ACK_QUEUE)
     public void processAcknowledgement(TeamBudgetAckDto ackDto) {
         log.info("[TeamBudgetMessageProducer] Received acknowledgement for team: {}", ackDto.teamId());

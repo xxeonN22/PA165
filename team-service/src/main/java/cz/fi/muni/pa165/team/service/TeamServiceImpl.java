@@ -9,11 +9,11 @@ import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
-import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
-import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
+import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
+import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
@@ -24,9 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -42,7 +40,7 @@ public class TeamServiceImpl implements TeamService {
     @Autowired
     public TeamServiceImpl(TeamRepository teamRepository,
                            EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerServiceClient playerService, UserServiceClient userService, 
+                           PlayerServiceClient playerService, UserServiceClient userService,
                            FinanceServiceClient financeService, PlayerMapper playerMapper) {
         this.teamRepository = teamRepository;
         this.leagueRepository = leagueRepository;
@@ -73,12 +71,11 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     @Transactional
-    public Team assignBudget(Long teamId, Long budgetId) {
+    public void assignBudget(Long teamId, Long budgetId) {
         Team team = findById(teamId);
         team.setBudgetId(budgetId);
         teamRepository.save(team);
         log.info("[TeamService] : Budget with ID {} assigned to team {}", budgetId, teamId);
-        return team;
     }
 
     @Override
@@ -161,7 +158,7 @@ public class TeamServiceImpl implements TeamService {
             throw new ConflictException("User is not a manager.");
         }
 
-        if (findAll().stream().map(Team::getManagerId).anyMatch(managerId::equals)) {
+        if (teamRepository.existsByManagerIdAndActive(managerId)) {
             log.warn("[TeamService] : Manager {} is already assigned to another team", managerId);
             throw new ConflictException("Manager is already assigned to another team.");
         }
@@ -340,7 +337,8 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Getting player IDs from team {}", teamId);
         findById(teamId);
 
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();
+        List<PlayerResponseDto> players = Optional.ofNullable(playerService.getPlayersByTeamId(teamId).getData())
+                .orElse(Collections.emptyList());
 
         return players.stream()
                 .map(PlayerResponseDto::getId)
@@ -353,7 +351,8 @@ public class TeamServiceImpl implements TeamService {
         log.info("[TeamService] : Getting team roster with stats for team {}", teamId);
         findById(teamId);
 
-        List<PlayerResponseDto> players = playerService.getPlayersByTeamId(teamId).getData();
+        List<PlayerResponseDto> players = Optional.ofNullable(playerService.getPlayersByTeamId(teamId).getData())
+                .orElse(Collections.emptyList());
 
         List<PlayerWithStatsOnlyResponseDto> playerStats = players.stream()
                 .map(player -> {

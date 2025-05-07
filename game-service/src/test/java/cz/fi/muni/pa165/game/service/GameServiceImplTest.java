@@ -67,7 +67,10 @@ class GameServiceImplTest {
     @Test
     void scheduleMatch_uniqueGame_savesAndReturnsGame() {
         Game game = TestDataFactory.createGame();
+
         when(gameRepository.matchAlreadyExists(any(), any() ,any())).thenReturn(false);
+        when(gameRepository.save(game)).thenReturn(game);
+
         gameService.scheduleMatch(game);
         verify(gameRepository).save(game);
     }

@@ -94,7 +94,7 @@ class GameControllerIT {
                 .seasonYear(seasonYear)
                 .build();
         
-        MvcResult result = mockMvc.perform(post("/games/generate-schedule")
+        MvcResult result = mockMvc.perform(post("/games/schedules")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())
@@ -138,7 +138,7 @@ class GameControllerIT {
                 .seasonYear(seasonYear)
                 .build();
         
-        mockMvc.perform(post("/games/generate-schedule")
+        mockMvc.perform(post("/games/schedules")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isNotFound())
@@ -155,7 +155,7 @@ class GameControllerIT {
                 .seasonYear(1800)
                 .build();
         
-        mockMvc.perform(post("/games/generate-schedule")
+        mockMvc.perform(post("/games/schedules")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isBadRequest())
@@ -175,7 +175,7 @@ class GameControllerIT {
                 .seasonYear(seasonYear)
                 .build();
 
-        MvcResult result = mockMvc.perform(post("/games/schedule")
+        MvcResult result = mockMvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())

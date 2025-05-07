@@ -1,11 +1,11 @@
 package cz.fi.muni.pa165.user.facade;
 
 import cz.fi.muni.pa165.api.userService.UserResponseDto;
-import cz.fi.muni.pa165.user.data.Manager;
 import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
+import cz.fi.muni.pa165.user.data.Manager;
 import cz.fi.muni.pa165.user.data.User;
 import cz.fi.muni.pa165.user.mappers.UserMapper;
 import cz.fi.muni.pa165.user.service.UserService;
@@ -21,7 +21,6 @@ public class UserFacadeImpl implements UserFacade {
     private final UserMapper mapper;
 
     @Autowired
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public UserFacadeImpl(UserService userService, UserMapper mapper) {
         this.userService = userService;
         this.mapper = mapper;
@@ -53,7 +52,6 @@ public class UserFacadeImpl implements UserFacade {
         log.debug("[UserFacade] - Authentication successful for email: {}", user.getEmail());
         return new UserLoginResponseDto("Login successful", user.getUserName());
     }
-
 
     @Override
     public UserResponseDto getById(Long id) {

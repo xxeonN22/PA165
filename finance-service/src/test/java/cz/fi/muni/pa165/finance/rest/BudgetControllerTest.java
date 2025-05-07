@@ -23,13 +23,11 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class BudgetControllerTest {
 
+    private final Long budgetId = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
     @Mock
     private BudgetFacade budgetFacade;
-
     @InjectMocks
     private BudgetController budgetController;
-
-    private final Long budgetId = BudgetTestDataFactory.DEFAULT_BUDGET_ID;
 
     @Test
     void create_validRequest_returnsCreatedBudget() {

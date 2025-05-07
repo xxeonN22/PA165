@@ -142,8 +142,6 @@ class TeamControllerIT {
                 .andExpect(status().isNoContent());
     }
 
-    // ================= PRIVATE HELPERS ===================
-
     private Long createLeague() throws Exception {
         String body = objectMapper.writeValueAsString(TestDataFactory.createUpsertLeagueRequestDto(TestDataFactory.DEFAULT_LEAGUE_NAME, TestDataFactory.DEFAULT_COUNTRY));
 

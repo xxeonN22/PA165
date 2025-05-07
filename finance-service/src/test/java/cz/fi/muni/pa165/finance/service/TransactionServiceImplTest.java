@@ -1,8 +1,8 @@
 package cz.fi.muni.pa165.finance.service;
 
+import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.data.model.Transaction;
 import cz.fi.muni.pa165.finance.data.repository.TransactionRepository;
-import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.finance.util.TransactionTestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,20 +14,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionServiceImplTest {
 
+    private final Long nonExistentId = 999L;
     @Mock
     private TransactionRepository transactionRepository;
-
     @InjectMocks
     private TransactionServiceImpl transactionService;
-
     private Transaction transaction;
-    private final Long nonExistentId = 999L;
 
     @BeforeEach
     void setUp() {

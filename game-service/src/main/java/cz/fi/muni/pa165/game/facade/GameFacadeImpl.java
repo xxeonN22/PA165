@@ -1,12 +1,12 @@
 package cz.fi.muni.pa165.game.facade;
 
 import cz.fi.muni.pa165.game.api.dto.*;
-import cz.fi.muni.pa165.game.data.model.*;
+import cz.fi.muni.pa165.game.data.model.Game;
+import cz.fi.muni.pa165.game.data.model.Result;
 import cz.fi.muni.pa165.game.mappers.GameMapper;
 import cz.fi.muni.pa165.game.service.GameService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Year;

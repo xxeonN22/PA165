@@ -102,7 +102,7 @@ class LeagueControllerIT {
     @Test
     void assignTeamToLeague_validRequest_returnsNoContent() throws Exception {
         Long leagueId = createLeague();
-        Long teamId = createTeamWithoutLeague(); // <<< voláme createTeamWithoutLeague()!
+        Long teamId = createTeamWithoutLeague();
 
         mockMvc.perform(post("/teams/{teamId}/league/{leagueId}", teamId, leagueId))
                 .andExpect(status().isNoContent());
@@ -155,7 +155,7 @@ class LeagueControllerIT {
         BudgetResponseDto budget = TestDataFactory.createBudgetResponseDto(TestDataFactory.DEFAULT_BUDGET_ID, TestDataFactory.DEFAULT_TEAM_ID, teamDto.getInitialBudgetAmount());
 
         when(financeServiceClient.create(any())).thenReturn(ApiResponseDto.ok("Budget created", budget));
-        when(financeServiceClient.getByTeamId(any())).thenReturn(ApiResponseDto.ok("Budget retrieved", budget)); // MOCK AJ getByTeamId()
+        when(financeServiceClient.getByTeamId(any())).thenReturn(ApiResponseDto.ok("Budget retrieved", budget));
 
         String response = mockMvc.perform(post("/teams")
                         .contentType(MediaType.APPLICATION_JSON)

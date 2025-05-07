@@ -6,7 +6,6 @@ import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.financeService.BudgetRequestDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.financeService.UpdateBudgetRequestDto;
-import cz.fi.muni.pa165.finance.data.repository.BudgetRepository;
 import cz.fi.muni.pa165.finance.util.BudgetTestDataFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ class BudgetRestControllerIT {
     private BudgetRequestDto budgetRequestDto;
 
     @Autowired
-    public BudgetRestControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, BudgetRepository budgetRepository) {
+    public BudgetRestControllerIT(MockMvc mockMvc, ObjectMapper objectMapper) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
     }

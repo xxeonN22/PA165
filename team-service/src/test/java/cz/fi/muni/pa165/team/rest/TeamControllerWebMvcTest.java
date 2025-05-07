@@ -153,7 +153,7 @@ class TeamControllerWebMvcTest {
     void transferPlayer_shouldReturnNoContent() throws Exception {
         TransferPlayerRequestDto dto = TestDataFactory.createTransferPlayerRequestDto();
 
-        mockMvc.perform(post("/teams/transfer")
+        mockMvc.perform(post("/teams/transfers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isNoContent());

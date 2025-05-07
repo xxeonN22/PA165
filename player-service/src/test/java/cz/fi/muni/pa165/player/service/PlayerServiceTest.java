@@ -108,10 +108,9 @@ class PlayerServiceTest {
         player.setId(playerId);
 
         when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
-
         playerService.delete(playerId);
 
-        verify(playerRepository).delete(player);
+        verify(playerRepository).deleteById(playerId);
     }
 
     @Test

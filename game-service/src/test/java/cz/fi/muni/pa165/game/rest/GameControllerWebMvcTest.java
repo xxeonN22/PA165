@@ -46,7 +46,7 @@ class GameControllerWebMvcTest {
 
         mockMvc.perform(get("/games"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Games retrieved"))
+                .andExpect(jsonPath("$.message").value("All games retrieved"))
                 .andExpect(jsonPath("$.data").isArray());
     }
 
@@ -58,7 +58,7 @@ class GameControllerWebMvcTest {
         Mockito.when(gameFacade.findGameSummariesByLeagueAndSeason(leagueId, year))
                 .thenReturn(List.of(TestDataFactory.createGameDetailResponseDto()));
 
-        mockMvc.perform(get("/games/filter")
+        mockMvc.perform(get("/games")
                         .param("leagueId", leagueId.toString())
                         .param("seasonYear", String.valueOf(year)))
                 .andExpect(status().isOk())
@@ -71,7 +71,7 @@ class GameControllerWebMvcTest {
         GameDetailResponseDto response = Mockito.mock(GameDetailResponseDto.class);
         Mockito.when(gameFacade.scheduleMatch(any())).thenReturn(response);
 
-        mockMvc.perform(post("/games/schedule")
+        mockMvc.perform(post("/games")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ObjectConverter.convertObjectToJson(request)))
                 .andExpect(status().isCreated())
@@ -118,7 +118,7 @@ class GameControllerWebMvcTest {
         ScheduleResponseDto response = Mockito.mock(ScheduleResponseDto.class);
         Mockito.when(gameFacade.generateSchedule(any())).thenReturn(response);
 
-        mockMvc.perform(post("/games/generate-schedule")
+        mockMvc.perform(post("/games/schedules")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ObjectConverter.convertObjectToJson(request)))
                 .andExpect(status().isCreated())
@@ -130,7 +130,7 @@ class GameControllerWebMvcTest {
         GameDetailResponseDto dto = TestDataFactory.createGameDetailResponseDto();
         Mockito.when(gameFacade.simulateMatch(gameId)).thenReturn(dto);
 
-        mockMvc.perform(post("/games/{matchId}/simulate", gameId))
+        mockMvc.perform(post("/games/{matchId}/simulation", gameId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Match simulated"));
     }

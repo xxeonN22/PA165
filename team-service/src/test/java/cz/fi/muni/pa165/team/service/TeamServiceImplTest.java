@@ -40,37 +40,29 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TeamServiceImplTest {
 
-    @Mock
-    private TeamRepository teamRepository;
-
-    @Mock
-    private EuropeChampionsLeagueRepository leagueRepository;
-
-    @Mock
-    private PlayerServiceClient playerService;
-
-    @Mock
-    private UserServiceClient userService;
-
-    @Mock
-    private FinanceServiceClient financeService;
-
-    @Mock
-    private ManagerMapper managerMapper;
-
-    @Mock
-    private PlayerMapper playerMapper;
-
-    @InjectMocks
-    private TeamServiceImpl teamService;
-
-    private Team team;
-    private EuropeChampionsLeague league;
     private final Long leagueId = TestDataFactory.DEFAULT_LEAGUE_ID;
     private final Long teamId = TestDataFactory.DEFAULT_TEAM_ID;
     private final Long playerId = TestDataFactory.DEFAULT_PLAYER_ID;
     private final Long managerId = TestDataFactory.DEFAULT_MANAGER_ID;
     private final Long nonExistentId = 100L;
+    @Mock
+    private TeamRepository teamRepository;
+    @Mock
+    private EuropeChampionsLeagueRepository leagueRepository;
+    @Mock
+    private PlayerServiceClient playerService;
+    @Mock
+    private UserServiceClient userService;
+    @Mock
+    private FinanceServiceClient financeService;
+    @Mock
+    private ManagerMapper managerMapper;
+    @Mock
+    private PlayerMapper playerMapper;
+    @InjectMocks
+    private TeamServiceImpl teamService;
+    private Team team;
+    private EuropeChampionsLeague league;
 
     @BeforeEach
     void setUp() {
@@ -777,7 +769,7 @@ class TeamServiceImplTest {
         conflictingTeam.setManagerId(managerId);
 
         when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
-        when(teamRepository.findAllActive()).thenReturn(List.of(conflictingTeam));
+        when(teamRepository.existsByManagerIdAndActive(managerId)).thenReturn(true);
 
         UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 

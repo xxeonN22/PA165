@@ -20,7 +20,7 @@ import java.lang.annotation.*;
                                       "statusCode": 400,
                                       "error": "BAD_REQUEST",
                                       "message": "Validation failed",
-                                      "path": "/users/login",
+                                      "path": "/auth",
                                       "errors": ["email must not be blank"]
                                     }
                                 """))
@@ -32,7 +32,7 @@ import java.lang.annotation.*;
                                       "statusCode": 401,
                                       "error": "UNAUTHORIZED",
                                       "message": "Invalid credentials",
-                                      "path": "/users/login"
+                                      "path": "/auth"
                                     }
                                 """))
         ),
@@ -43,7 +43,7 @@ import java.lang.annotation.*;
                                       "statusCode": 404,
                                       "error": "NOT_FOUND",
                                       "message": "User not found",
-                                      "path": "/users/login"
+                                      "path": "/auth"
                                     }
                                 """))
         ),
@@ -54,7 +54,7 @@ import java.lang.annotation.*;
                                       "statusCode": 500,
                                       "error": "INTERNAL_SERVER_ERROR",
                                       "message": "Unexpected error occurred",
-                                      "path": "/users/login"
+                                      "path": "/auth"
                                     }
                                 """))
         )

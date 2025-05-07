@@ -30,5 +30,12 @@ public interface PlayerMapper {
     @Mapping(target = "team.id", source = "teamId")
     PlayerResponseDto toDto(Player player);
 
+    /**
+     * Converts a {@link Player} entity to a {@link PlayerShortDto},
+     * which is a lightweight representation containing only selected fields.
+     *
+     * @param player the player entity
+     * @return the corresponding PlayerShortDto
+     */
     PlayerShortDto toShortDto(Player player);
 }
