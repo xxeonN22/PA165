@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -42,6 +43,7 @@ public class TeamController {
     @ApiResponse(responseCode = "201", description = "Team successfully created",
             content = @Content(schema = @Schema(implementation = BaseTeamDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<BaseTeamDto>> createTeam(@Valid @RequestBody CreateTeamRequestDto dto) {
         log.info("[TeamController] Creating team: {}", dto.getName());
@@ -54,6 +56,7 @@ public class TeamController {
     @ApiResponse(responseCode = "200", description = "Team successfully updated",
             content = @Content(schema = @Schema(implementation = TeamDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PutMapping("/{teamId}")
     public ResponseEntity<ApiResponseDto<BaseTeamDto>> updateTeam(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -66,6 +69,7 @@ public class TeamController {
     @Operation(summary = "Soft delete a team by ID", description = "Marks the team as deleted by setting deletedAt. Does not remove from DB.", tags = {"Team Management"})
     @ApiResponse(responseCode = "204", description = "Team successfully deleted")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{teamId}")
     public ResponseEntity<Void> deleteTeam(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
@@ -176,6 +180,7 @@ public class TeamController {
     @Operation(summary = "Assign player to team", tags = {"Team Players"})
     @ApiResponse(responseCode = "204", description = "Player assigned successfully")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> assignPlayer(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -190,6 +195,7 @@ public class TeamController {
     @Operation(summary = "Remove player from team", tags = {"Team Players"})
     @ApiResponse(responseCode = "204", description = "Player removed")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> removePlayer(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -202,6 +208,7 @@ public class TeamController {
     @Operation(summary = "Transfer player between teams", tags = {"Team Players"})
     @ApiResponse(responseCode = "204", description = "Player transferred successfully")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/transfers")
     public ResponseEntity<Void> transferPlayer(
             @Valid @RequestBody TransferPlayerRequestDto dto) {
@@ -216,6 +223,7 @@ public class TeamController {
     @Operation(summary = "Assign manager to team", tags = {"Team Managers"})
     @ApiResponse(responseCode = "204", description = "Manager assigned")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/{teamId}/manager/{managerId}")
     public ResponseEntity<Void> assignManager(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -228,6 +236,7 @@ public class TeamController {
     @Operation(summary = "Remove manager from team", tags = {"Team Managers"})
     @ApiResponse(responseCode = "204", description = "Manager removed")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{teamId}/manager")
     public ResponseEntity<Void> removeManager(
             @PathVariable Long teamId) {
@@ -239,6 +248,7 @@ public class TeamController {
     @Operation(summary = "Create a new league", tags = {"League Management"})
     @ApiResponse(responseCode = "201", description = "League created")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/leagues")
     public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> createLeague(
             @Valid @RequestBody UpsertLeagueRequestDto dto) {
@@ -251,6 +261,7 @@ public class TeamController {
     @Operation(summary = "Update league", tags = {"League Management"})
     @ApiResponse(responseCode = "200", description = "League updated")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PutMapping("/leagues/{leagueId}")
     public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> updateLeague(
             @PathVariable Long leagueId,
@@ -263,6 +274,7 @@ public class TeamController {
     @Operation(summary = "Soft delete a league", description = "Marks the league as deleted without removing it from the database", tags = {"League Management"})
     @ApiResponse(responseCode = "204", description = "League deleted")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/leagues/{leagueId}")
     public ResponseEntity<Void> deleteLeague(@PathVariable Long leagueId) {
         log.info("[TeamController] Deleting league {}", leagueId);
@@ -291,6 +303,7 @@ public class TeamController {
     @Operation(summary = "Assign team to league", tags = {"League Management"})
     @ApiResponse(responseCode = "204", description = "Team assigned to league")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/{teamId}/league/{leagueId}")
     public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable Long teamId, @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Assigning team {} to league {}", teamId, leagueId);
@@ -301,6 +314,7 @@ public class TeamController {
     @Operation(summary = "Remove team from league", tags = {"League Management"})
     @ApiResponse(responseCode = "204", description = "Team removed from league")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{teamId}/league")
     public ResponseEntity<Void> removeTeamFromLeague(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {

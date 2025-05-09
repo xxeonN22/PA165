@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -62,6 +63,7 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "User successfully updated",
             content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PutMapping("/{userId}")
     public ResponseEntity<ApiResponseDto<UserResponseDto>> update(
             @Parameter(description = "User ID") @PathVariable Long userId,
@@ -75,6 +77,7 @@ public class UserController {
     @Operation(summary = "Delete user by ID", tags = {"User Management"})
     @ApiResponse(responseCode = "204", description = "User successfully deleted")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "User ID") @PathVariable Long userId) {

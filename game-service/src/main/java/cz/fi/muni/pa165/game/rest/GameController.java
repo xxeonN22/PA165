@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -68,6 +69,7 @@ public class GameController {
     @ApiResponse(responseCode = "201", description = "Match scheduled",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> scheduleMatch(
             @Valid @RequestBody ScheduleMatchRequestDto request) {
@@ -81,6 +83,7 @@ public class GameController {
     @ApiResponse(responseCode = "200", description = "Game result updated",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PutMapping("/{gameId}/result")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> updateGameResult(
             @Parameter(description = "Game ID") @PathVariable Long gameId,
@@ -93,6 +96,7 @@ public class GameController {
     @Operation(summary = "Delete a game", tags = {"Game Management"})
     @ApiResponse(responseCode = "204", description = "Game deleted")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{gameId}")
     public ResponseEntity<Void> deleteGame(
             @Parameter(description = "Game ID") @PathVariable Long gameId) {
@@ -116,6 +120,7 @@ public class GameController {
     @ApiResponse(responseCode = "201", description = "Schedule generated",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = GameDetailResponseDto.class))))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/schedules")
     public ResponseEntity<ApiResponseDto<ScheduleResponseDto>> generateSchedule(
             @Valid @RequestBody ScheduleRequestDto request) {
@@ -128,6 +133,7 @@ public class GameController {
     @ApiResponse(responseCode = "200", description = "Match simulated",
             content = @Content(schema = @Schema(implementation = GameDetailResponseDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/{matchId}/simulation")
     public ResponseEntity<ApiResponseDto<GameDetailResponseDto>> simulateMatch(
             @Parameter(description = "Match ID") @PathVariable Long matchId) {
@@ -140,6 +146,7 @@ public class GameController {
     @ApiResponse(responseCode = "200", description = "Upcoming matches retrieved",
             content = @Content(array = @ArraySchema(schema = @Schema(implementation = GameDetailResponseDto.class))))
     @ApiReadOnlyStandardResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping("/upcoming")
     public ResponseEntity<ApiResponseDto<List<GameDetailResponseDto>>> getUpcomingMatches(
             @Valid @RequestBody RetrieveUpcomingMatchesRequestDto dto) {

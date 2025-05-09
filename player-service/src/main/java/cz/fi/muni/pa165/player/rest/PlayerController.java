@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,7 @@ public class PlayerController {
     @Operation(summary = "Create a new player", tags = {"Player Management"})
     @ApiResponse(responseCode = "201", description = "Player successfully created")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<PlayerShortDto>> create(@Valid @RequestBody UpsertPlayerRequestDto dto) {
         log.info("[PlayerController] POST /players - Creating player: {} {}", dto.getFirstName(), dto.getLastName());
@@ -48,6 +50,7 @@ public class PlayerController {
     @Operation(summary = "Update a player", tags = {"Player Management"})
     @ApiResponse(responseCode = "200", description = "Player successfully updated")
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
     @PutMapping("/{playerId}")
     public ResponseEntity<ApiResponseDto<PlayerResponseDto>> update(
             @Parameter(description = "Player ID", required = true) @PathVariable Long playerId,
@@ -60,6 +63,7 @@ public class PlayerController {
     @Operation(summary = "Delete a player", tags = {"Player Management"})
     @ApiResponse(responseCode = "204", description = "Player successfully deleted")
     @ApiDeleteResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @DeleteMapping("/{playerId}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {
