@@ -9,6 +9,7 @@ import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
 import cz.fi.muni.pa165.user.data.repository.UserRepository;
+import cz.fi.muni.pa165.user.security.TestSecurityConfig;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@Import(TestSecurityConfig.class)
 class UserRestControllerIT {
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
@@ -50,6 +54,7 @@ class UserRestControllerIT {
     void register_validRequest_persistsUserAndReturnsCreated() throws Exception {
         String requestJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isCreated())
@@ -60,10 +65,12 @@ class UserRestControllerIT {
     void register_duplicateEmail_returnsConflict() throws Exception {
         String json = objectMapper.writeValueAsString(userRegisterRequestDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isConflict())
@@ -74,12 +81,14 @@ class UserRestControllerIT {
     void login_validCredentials_returnsSuccess() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
         UserLoginRequestDto loginDto = new UserLoginRequestDto(userRegisterRequestDto.getEmail(), userRegisterRequestDto.getPassword());
         String loginJson = objectMapper.writeValueAsString(loginDto);
         mockMvc.perform(post("/auth")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
@@ -91,12 +100,14 @@ class UserRestControllerIT {
     void login_wrongPassword_returnsUnauthorized() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
         UserLoginRequestDto loginDto = new UserLoginRequestDto(userRegisterRequestDto.getEmail(), "wrongPassword");
         String loginJson = objectMapper.writeValueAsString(loginDto);
         mockMvc.perform(post("/auth")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isUnauthorized())
@@ -107,6 +118,7 @@ class UserRestControllerIT {
     void getUser_existingUser_returnsUser() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         String response = mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -131,6 +143,7 @@ class UserRestControllerIT {
     void update_existingUser_returnsUpdatedUser() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         String response = mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -141,6 +154,7 @@ class UserRestControllerIT {
         UserUpdateRequestDto updateDto = TestDataFactory.createUpdateUserRequestDto();
         String updateJson = objectMapper.writeValueAsString(updateDto);
         mockMvc.perform(put("/users/{userId}", userId)
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isOk())
@@ -153,6 +167,7 @@ class UserRestControllerIT {
         UserUpdateRequestDto updateDto = TestDataFactory.createUpdateUserRequestDto();
         String json = objectMapper.writeValueAsString(updateDto);
         mockMvc.perform(put("/users/{userId}", 9999L)
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isNotFound())
@@ -164,6 +179,7 @@ class UserRestControllerIT {
         UserRegisterRequestDto invalidDto = new UserRegisterRequestDto();
         String json = objectMapper.writeValueAsString(invalidDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -175,6 +191,7 @@ class UserRestControllerIT {
     void register_passwordIsHashedInDatabase() throws Exception {
         String json = objectMapper.writeValueAsString(userRegisterRequestDto);
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
@@ -188,6 +205,7 @@ class UserRestControllerIT {
         UserLoginRequestDto invalid = new UserLoginRequestDto(null, null);
         String json = objectMapper.writeValueAsString(invalid);
         mockMvc.perform(post("/auth")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -200,6 +218,7 @@ class UserRestControllerIT {
         UserLoginRequestDto invalid = new UserLoginRequestDto(" ", "");
         String json = objectMapper.writeValueAsString(invalid);
         mockMvc.perform(post("/auth")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -211,6 +230,7 @@ class UserRestControllerIT {
     void update_blankUsername_returnsBadRequest() throws Exception {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
         String response = mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -222,6 +242,7 @@ class UserRestControllerIT {
         invalid.setUserName(" ");
         String updateJson = objectMapper.writeValueAsString(invalid);
         mockMvc.perform(put("/users/{userId}", userId)
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isBadRequest())
@@ -234,6 +255,7 @@ class UserRestControllerIT {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
 
         String responseJson = mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated())
@@ -243,7 +265,8 @@ class UserRestControllerIT {
         });
         Long userId = created.getData().getId();
 
-        mockMvc.perform(delete("/users/{userId}", userId))
+        mockMvc.perform(delete("/users/{userId}", userId)
+                .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/users/{userId}", userId))
@@ -256,11 +279,13 @@ class UserRestControllerIT {
         String registerJson = objectMapper.writeValueAsString(userRegisterRequestDto);
 
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_1_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/users")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.user.TestDataFactory.JWT_TEST_2_SCOPE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson))
                 .andExpect(status().isConflict())
