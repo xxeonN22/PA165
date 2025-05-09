@@ -1,0 +1,84 @@
+package cz.fi.muni.pa165.user.rest;
+
+import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
+import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
+import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
+import cz.fi.muni.pa165.user.api.dto.ManagerCreateDto;
+import cz.fi.muni.pa165.user.facade.ManagerFacade;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@Validated
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/managers")
+public class ManagerController {
+
+    private final ManagerFacade managerFacade;
+
+    @Operation(summary = "Create a new manager", tags = {"Manager Management"})
+    @ApiResponse(responseCode = "201", description = "Manager successfully created",
+            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @ApiModificationResponses
+    @PostMapping
+    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> register(@Valid @RequestBody ManagerCreateDto dto) {
+        log.info("[ManagerController] POST /managers - Attempt to create a new manager");
+        ManagerResponseDto response = managerFacade.create(dto);
+        log.info("[ManagerController] Manager created successfully with ID: {}", response.getId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponseDto.ok("Manager registered successfully", response));
+    }
+
+    @Operation(summary = "Get manager by ID", tags = {"Manager Management"})
+    @ApiResponse(responseCode = "200", description = "Manager found",
+            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @ApiReadOnlyStandardResponses
+    @GetMapping("/{managerEmail}")
+    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManager(
+            @Parameter(description = "Manager email") @PathVariable String managerEmail) {
+        log.info("[ManagerController] GET /managers/{} - Retrieving manager", managerEmail);
+        ManagerResponseDto manager = managerFacade.getByEmail(managerEmail);
+        log.debug("[ManagerController] Manager found: {}", manager);
+        return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", manager));
+    }
+
+    @Operation(summary = "Get all managers", tags = {"Manager Management"})
+    @ApiResponse(responseCode = "200", description = "Managers found",
+            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @ApiReadOnlyStandardResponses
+    @GetMapping
+    public ResponseEntity<List<ManagerResponseDto>> getManagers() {
+        log.info("[ManagerController] GET /managers - Retrieving all managers");
+        List<ManagerResponseDto> managers = managerFacade.getAll();
+        log.debug("[ManagerController] Managers found: {}", managers);
+        return ResponseEntity.ok(managers);
+    }
+
+    @Operation(summary = "Get manager by ID", tags = {"Manager Retrieval"})
+    @ApiResponse(responseCode = "200", description = "Manager found",
+            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @ApiReadOnlyStandardResponses
+    @GetMapping("/{managerId}")
+    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getUser(
+            @Parameter(description = "Manager ID") @PathVariable Long managerId) {
+        log.info("[ManagerController] GET /managers/{} - Retrieving user", managerId);
+        ManagerResponseDto user = managerFacade.getById(managerId);
+        log.debug("[ManagerController] Manager found: {}", user);
+        return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", user));
+    }
+
+}

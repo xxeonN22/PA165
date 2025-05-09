@@ -11,8 +11,8 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @ToString
-@Schema(name = "UserUpdateRequestDto", description = "Request object for updating a user")
-public class UserUpdateRequestDto {
+@Schema(name = "UserRegisterRequestDto", description = "Request object for registering and updating a user")
+public class ManagerCreateDto {
     @NotBlank(message = "First name is required")
     @Schema(description = "First name of the user", example = "John")
     private String firstName;
@@ -21,12 +21,8 @@ public class UserUpdateRequestDto {
     @Schema(description = "Last name of the user", example = "Doe")
     private String lastName;
 
-    @NotBlank(message = "Username is required")
-    @Schema(description = "Unique username", example = "johndoe")
-    private String userName;
-
-    @Email(message = "Not valid email format")
     @NotBlank(message = "Email is required")
-    @Schema(description = "Valid email address", example = "john.doe@example.com")
+    @Email(message = "Not valid email format")
+    @Schema(description = "Valid email address", example = "john@gmail.com")
     private String email;
 }

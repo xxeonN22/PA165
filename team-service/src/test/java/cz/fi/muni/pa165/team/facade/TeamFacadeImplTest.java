@@ -4,7 +4,7 @@ import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -127,10 +126,10 @@ class TeamFacadeImplTest {
         team.setId(teamId);
         team.setManagerId(managerId);
 
-        UserResponseDto userResponseDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerResponseDto managerResponseDto = TestDataFactory.createUserResponseDto(managerId);
         PlayerResponseDto playerResponseDto = TestDataFactory.createPlayerResponseDto(TestDataFactory.DEFAULT_PLAYER_ID);
 
-        ApiResponseDto<UserResponseDto> managerResponse = ApiResponseDto.ok("OK", userResponseDto);
+        ApiResponseDto<ManagerResponseDto> managerResponse = ApiResponseDto.ok("OK", managerResponseDto);
         ApiResponseDto<List<PlayerResponseDto>> playersResponse = ApiResponseDto.ok("OK", List.of(playerResponseDto));
 
         TeamDetailResponseDto expected = TestDataFactory.createTeamDetailDto();
@@ -141,7 +140,7 @@ class TeamFacadeImplTest {
         when(userService.getUserById(managerId)).thenReturn(managerResponse);
         when(playerService.getPlayersByTeamId(teamId)).thenReturn(playersResponse);
         when(teamMapper.toTeamDetailDto(team)).thenReturn(expected);
-        when(managerMapper.toShortDto(userResponseDto)).thenReturn(managerShortDto);
+        when(managerMapper.toShortDto(managerResponseDto)).thenReturn(managerShortDto);
         when(playerMapper.toShortDto(playerResponseDto)).thenReturn(playerShortDto);
 
         TeamDetailResponseDto result = teamFacade.findById(teamId);
@@ -402,13 +401,13 @@ class TeamFacadeImplTest {
         BudgetResponseDto budgetResponseDto = TestDataFactory.createBudgetResponseDto();
 
         TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
-        UserResponseDto userResponseDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerResponseDto managerResponseDto = TestDataFactory.createUserResponseDto(managerId);
         ManagerShortDto managerShortDto = TestDataFactory.createManagerShortDto();
 
         when(teamService.findByLeagueId(leagueId)).thenReturn(List.of(teamWithManager));
         when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithManager)).thenReturn(dto);
-        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", userResponseDto));
-        when(managerMapper.toShortDto(userResponseDto)).thenReturn(managerShortDto);
+        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", managerResponseDto));
+        when(managerMapper.toShortDto(managerResponseDto)).thenReturn(managerShortDto);
         when(financeService.getByTeamId(anyLong())).thenReturn(ApiResponseDto.ok("OK", budgetResponseDto));
 
         List<TeamWithLeagueAndManagerDto> result = teamFacade.findByLeagueId(leagueId);
@@ -419,7 +418,7 @@ class TeamFacadeImplTest {
         verify(teamService).findByLeagueId(leagueId);
         verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithManager);
         verify(userService).getUserById(managerId);
-        verify(managerMapper).toShortDto(userResponseDto);
+        verify(managerMapper).toShortDto(managerResponseDto);
     }
 
     @Test
@@ -430,13 +429,13 @@ class TeamFacadeImplTest {
 
         BudgetResponseDto budgetResponseDto = TestDataFactory.createBudgetResponseDto();
         TeamWithLeagueAndManagerDto dto = TestDataFactory.createTeamWithLeagueAndManagerDto();
-        UserResponseDto userResponseDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerResponseDto managerResponseDto = TestDataFactory.createUserResponseDto(managerId);
         ManagerShortDto managerShortDto = TestDataFactory.createManagerShortDto();
 
         when(teamService.findAll()).thenReturn(List.of(teamWithManager));
         when(teamMapper.toTeamWithLeagueAndManagerDto(teamWithManager)).thenReturn(dto);
-        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", userResponseDto));
-        when(managerMapper.toShortDto(userResponseDto)).thenReturn(managerShortDto);
+        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("OK", managerResponseDto));
+        when(managerMapper.toShortDto(managerResponseDto)).thenReturn(managerShortDto);
         when(financeService.getByTeamId(anyLong())).thenReturn(ApiResponseDto.ok("OK", budgetResponseDto));
 
         List<TeamWithLeagueAndManagerDto> result = teamFacade.findAll();
@@ -447,6 +446,6 @@ class TeamFacadeImplTest {
         verify(teamService).findAll();
         verify(teamMapper).toTeamWithLeagueAndManagerDto(teamWithManager);
         verify(userService).getUserById(managerId);
-        verify(managerMapper).toShortDto(userResponseDto);
+        verify(managerMapper).toShortDto(managerResponseDto);
     }
 }

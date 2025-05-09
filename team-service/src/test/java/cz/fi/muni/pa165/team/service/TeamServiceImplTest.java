@@ -8,9 +8,8 @@ import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
-import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
@@ -208,9 +207,8 @@ class TeamServiceImplTest {
     void assignManager_shouldSucceed() {
         when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
-        UserResponseDto userDto = new UserResponseDto();
+        ManagerResponseDto userDto = new ManagerResponseDto();
         userDto.setId(managerId);
-        userDto.setRole(UserRole.valueOf("MANAGER"));
 
         when(userService.getUserById(userDto.getId()))
                 .thenReturn(ApiResponseDto.ok("User found", userDto));
@@ -239,9 +237,8 @@ class TeamServiceImplTest {
 
         when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
-        UserResponseDto userDto = new UserResponseDto();
+        ManagerResponseDto userDto = new ManagerResponseDto();
         userDto.setId(100L);
-        userDto.setRole(UserRole.valueOf("ADMIN"));
 
         when(userService.getUserById(userDto.getId()))
                 .thenReturn(ApiResponseDto.ok("User found", userDto));
@@ -771,7 +768,7 @@ class TeamServiceImplTest {
         when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
         when(teamRepository.existsByManagerIdAndActive(managerId)).thenReturn(true);
 
-        UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
+        ManagerResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 
         when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("Found", userDto));
 

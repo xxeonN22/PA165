@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.team.service;
 
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,5 +20,14 @@ public interface UserServiceClient {
      * @return an {@link ApiResponseDto} containing the user's data
      */
     @GetMapping("/users/{id}")
-    ApiResponseDto<UserResponseDto> getUserById(@PathVariable("id") Long userId);
+    ApiResponseDto<ManagerResponseDto> getUserById(@PathVariable("id") Long userId);
+
+    /**
+     * Retrieves user details by their unique email.
+     *
+     * @param email the email of the user
+     * @return an {@link ApiResponseDto} containing the user's data
+     */
+    @GetMapping("/users/{email}")
+    ApiResponseDto<ManagerResponseDto> getUserByEmail(@PathVariable("email") String email);
 }
