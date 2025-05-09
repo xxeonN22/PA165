@@ -13,6 +13,28 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Unauthorized - invalid or missing authentication credentials",
+                content = @Content(schema = @Schema(implementation = ApiError.class),
+                        examples = @ExampleObject(value = """
+                {
+                  "statusCode": 401,
+                  "error": "UNAUTHORIZED",
+                  "message": "Authentication is required or credentials are invalid",
+                  "path": "URL"
+                }
+                """))
+        ),
+        @ApiResponse(responseCode = "403", description = "Forbidden - insufficient permissions to access the resource",
+                content = @Content(schema = @Schema(implementation = ApiError.class),
+                        examples = @ExampleObject(value = """
+                {
+                  "statusCode": 403,
+                  "error": "FORBIDDEN",
+                  "message": "Access is denied",
+                  "path": "URL"
+                }
+                """))
+        ),
         @ApiResponse(responseCode = "404", description = "Resource not found - entity with given ID doesn't exist",
                 content = @Content(schema = @Schema(implementation = ApiError.class),
                         examples = @ExampleObject(value = """
