@@ -179,6 +179,11 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 
 #### 1. Authentication
 Add the header `Authorization` with the value `Bearer <token>` to each request. Use the access token provided by the seminar client.
+Or you can use the `Authorize` button in each service's swagger UI. Navigate to `http://localhost:8084/swagger-ui/index.html#/`.
+Open developer console using `F12` key. Go to the `Network` tab.  Click on the `Authorize` button at the top right. In the modal window, make sure all the scopes are selected
+and click again `Authorize` button for the `MUNI`. You will be redirected where you should click on `Yes continue`.
+In case you dont want to do this for each microservice - There will be token request in `Network` tab. Click on it. 
+There is access token attribute in response or preview. Copy this token and paste it to the Bearer for other services.
 
 ---
 
