@@ -134,7 +134,9 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 ---
 
 ### 🔄 ActiveMQ Artemis communication
-- TODO - Will be added later
+- The async communication is implemented between the **Team Service** and the **Finance Service** using **ActiveMQ Artemis**.
+- The **Finance Service** listens to the team-budget-queue queue for messages from the **Team Service** signaling a creation of a new team.
+- The **Team Service** sends an ACK message to the queue with the team ID and budget
 
 ---
 
