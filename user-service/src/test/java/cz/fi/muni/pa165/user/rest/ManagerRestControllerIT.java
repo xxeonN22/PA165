@@ -88,14 +88,14 @@ class ManagerRestControllerIT {
                 new TypeReference<>() {
                 });
         String email = created.getData().getEmail();
-        mockMvc.perform(get("/managers?email={userEmail}", email))
+        mockMvc.perform(get("/managers/by-email/{userEmail}", email))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.email").value(managerCreateDto.getEmail()));
     }
 
     @Test
     void getUser_notExisting_returnsNotFound() throws Exception {
-        mockMvc.perform(get("/managers?email=aa@bb.com"))
+        mockMvc.perform(get("/managers/by-email/aa@bb.com"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Manager with email aa@bb.com was not found."));
     }

@@ -19,7 +19,7 @@ public interface UserServiceClient {
      * @param userId the ID of the user
      * @return an {@link ApiResponseDto} containing the user's data
      */
-    @GetMapping("/users/{id}")
+    @GetMapping("/managers/by-id/{id}")
     ApiResponseDto<ManagerResponseDto> getUserById(@PathVariable("id") Long userId);
 
     /**
@@ -28,6 +28,6 @@ public interface UserServiceClient {
      * @param email the email of the user
      * @return an {@link ApiResponseDto} containing the user's data
      */
-    @GetMapping("/users/{email}")
+    @GetMapping("/managers/by-email/{email}")
     ApiResponseDto<ManagerResponseDto> getUserByEmail(@PathVariable("email") String email);
 }

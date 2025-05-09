@@ -33,7 +33,7 @@
     <comment>Unique index on email for active managers only (deleted_at is null)</comment>
     <sql>
       CREATE UNIQUE INDEX idx_unique_email_active
-        ON users (email)
+        ON managers (email)
         WHERE deleted_at IS NULL;
     </sql>
   </changeSet>

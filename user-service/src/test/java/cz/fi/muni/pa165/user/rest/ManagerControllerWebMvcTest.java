@@ -51,7 +51,7 @@ class ManagerControllerWebMvcTest {
 
         Mockito.when(userFacade.getByEmail(userEmail)).thenReturn(expectedResponse);
 
-        String json = mockMvc.perform(get("/managers?email={userEmail}", userEmail)
+        String json = mockMvc.perform(get("/managers/by-email/{userEmail}", userEmail)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -68,7 +68,7 @@ class ManagerControllerWebMvcTest {
         Mockito.when(userFacade.getByEmail(userEmail))
                 .thenThrow(new ResourceNotFoundException("User with email " + userEmail + " not found."));
 
-        mockMvc.perform(get("/managers?email={userEmail}", userEmail)
+        mockMvc.perform(get("/managers/by-email/{userEmail}", userEmail)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.statusCode").value(404))

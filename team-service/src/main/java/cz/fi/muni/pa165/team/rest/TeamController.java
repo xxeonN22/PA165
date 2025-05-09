@@ -186,6 +186,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     @PostMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> assignPlayer(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -215,6 +216,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @PreAuthorize("@teamSecurity.isOwner(#dto.fromTeamId) and @teamSecurity.isOwner(#dto.toTeamId)")
     @PostMapping("/transfers")
     public ResponseEntity<Void> transferPlayer(
             @Valid @RequestBody TransferPlayerRequestDto dto) {
