@@ -49,8 +49,8 @@ public class DatabaseSeeder implements ApplicationRunner {
         EuropeChampionsLeague czechLeague = TeamDataFactory.createLeague("Tipsport Extraliga", "Česká republika");
         EuropeChampionsLeague slovakLeague = TeamDataFactory.createLeague("TIPOS Extraliga", "Slovensko");
 
-        Team team1 = TeamDataFactory.createTeam("HC Kometa Brno", 2L, 1L, czechLeague);
-        Team team2 = TeamDataFactory.createTeam("HC Oceláři Třinec", 3L, 2L, czechLeague);
+        Team team1 = TeamDataFactory.createTeam("HC Kometa Brno", 1L, 1L, czechLeague);
+        Team team2 = TeamDataFactory.createTeam("HC Oceláři Třinec", 2L, 2L, czechLeague);
 
         Team team3 = TeamDataFactory.createTeam("HC Košice", 3L, 3L, slovakLeague);
         Team team4 = TeamDataFactory.createTeam("HC Slovan Bratislava", 4L, 4L, slovakLeague);
