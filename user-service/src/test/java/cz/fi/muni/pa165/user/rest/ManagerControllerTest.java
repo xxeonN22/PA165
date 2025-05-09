@@ -55,7 +55,7 @@ class ManagerControllerTest {
 
         Mockito.when(userFacade.getByEmail(expectedUser.getEmail())).thenReturn(expectedUser);
 
-        ResponseEntity<ApiResponseDto<ManagerResponseDto>> response = userController.getManager(expectedUser.getEmail());
+        ResponseEntity<ApiResponseDto<ManagerResponseDto>> response = userController.getManagerByEmail(expectedUser.getEmail());
 
         assertThat(response).isNotNull();
         assertThat(response.getStatusCode()).isEqualTo(OK);
@@ -69,7 +69,7 @@ class ManagerControllerTest {
     void getUser_nonExistingManager_throwsResourceNotFoundException() {
         Mockito.when(userFacade.getByEmail(Mockito.any())).thenThrow(new ResourceNotFoundException("User not found"));
 
-        assertThatThrownBy(() -> userController.getManager(userEmail))
+        assertThatThrownBy(() -> userController.getManagerByEmail(userEmail))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("User not found");
 

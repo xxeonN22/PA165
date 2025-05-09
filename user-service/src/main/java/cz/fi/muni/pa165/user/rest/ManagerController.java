@@ -43,18 +43,44 @@ public class ManagerController {
                 .body(ApiResponseDto.ok("Manager registered successfully", response));
     }
 
-    @Operation(summary = "Get manager by ID", tags = {"Manager Management"})
-    @ApiResponse(responseCode = "200", description = "Manager found",
+    @Operation(
+            summary = "Get manager by e-mail",
+            tags = {"Manager Retrieval"})
+    @ApiResponse(
+            responseCode = "200",
+            description = "Manager found",
             content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
     @ApiReadOnlyStandardResponses
-    @GetMapping("/{managerEmail}")
-    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManager(
-            @Parameter(description = "Manager email") @PathVariable String managerEmail) {
-        log.info("[ManagerController] GET /managers/{} - Retrieving manager", managerEmail);
-        ManagerResponseDto manager = managerFacade.getByEmail(managerEmail);
+    @GetMapping(params = "email")
+    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManagerByEmail(
+            @Parameter(description = "Manager e-mail", required = true)
+            @RequestParam String email) {
+
+        log.info("[ManagerController] GET /managers?email={} – retrieving manager", email);
+        ManagerResponseDto manager = managerFacade.getByEmail(email);
         log.debug("[ManagerController] Manager found: {}", manager);
         return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", manager));
     }
+
+    @Operation(
+            summary = "Get manager by ID",
+            tags = {"Manager Retrieval"})
+    @ApiResponse(
+            responseCode = "200",
+            description = "Manager found",
+            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @ApiReadOnlyStandardResponses
+    @GetMapping(params = "id")
+    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManagerById(
+            @Parameter(description = "Manager ID", required = true)
+            @RequestParam Long id) {
+
+        log.info("[ManagerController] GET /managers?id={} – retrieving manager", id);
+        ManagerResponseDto manager = managerFacade.getById(id);
+        log.debug("[ManagerController] Manager found: {}", manager);
+        return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", manager));
+    }
+
 
     @Operation(summary = "Get all managers", tags = {"Manager Management"})
     @ApiResponse(responseCode = "200", description = "Managers found",
@@ -66,19 +92,6 @@ public class ManagerController {
         List<ManagerResponseDto> managers = managerFacade.getAll();
         log.debug("[ManagerController] Managers found: {}", managers);
         return ResponseEntity.ok(managers);
-    }
-
-    @Operation(summary = "Get manager by ID", tags = {"Manager Retrieval"})
-    @ApiResponse(responseCode = "200", description = "Manager found",
-            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
-    @ApiReadOnlyStandardResponses
-    @GetMapping("/{managerId}")
-    public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getUser(
-            @Parameter(description = "Manager ID") @PathVariable Long managerId) {
-        log.info("[ManagerController] GET /managers/{} - Retrieving user", managerId);
-        ManagerResponseDto user = managerFacade.getById(managerId);
-        log.debug("[ManagerController] Manager found: {}", user);
-        return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", user));
     }
 
 }
