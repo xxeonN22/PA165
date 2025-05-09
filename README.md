@@ -128,13 +128,15 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 - **Team Service** → [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
 - **Player Service** → [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html)
 - **Game Service** → [http://localhost:8083/swagger-ui/index.html](http://localhost:8083/swagger-ui/index.html)
-- **User Service** → [http://localhost:8085/swagger-ui/index.html](http://localhost:8085/swagger-ui/index.html)
+- **User Service** → [http://localhost:8084/swagger-ui/index.html](http://localhost:8084/swagger-ui/index.html)
 - **Finance Service** → [http://localhost:8086/swagger-ui/index.html](http://localhost:8086/swagger-ui/index.html)
 
 ---
 
 ### 🔄 ActiveMQ Artemis communication
-- TODO - Will be added later
+- The async communication is implemented between the **Team Service** and the **Finance Service** using **ActiveMQ Artemis**.
+- The **Finance Service** listens to the team-budget-queue queue for messages from the **Team Service** signaling a creation of a new team.
+- The **Team Service** sends an ACK message to the queue with the team ID and budget
 
 ---
 
@@ -172,6 +174,46 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 - `docker compose up` to run services again, now you should be able to see seeding in the logs of services
 - In case you don't want seeding, just change `SPRING_PROFILES_ACTIVE` to `prod` in the `.env`
 ---
+
+### Security
+
+#### 1. Authentication
+Add the header `Authorization` with the value `Bearer <token>` to each request. Use the access token provided by the seminar client.
+Or you can use the `Authorize` button in each service's swagger UI. Navigate to `http://localhost:8084/swagger-ui/index.html#/`.
+Open developer console using `F12` key. Go to the `Network` tab.  Click on the `Authorize` button at the top right. In the modal window, make sure all the scopes are selected
+and click again `Authorize` button for the `MUNI`. You will be redirected where you should click on `Yes continue`.
+In case you dont want to do this for each microservice - There will be token request in `Network` tab. Click on it. 
+There is access token attribute in response or preview. Copy this token and paste it to the Bearer for other services.
+
+---
+
+#### 2. Scopes & Permissions
+
+| Scope           | Role      | Allowed methods                |
+|-----------------|-----------|--------------------------------|
+| `SCOPE_test_1`  | User      | `GET`, `POST`, `PUT`           |
+| `SCOPE_test_2`  | **Admin** | `GET`, `POST`, `PUT`, `DELETE` |
+
+`SCOPE_test_2` grants administrator privileges. You need it to:
+
+- Create a new team manager
+- Access any `DELETE` endpoint
+
+---
+
+#### 3. Team Ownership Check
+
+For the following endpoints:
+
+- `PUT /teams/{teamId}`
+- `POST /teams/{teamId}/players/{playerId}`
+
+The request is allowed **only if** one of these conditions is met:
+
+1. The e-mail address in your token matches the manager’s e-mail of the target team.
+2. Your token contains the admin scope `SCOPE_test_2`.
+
+If neither condition is satisfied, the server responds with **403 Forbidden**.
 
 ### ▶️ Runnable scenario
 

@@ -7,7 +7,6 @@ import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
@@ -17,38 +16,29 @@ import cz.fi.muni.pa165.team.data.Team;
 import cz.fi.muni.pa165.team.data.repository.EuropeChampionsLeagueRepository;
 import cz.fi.muni.pa165.team.data.repository.TeamRepository;
 import cz.fi.muni.pa165.team.mappers.PlayerMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
     private final EuropeChampionsLeagueRepository leagueRepository;
     private final PlayerServiceClient playerService;
-    private final UserServiceClient userService;
     private final FinanceServiceClient financeService;
     private final PlayerMapper playerMapper;
-
-    @Autowired
-    public TeamServiceImpl(TeamRepository teamRepository,
-                           EuropeChampionsLeagueRepository leagueRepository,
-                           PlayerServiceClient playerService, UserServiceClient userService,
-                           FinanceServiceClient financeService, PlayerMapper playerMapper) {
-        this.teamRepository = teamRepository;
-        this.leagueRepository = leagueRepository;
-        this.playerService = playerService;
-        this.userService = userService;
-        this.financeService = financeService;
-        this.playerMapper = playerMapper;
-    }
 
     @Transactional
     public Team createTeam(Team team, Long leagueId) {
@@ -149,13 +139,6 @@ public class TeamServiceImpl implements TeamService {
         if (team.getManagerId() != null) {
             log.warn("[TeamService] : Team already has a manager");
             throw new ConflictException("Team already has a manager.");
-        }
-
-        UserResponseDto userDto = userService.getUserById(managerId).getData();
-
-        if (!"MANAGER".equalsIgnoreCase(String.valueOf(userDto.getRole()))) {
-            log.warn("[TeamService] : User with ID {} is not a manager", managerId);
-            throw new ConflictException("User is not a manager.");
         }
 
         if (teamRepository.existsByManagerIdAndActive(managerId)) {

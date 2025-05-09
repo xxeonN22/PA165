@@ -18,11 +18,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import security.TestSecurityConfig;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -39,6 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@Import(TestSecurityConfig.class)
 class GameControllerIT {
 
     @Autowired
@@ -95,6 +99,7 @@ class GameControllerIT {
                 .build();
         
         MvcResult result = mockMvc.perform(post("/games/schedules")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.game.TestDataFactory.JWT_TEST_1_SCOPE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())
@@ -139,6 +144,7 @@ class GameControllerIT {
                 .build();
         
         mockMvc.perform(post("/games/schedules")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.game.TestDataFactory.JWT_TEST_1_SCOPE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isNotFound())
@@ -156,6 +162,7 @@ class GameControllerIT {
                 .build();
         
         mockMvc.perform(post("/games/schedules")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.game.TestDataFactory.JWT_TEST_1_SCOPE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isBadRequest())
@@ -176,6 +183,7 @@ class GameControllerIT {
                 .build();
 
         MvcResult result = mockMvc.perform(post("/games")
+                        .header(HttpHeaders.AUTHORIZATION, cz.fi.muni.pa165.game.TestDataFactory.JWT_TEST_1_SCOPE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ObjectConverter.convertObjectToJson(requestDto)))
                 .andExpect(status().isCreated())

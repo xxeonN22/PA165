@@ -1,7 +1,7 @@
 package cz.fi.muni.pa165.team.mappers;
 
 import cz.fi.muni.pa165.api.teamService.ManagerShortDto;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import org.mapstruct.Mapper;
 
 /**
@@ -13,10 +13,10 @@ public interface ManagerMapper {
 
 
     /**
-     * Converts a {@link UserResponseDto} to a {@link ManagerShortDto} dto.
+     * Converts a {@link ManagerResponseDto} to a {@link ManagerShortDto} dto.
      *
      * @param user the user response DTO
      * @return the corresponding ManagerShortDto DTO
      */
-    ManagerShortDto toShortDto(UserResponseDto user);
+    ManagerShortDto toShortDto(ManagerResponseDto user);
 }

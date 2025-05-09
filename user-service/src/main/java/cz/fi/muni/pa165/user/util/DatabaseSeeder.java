@@ -1,8 +1,7 @@
 package cz.fi.muni.pa165.user.util;
 
 import cz.fi.muni.pa165.user.data.Manager;
-import cz.fi.muni.pa165.user.data.User;
-import cz.fi.muni.pa165.user.data.repository.UserRepository;
+import cz.fi.muni.pa165.user.data.repository.ManagerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,8 +17,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class DatabaseSeeder implements ApplicationRunner {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final ManagerRepository managerRepository;
 
     @Value("${app.db.seed:false}")
     private boolean seedEnabled;
@@ -31,44 +29,39 @@ public class DatabaseSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         if (shouldClear) {
             log.warn("[DatabaseSeeder]: Clearing user database as requested...");
-            userRepository.deleteAll();
+            managerRepository.deleteAll();
         }
 
         if(!seedEnabled) {
             return;
         }
 
-        if (userRepository.count() > 0) {
+        if (managerRepository.count() > 0) {
             log.info("[DatabaseSeeder]: Users already exist, skipping seed.");
             return;
         }
 
         log.info("[DatabaseSeeder]: Seeding initial users...");
 
-        User admin = UserDataFactory.createAdmin(
-                "Samuel", "Tuka", "stuka", "samuel.tuka@gmail.com", "admin123", passwordEncoder
-        );
-        userRepository.save(admin);
-
         Manager manager1 = UserDataFactory.createManager(
-                "Roland", "Olejník", "rolejnik", "roland.olejnik@gmail.com", "manager123", passwordEncoder
+                "Roland", "Olejník",  "roland.olejnik@gmail.com"
         );
-        userRepository.save(manager1);
+        managerRepository.save(manager1);
 
         Manager manager2 = UserDataFactory.createManager(
-                "Radim", "Stejskal", "rstejskal", "radim.stejskal@gmail.com", "manager123", passwordEncoder
+                "Radim", "Stejskal", "radim.stejskal@gmail.com"
         );
-        userRepository.save(manager2);
+        managerRepository.save(manager2);
 
         Manager manager3 = UserDataFactory.createManager(
-                "Vít", "Šebela", "vsebela", "vit.sebela@gmail.com", "manager123", passwordEncoder
+                "Vít", "Šebela", "vit.sebela@gmail.com"
         );
-        userRepository.save(manager3);
+        managerRepository.save(manager3);
 
         Manager manager4 = UserDataFactory.createManager(
-                "Adam", "Malina", "amalina", "adam.malina@gmail.com", "manager123", passwordEncoder
+                "Adam", "Malina", "adam.malina@gmail.com"
         );
-        userRepository.save(manager4);
+        managerRepository.save(manager4);
 
         log.info("[DatabaseSeeder]: Seeding complete.");
     }

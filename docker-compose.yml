@@ -137,7 +137,7 @@ services:
       dockerfile: user-service/Dockerfile
     container_name: user-service
     ports:
-      - "8085:8085"
+      - "8084:8084"
     depends_on:
       - user-service-db
     environment:
