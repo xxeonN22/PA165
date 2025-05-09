@@ -74,7 +74,7 @@ class ManagerControllerWebMvcTest {
                 .andExpect(jsonPath("$.statusCode").value(404))
                 .andExpect(jsonPath("$.error").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.message").value("User with email " + userEmail + " not found."))
-                .andExpect(jsonPath("$.path").value("/managers"));
+                .andExpect(jsonPath("$.path").value("/managers/by-email/samueltuka1@gmail.com"));
     }
 
     @Test
