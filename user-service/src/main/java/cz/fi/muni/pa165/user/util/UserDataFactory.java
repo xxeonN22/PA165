@@ -1,7 +1,6 @@
 package cz.fi.muni.pa165.user.util;
 
 import cz.fi.muni.pa165.user.data.Manager;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 public class UserDataFactory {
 
