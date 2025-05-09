@@ -8,12 +8,12 @@ import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.Scopes;
 import io.swagger.v3.oas.models.security.SecurityScheme;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+@Slf4j
 @OpenAPIDefinition(
         info = @Info(
                 title = "User API",
@@ -32,7 +32,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(OpenApiConfig.class);
     private static final String SECURITY_SCHEME_OAUTH2 = "MUNI";
     private static final String SECURITY_SCHEME_BEARER = "Bearer";
     public static final String SECURITY_SCHEME_NAME = SECURITY_SCHEME_OAUTH2;
@@ -40,9 +39,8 @@ public class OpenApiConfig {
     @Bean
     public OpenApiCustomizer openAPICustomizer() {
         return openApi -> {
-            log.info("adding security to OpenAPI description");
+            log.info("[SecurityConfig]: Adding security to OpenAPI description");
             openApi.getComponents()
-
                     .addSecuritySchemes(SECURITY_SCHEME_OAUTH2,
                             new SecurityScheme()
                                     .type(SecurityScheme.Type.OAUTH2)
