@@ -174,7 +174,45 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 ---
 
 ### ▶️ Runnable scenario
-- TODO - Will be added after implementation.
+
+This project includes a [Locust](https://locust.io/) script to simulate user interactions across services.
+
+### Prerequisites
+
+- Python 3.10+ installed
+- All microservices running locally (via Docker Compose)
+- A valid **Bearer token** with appropriate scopes:
+    - `SCOPE_test_1` for standard endpoints (e.g. POST, PUT)
+
+### Setup
+
+1. **Install Locust**  
+   Run the following command:
+   ```
+   pip install locust
+   ```
+
+2. **Set your token**  
+   Open `locustfile.py` and update the following line:
+   ```
+   self.auth_headers = {"Authorization": "Bearer YOUR_REAL_TOKEN_HERE"}
+   ```
+
+3. **Ensure services are running**  
+   The following services must be accessible:
+    - `localhost:8081` → Team service
+    - `localhost:8086` → Finance service
+    - `localhost:8082` → Player service
+
+### Running Locust
+
+To start the scenario, run:
+```
+locust
+```
+
+Then open your browser and navigate to [http://localhost:8089](http://localhost:8089) to configure and launch the scenario.
+
 ---
 
 ### ☁️ Openshift APIs
