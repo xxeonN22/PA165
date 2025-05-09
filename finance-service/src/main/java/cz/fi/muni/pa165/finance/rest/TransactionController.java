@@ -39,7 +39,8 @@ public class TransactionController {
     @ApiResponse(responseCode = "201", description = "Transaction successfully created",
             content = @Content(schema = @Schema(implementation = TransactionDto.class)))
     @ApiModificationResponses
-    @SecurityRequirement(name = "Bearer", scopes = {"test_1, test_2"})
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<TransactionDto>> create(@Valid @RequestBody TransactionRequestDto dto) {
         log.info("[TransactionController] Creating new transaction for transactionType: {}", dto.getTransferType());
