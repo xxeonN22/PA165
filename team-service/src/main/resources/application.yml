@@ -35,7 +35,7 @@ player:
     url: http://player-service:8082
 user:
   service:
-    url: http://user-service:8085
+    url: http://user-service:8084
 finance:
   service:
     url: http://finance-service:8086

@@ -25,7 +25,7 @@ import org.springframework.context.annotation.Configuration;
                 )
         ),
         servers = {
-                @Server(url = "http://localhost:8085", description = "Development server"),
+                @Server(url = "http://localhost:8084", description = "Development server"),
                 @Server(url = "https://TODO.com", description = "Production server")
         }
 )

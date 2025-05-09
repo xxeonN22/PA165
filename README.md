@@ -128,7 +128,7 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 - **Team Service** → [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
 - **Player Service** → [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html)
 - **Game Service** → [http://localhost:8083/swagger-ui/index.html](http://localhost:8083/swagger-ui/index.html)
-- **User Service** → [http://localhost:8085/swagger-ui/index.html](http://localhost:8085/swagger-ui/index.html)
+- **User Service** → [http://localhost:8084/swagger-ui/index.html](http://localhost:8084/swagger-ui/index.html)
 - **Finance Service** → [http://localhost:8086/swagger-ui/index.html](http://localhost:8086/swagger-ui/index.html)
 
 ---
