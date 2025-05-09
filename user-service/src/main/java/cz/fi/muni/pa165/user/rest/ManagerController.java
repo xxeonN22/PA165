@@ -1,5 +1,15 @@
 package cz.fi.muni.pa165.user.rest;
 
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
@@ -11,16 +21,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Slf4j
 @Validated
@@ -35,7 +38,6 @@ public class ManagerController {
     @ApiResponse(responseCode = "201", description = "Manager successfully created",
             content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
     @ApiModificationResponses
-    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<ManagerResponseDto>> register(@Valid @RequestBody ManagerCreateDto dto) {
         log.info("[ManagerController] POST /managers - Attempt to create a new manager");
@@ -64,7 +66,6 @@ public class ManagerController {
         log.debug("[ManagerController] Manager found: {}", manager);
         return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", manager));
     }
-
 
     @Operation(
             summary = "Get manager by ID",
@@ -96,5 +97,4 @@ public class ManagerController {
         log.debug("[ManagerController] Managers found: {}", managers);
         return ResponseEntity.ok(managers);
     }
-
 }
