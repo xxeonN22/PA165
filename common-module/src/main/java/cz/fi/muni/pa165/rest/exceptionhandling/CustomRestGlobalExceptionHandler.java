@@ -1,6 +1,7 @@
 package cz.fi.muni.pa165.rest.exceptionhandling;
 
 import cz.fi.muni.pa165.exceptions.AbstractBusinessException;
+import cz.fi.muni.pa165.exceptions.ResourceNotOwnedException;
 import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,13 @@ public class CustomRestGlobalExceptionHandler {
         log.warn("[Feign] {} from downstream service at {}: {}", status, path, ex.getMessage());
 
         return buildError(status, extractMessage(ex), path, null);
+    }
+
+    @ExceptionHandler(ResourceNotOwnedException.class)
+    public ResponseEntity<ApiError> handleResourceNotOwnedException(ResourceNotOwnedException ex, HttpServletRequest request) {
+        String path = URL_PATH_HELPER.getRequestUri(request);
+        log.warn("[GlobalExceptionHandler] Resource not owned at {}: {}", path, ex.getMessage());
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage(), path, null);
     }
 
     @ExceptionHandler(Exception.class)

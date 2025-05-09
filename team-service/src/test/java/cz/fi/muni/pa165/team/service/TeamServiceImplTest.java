@@ -8,9 +8,8 @@ import cz.fi.muni.pa165.api.playerService.PlayerWithStatsOnlyResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.TeamPlayersStatsResponseDto;
 import cz.fi.muni.pa165.api.teamService.TeamSimpleResponseDto;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import cz.fi.muni.pa165.data.enums.TransactionType;
-import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.exceptions.ConflictException;
 import cz.fi.muni.pa165.exceptions.ResourceNotFoundException;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
@@ -208,12 +207,8 @@ class TeamServiceImplTest {
     void assignManager_shouldSucceed() {
         when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
 
-        UserResponseDto userDto = new UserResponseDto();
+        ManagerResponseDto userDto = new ManagerResponseDto();
         userDto.setId(managerId);
-        userDto.setRole(UserRole.valueOf("MANAGER"));
-
-        when(userService.getUserById(userDto.getId()))
-                .thenReturn(ApiResponseDto.ok("User found", userDto));
 
         team.setManagerId(null);
         teamService.assignManager(team.getId(), userDto.getId());
@@ -231,24 +226,6 @@ class TeamServiceImplTest {
         assertThatThrownBy(() -> teamService.assignManager(team.getId(), managerId))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already has a manager");
-    }
-
-    @Test
-    void assignManager_shouldThrow_whenUserNotManagerRole() {
-        team.setManagerId(null);
-
-        when(teamRepository.findActiveById(team.getId())).thenReturn(Optional.of(team));
-
-        UserResponseDto userDto = new UserResponseDto();
-        userDto.setId(100L);
-        userDto.setRole(UserRole.valueOf("ADMIN"));
-
-        when(userService.getUserById(userDto.getId()))
-                .thenReturn(ApiResponseDto.ok("User found", userDto));
-
-        assertThatThrownBy(() -> teamService.assignManager(team.getId(), userDto.getId()))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("not a manager");
     }
 
     @Test
@@ -771,9 +748,7 @@ class TeamServiceImplTest {
         when(teamRepository.findActiveById(teamId)).thenReturn(Optional.of(team));
         when(teamRepository.existsByManagerIdAndActive(managerId)).thenReturn(true);
 
-        UserResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
-
-        when(userService.getUserById(managerId)).thenReturn(ApiResponseDto.ok("Found", userDto));
+        ManagerResponseDto userDto = TestDataFactory.createUserResponseDto(managerId);
 
         assertThatThrownBy(() -> teamService.assignManager(teamId, managerId))
                 .isInstanceOf(ConflictException.class)

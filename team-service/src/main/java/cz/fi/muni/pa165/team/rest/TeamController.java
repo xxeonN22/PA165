@@ -22,6 +22,7 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,6 +60,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     @PutMapping("/{teamId}")
     public ResponseEntity<ApiResponseDto<BaseTeamDto>> updateTeam(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -184,6 +186,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     @PostMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> assignPlayer(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -213,6 +216,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @PreAuthorize("@teamSecurity.isOwner(#dto.fromTeamId) and @teamSecurity.isOwner(#dto.toTeamId)")
     @PostMapping("/transfers")
     public ResponseEntity<Void> transferPlayer(
             @Valid @RequestBody TransferPlayerRequestDto dto) {

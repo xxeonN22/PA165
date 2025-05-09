@@ -6,9 +6,9 @@
          https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
   <changeSet id="001" author="Samuel Tuka">
-    <comment>Create users table including metadata fields</comment>
+    <comment>Create managers table including metadata fields</comment>
 
-    <createTable tableName="users">
+    <createTable tableName="managers">
       <column name="id" type="BIGINT" autoIncrement="true">
         <constraints primaryKey="true" nullable="false"/>
       </column>
@@ -19,16 +19,7 @@
       <column name="last_name" type="VARCHAR(255)">
         <constraints nullable="false"/>
       </column>
-      <column name="user_name" type="VARCHAR(255)">
-        <constraints nullable="false"/>
-      </column>
       <column name="email" type="VARCHAR(255)">
-        <constraints nullable="false"/>
-      </column>
-      <column name="password" type="VARCHAR(255)">
-        <constraints nullable="false"/>
-      </column>
-      <column name="role" type="VARCHAR(50)">
         <constraints nullable="false"/>
       </column>
       <column name="team_id" type="BIGINT"/>
@@ -38,20 +29,11 @@
     </createTable>
   </changeSet>
 
-  <changeSet id="001-idx-username" author="Samuel Tuka">
-    <comment>Unique index on username for active users only (deleted_at is null)</comment>
-    <sql>
-      CREATE UNIQUE INDEX idx_unique_username_active
-        ON users (user_name)
-        WHERE deleted_at IS NULL;
-    </sql>
-  </changeSet>
-
   <changeSet id="001-idx-email" author="Samuel Tuka">
-    <comment>Unique index on email for active users only (deleted_at is null)</comment>
+    <comment>Unique index on email for active managers only (deleted_at is null)</comment>
     <sql>
       CREATE UNIQUE INDEX idx_unique_email_active
-        ON users (email)
+        ON managers (email)
         WHERE deleted_at IS NULL;
     </sql>
   </changeSet>

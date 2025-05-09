@@ -3,7 +3,7 @@ package cz.fi.muni.pa165.team.facade;
 import cz.fi.muni.pa165.api.commonDto.ApiResponseDto;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import cz.fi.muni.pa165.data.messaging.TeamBudgetMessageDto;
 import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
@@ -150,8 +150,8 @@ public class TeamFacadeImpl implements TeamFacade {
                     TeamWithLeagueAndManagerDto dto = teamMapper.toTeamWithLeagueAndManagerDto(team);
 
                     if (team.getManagerId() != null) {
-                        ApiResponseDto<UserResponseDto> response = userService.getUserById(team.getManagerId());
-                        UserResponseDto userDto = response.getData();
+                        ApiResponseDto<ManagerResponseDto> response = userService.getUserById(team.getManagerId());
+                        ManagerResponseDto userDto = response.getData();
 
                         dto.setManager(managerMapper.toShortDto(userDto));
                     }
@@ -187,7 +187,7 @@ public class TeamFacadeImpl implements TeamFacade {
 
                     Long managerId = team.getManagerId();
                     if (managerId != null) {
-                        UserResponseDto manager = userService.getUserById(managerId).getData();
+                        ManagerResponseDto manager = userService.getUserById(managerId).getData();
                         dto.setManager(managerMapper.toShortDto(manager));
                     } else {
                         dto.setManager(null);

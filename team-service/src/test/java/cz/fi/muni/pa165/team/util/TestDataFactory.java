@@ -3,9 +3,8 @@ package cz.fi.muni.pa165.team.util;
 import cz.fi.muni.pa165.api.financeService.BudgetResponseDto;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.teamService.*;
-import cz.fi.muni.pa165.api.userService.UserResponseDto;
+import cz.fi.muni.pa165.api.userService.ManagerResponseDto;
 import cz.fi.muni.pa165.data.enums.PlayerPosition;
-import cz.fi.muni.pa165.data.enums.UserRole;
 import cz.fi.muni.pa165.team.api.dto.*;
 import cz.fi.muni.pa165.team.data.EuropeChampionsLeague;
 import cz.fi.muni.pa165.team.data.Team;
@@ -34,12 +33,11 @@ public class TestDataFactory {
     public static final BigDecimal DEFAULT_MARKET_VALUE = BigDecimal.valueOf(1_500_000);
     public static final int DEFAULT_STRENGTH = 85;
 
-    public static UserResponseDto createUserResponseDto(Long id) {
-        return UserResponseDto.builder()
+    public static ManagerResponseDto createUserResponseDto(Long id) {
+        return ManagerResponseDto.builder()
                 .id(id)
                 .firstName(DEFAULT_FIRST_NAME)
                 .lastName(DEFAULT_LAST_NAME)
-                .role(UserRole.MANAGER)
                 .build();
     }
 

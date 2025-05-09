@@ -173,6 +173,41 @@ Each microservice exposes its own Swagger UI for exploring the REST API:
 - In case you don't want seeding, just change `SPRING_PROFILES_ACTIVE` to `prod` in the `.env`
 ---
 
+### Security
+
+#### 1. Authentication
+Add the header `Authorization` with the value `Bearer <token>` to each request. Use the access token provided by the seminar client.
+
+---
+
+#### 2. Scopes & Permissions
+
+| Scope           | Role      | Allowed methods                |
+|-----------------|-----------|--------------------------------|
+| `SCOPE_test_1`  | User      | `GET`, `POST`, `PUT`           |
+| `SCOPE_test_2`  | **Admin** | `GET`, `POST`, `PUT`, `DELETE` |
+
+`SCOPE_test_2` grants administrator privileges. You need it to:
+
+- Create a new team manager
+- Access any `DELETE` endpoint
+
+---
+
+#### 3. Team Ownership Check
+
+For the following endpoints:
+
+- `PUT /teams/{teamId}`
+- `POST /teams/{teamId}/players/{playerId}`
+
+The request is allowed **only if** one of these conditions is met:
+
+1. The e-mail address in your token matches the manager’s e-mail of the target team.
+2. Your token contains the admin scope `SCOPE_test_2`.
+
+If neither condition is satisfied, the server responds with **403 Forbidden**.
+
 ### ▶️ Runnable scenario
 - TODO - Will be added after implementation.
 ---
