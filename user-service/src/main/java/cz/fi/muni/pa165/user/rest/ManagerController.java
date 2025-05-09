@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.user.rest;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/managers")
+@RequestMapping(path = "/managers", produces = MediaType.APPLICATION_JSON_VALUE)
 public class ManagerController {
 
     private final ManagerFacade managerFacade;
@@ -47,13 +48,8 @@ public class ManagerController {
                 .body(ApiResponseDto.ok("Manager registered successfully", response));
     }
 
-    @Operation(
-            summary = "Get manager by e-mail",
-            tags = "Manager Retrieval")
-    @ApiResponse(
-            responseCode = "200",
-            description = "Manager found",
-            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @Operation(summary = "Get manager by e-mail", tags = "Manager Retrieval")
+    @ApiResponse(responseCode = "200", description = "Manager found", content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
     @ApiReadOnlyStandardResponses
     @GetMapping("/by-email/{email}")
     public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManagerByEmail(
@@ -67,13 +63,8 @@ public class ManagerController {
         return ResponseEntity.ok(ApiResponseDto.ok("Manager retrieved", manager));
     }
 
-    @Operation(
-            summary = "Get manager by ID",
-            tags = "Manager Retrieval")
-    @ApiResponse(
-            responseCode = "200",
-            description = "Manager found",
-            content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
+    @Operation(summary = "Get manager by ID", tags = "Manager Retrieval")
+    @ApiResponse(responseCode = "200", description = "Manager found", content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
     @ApiReadOnlyStandardResponses
     @GetMapping("/by-id/{id}")
     public ResponseEntity<ApiResponseDto<ManagerResponseDto>> getManagerById(

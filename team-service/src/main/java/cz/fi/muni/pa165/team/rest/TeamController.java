@@ -9,6 +9,7 @@ import cz.fi.muni.pa165.team.api.dto.CreateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.TransferPlayerRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpdateTeamRequestDto;
 import cz.fi.muni.pa165.team.api.dto.UpsertLeagueRequestDto;
+import cz.fi.muni.pa165.team.config.OpenApiConfig;
 import cz.fi.muni.pa165.team.facade.TeamFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -21,6 +22,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -31,7 +33,7 @@ import java.util.List;
 @Slf4j
 @Validated
 @RestController
-@RequestMapping("/teams")
+@RequestMapping(path = "/teams", produces = MediaType.APPLICATION_JSON_VALUE)
 public class TeamController {
 
     private final TeamFacade teamFacade;
@@ -46,6 +48,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<BaseTeamDto>> createTeam(@Valid @RequestBody CreateTeamRequestDto dto) {
         log.info("[TeamController] Creating team: {}", dto.getName());
@@ -60,6 +63,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     @PutMapping("/{teamId}")
     public ResponseEntity<ApiResponseDto<BaseTeamDto>> updateTeam(
@@ -74,6 +78,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Team successfully deleted")
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     @DeleteMapping("/{teamId}")
     public ResponseEntity<Void> deleteTeam(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {
@@ -186,6 +191,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     @PostMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> assignPlayer(
@@ -202,6 +208,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Player removed")
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     @DeleteMapping("/{teamId}/players/{playerId}")
     public ResponseEntity<Void> removePlayer(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -216,6 +223,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PreAuthorize("@teamSecurity.isOwner(#dto.fromTeamId) and @teamSecurity.isOwner(#dto.toTeamId)")
     @PostMapping("/transfers")
     public ResponseEntity<Void> transferPlayer(
@@ -233,6 +241,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping("/{teamId}/manager/{managerId}")
     public ResponseEntity<Void> assignManager(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId,
@@ -246,6 +255,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Manager removed")
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     @DeleteMapping("/{teamId}/manager")
     public ResponseEntity<Void> removeManager(
             @PathVariable Long teamId) {
@@ -259,6 +269,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping("/leagues")
     public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> createLeague(
             @Valid @RequestBody UpsertLeagueRequestDto dto) {
@@ -273,6 +284,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PutMapping("/leagues/{leagueId}")
     public ResponseEntity<ApiResponseDto<LeagueWithoutTeamsDto>> updateLeague(
             @PathVariable Long leagueId,
@@ -286,6 +298,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "League deleted")
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     @DeleteMapping("/leagues/{leagueId}")
     public ResponseEntity<Void> deleteLeague(@PathVariable Long leagueId) {
         log.info("[TeamController] Deleting league {}", leagueId);
@@ -316,6 +329,7 @@ public class TeamController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping("/{teamId}/league/{leagueId}")
     public ResponseEntity<ApiResponseDto<Void>> assignTeamToLeague(@Parameter(description = "Team ID", required = true) @PathVariable Long teamId, @Parameter(description = "League ID", required = true) @PathVariable Long leagueId) {
         log.info("[TeamController] Assigning team {} to league {}", teamId, leagueId);
@@ -327,6 +341,7 @@ public class TeamController {
     @ApiResponse(responseCode = "204", description = "Team removed from league")
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     @DeleteMapping("/{teamId}/league")
     public ResponseEntity<Void> removeTeamFromLeague(
             @Parameter(description = "Team ID", required = true) @PathVariable Long teamId) {

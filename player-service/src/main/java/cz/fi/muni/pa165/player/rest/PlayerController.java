@@ -7,6 +7,7 @@ import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.playerService.PlayerResponseDto;
 import cz.fi.muni.pa165.api.playerService.UpsertPlayerRequestDto;
 import cz.fi.muni.pa165.api.teamService.PlayerShortDto;
+import cz.fi.muni.pa165.player.config.OpenApiConfig;
 import cz.fi.muni.pa165.player.facade.PlayerFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,7 +27,7 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/players")
+@RequestMapping(path = "/players", produces = MediaType.APPLICATION_JSON_VALUE)
 public class PlayerController {
 
     private final PlayerFacade playerFacade;
@@ -39,6 +41,7 @@ public class PlayerController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<PlayerShortDto>> create(@Valid @RequestBody UpsertPlayerRequestDto dto) {
         log.info("[PlayerController] POST /players - Creating player: {} {}", dto.getFirstName(), dto.getLastName());
@@ -53,6 +56,7 @@ public class PlayerController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PutMapping("/{playerId}")
     public ResponseEntity<ApiResponseDto<PlayerResponseDto>> update(
             @Parameter(description = "Player ID", required = true) @PathVariable Long playerId,
@@ -67,6 +71,7 @@ public class PlayerController {
     @ApiDeleteResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @DeleteMapping("/{playerId}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "Player ID", required = true) @PathVariable Long playerId) {

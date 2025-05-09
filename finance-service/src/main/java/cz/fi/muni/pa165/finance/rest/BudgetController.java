@@ -9,6 +9,7 @@ import cz.fi.muni.pa165.api.openapi.ApiDeleteResponses;
 import cz.fi.muni.pa165.api.openapi.ApiModificationResponses;
 import cz.fi.muni.pa165.api.openapi.ApiReadOnlyStandardResponses;
 import cz.fi.muni.pa165.api.openapi.ApiUnprocessableEntityResponse;
+import cz.fi.muni.pa165.finance.config.OpenApiConfig;
 import cz.fi.muni.pa165.finance.facade.BudgetFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +31,7 @@ import java.util.List;
 @Slf4j
 @Validated
 @RestController
-@RequestMapping("/budgets")
+@RequestMapping(path = "/budgets", produces = MediaType.APPLICATION_JSON_VALUE)
 public class BudgetController {
 
     private final BudgetFacade budgetFacade;
@@ -45,6 +47,7 @@ public class BudgetController {
     @PostMapping
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> create(@Valid @RequestBody BudgetRequestDto dto) {
         log.info("[BudgetController] Creating budget for team {}", dto.getTeamId());
         BudgetResponseDto response = budgetFacade.create(dto);
@@ -59,6 +62,7 @@ public class BudgetController {
     @PutMapping("/{budgetId}")
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> update(
             @Parameter(description = "Budget ID") @PathVariable Long budgetId,
             @Valid @RequestBody UpdateBudgetRequestDto dto) {
@@ -72,6 +76,7 @@ public class BudgetController {
     @ApiDeleteResponses
     @DeleteMapping("/{budgetId}")
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_2"})
     public ResponseEntity<Void> delete(
             @Parameter(description = "Budget ID") @PathVariable Long budgetId) {
         log.info("[BudgetController] Deleting budget {}", budgetId);
@@ -118,6 +123,7 @@ public class BudgetController {
     @ApiUnprocessableEntityResponse
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping("/{teamId}/deduct")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> deductFromBudget(
             @Parameter(description = "Team ID") @PathVariable Long teamId,
@@ -133,6 +139,7 @@ public class BudgetController {
     @ApiUnprocessableEntityResponse
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping("/{teamId}/add")
     public ResponseEntity<ApiResponseDto<BudgetResponseDto>> addToBudget(
             @Parameter(description = "Team ID") @PathVariable Long teamId,
@@ -147,6 +154,7 @@ public class BudgetController {
     @PostMapping("/transfer")
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     public ResponseEntity<Void> transferFunds(@Valid @RequestBody TransferFundsDto dto) {
         log.info("[BudgetController] Transferring {} from team {} to team {}", dto.getAmount(), dto.getFromTeamId(), dto.getToTeamId());
         budgetFacade.transferFunds(dto);
