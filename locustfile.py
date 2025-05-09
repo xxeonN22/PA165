@@ -1,79 +1,92 @@
 import random
-from locust import HttpUser, task, between
 
-class BudgetUser(HttpUser):
-    wait_time = between(1, 2)
-    host = "http://localhost:8086"
+from locust import HttpUser, SequentialTaskSet, task, between
 
+class UserFlow(SequentialTaskSet):
     def on_start(self):
-        self.team_id = random.choice([1, 2, 3, 4])
-        self.budget_id = self.team_id
-        self.transaction_id = None
-
- @task
-    def view_all_budgets(self):
-        self.client.get("/budgets")
+        self.team_one_id = None
+        self.team_two_id = None
+        self.league_id = None
+        self.budget_id_one = None
+        self.budget_id_two = None
 
     @task
-    def view_budget_by_id(self):
-        if self.budget_id:
-            self.client.get(f"/budgets/{self.budget_id}")
+    def create_league(self):
+        response = self.client.post("http://localhost:8081/teams/leagues", json={
+            "name": "League " + str(random.randint(1, 100000)),
+            "country": "Slovensko"
+        })
+        self.league_id = response.json()["data"]["id"]
 
     @task
-    def view_budget_by_team_id(self):
-        self.client.get(f"/budgets/team/{self.team_id}")
+    def create_team_one(self):
+        response = self.client.post("http://localhost:8081/teams", json={
+            "name": "Team "  + str(random.randint(1, 100000)),
+            "initialBudgetAmount": 5000000,
+            "leagueId": self.league_id
+        })
+        self.team_one_id = response.json()["data"]["id"]
+
+    @task
+    def create_team_two(self):
+        response = self.client.post("http://localhost:8081/teams", json={
+            "name": "Team "  + str(random.randint(1, 100000)),
+            "initialBudgetAmount": 5000000,
+            "leagueId": self.league_id
+        })
+        self.team_two_id = response.json()["data"]["id"]
+
+    @task
+    def get_budget_one(self):
+        response = self.client.get(f"http://localhost:8086/budgets/team/{self.team_one_id}")
+        self.budget_id_one = response.json()["data"]["budgetId"]
+
+    @task
+    def get_budget_two(self):
+        response = self.client.get(f"http://localhost:8086/budgets/team/{self.team_two_id}")
+        self.budget_id_two = response.json()["data"]["budgetId"]
 
     @task
     def update_budget(self):
-        if self.budget_id:
-            self.client.put(f"/budgets/{self.budget_id}", json={
-                "amount": random.randint(5000, 15000)
+        if self.budget_id_two:
+            self.client.put(f"http://localhost:8086/budgets/{self.budget_id_two}", json={
+                "amount": 6000000
             })
 
     @task
-    def deduct_budget(self):
-        self.client.post(f"/budgets/{self.team_id}/deduct", json={
-            "amount": random.randint(100, 500)
-        })
-
-    @task
-    def add_budget(self):
-        self.client.post(f"/budgets/{self.team_id}/add", json={
-            "amount": random.randint(500, 1000)
-        })
-
-        @task
-        def transfer_funds(self):
-            to_team = random.choice([t for t in [1, 2, 3, 4] if t != self.team_id])
-            self.client.post("/budgets/transfer", json={
-                "fromTeamId": self.team_id,
-                "toTeamId": to_team,
-                "amount": random.randint(100, 500),
+    def transfer_funds(self):
+        if self.team_one_id and self.team_two_id:
+            self.client.post("http://localhost:8086/budgets/transfer", json={
+                "fromTeamId": self.team_one_id,
+                "toTeamId": self.team_two_id,
+                "amount": 10000,
                 "transactionType": "TEAM_TRANSFER"
             })
 
-        @task
-        def view_transactions(self):
-            self.client.get("/transactions")
+    @task
+    def create_player_one(self):
+        self.client.post("http://localhost:8082/players", json={
+              "firstName": "Juraj",
+              "lastName": "Slafkovský",
+              "marketValue": 5,
+              "position": "FORWARD",
+              "strength": 99,
+              "teamId": self.team_one_id
+        })
 
-        @task
-        def view_transaction_by_id(self):
-            if self.transaction_id:
-                self.client.get(f"/transactions/{self.transaction_id}")
+    @task
+    def create_player_two(self):
+        self.client.post("http://localhost:8082/players", json={
+              "firstName": "Slafko",
+              "lastName": "Jurovský",
+              "marketValue": 2,
+              "position": "FORWARD",
+              "strength": 1,
+              "teamId": self.team_two_id
+        })
 
-        @task
-        def create_transaction(self):
-            response = self.client.post("/transactions", json={
-                "fromTeamId": self.team_id,
-                "toTeamId": self.team_id + 1,
-                "amount": random.randint(100, 300),
-                "transferType": "TEAM_TRANSFER"
-            })
-            if response.status_code == 200:
-                self.transaction_id = response.json()["data"]["transactionId"]
 
-        @task
-        def delete_transaction(self):
-            if self.transaction_id:
-                self.client.delete(f"/transactions/{self.transaction_id}")
-                self.transaction_id = None
+class AppScenarioUser(HttpUser):
+    host = ""
+    wait_time = between(1, 2)
+    tasks = [UserFlow]
