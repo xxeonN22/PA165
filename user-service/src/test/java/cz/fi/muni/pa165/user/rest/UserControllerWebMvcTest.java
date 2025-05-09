@@ -10,6 +10,7 @@ import cz.fi.muni.pa165.user.api.dto.UserLoginRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserLoginResponseDto;
 import cz.fi.muni.pa165.user.api.dto.UserRegisterRequestDto;
 import cz.fi.muni.pa165.user.api.dto.UserUpdateRequestDto;
+import cz.fi.muni.pa165.user.config.SecurityConfig;
 import cz.fi.muni.pa165.user.facade.UserFacade;
 import cz.fi.muni.pa165.user.util.ObjectConverter;
 import cz.fi.muni.pa165.user.util.TestDataFactory;
@@ -21,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,7 +36,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class, AuthController.class})
-@Import(CustomRestGlobalExceptionHandler.class)
+@Import({CustomRestGlobalExceptionHandler.class})
+@AutoConfigureMockMvc(addFilters = false)
 class UserControllerWebMvcTest {
 
     @Autowired
@@ -78,6 +81,7 @@ class UserControllerWebMvcTest {
     }
 
     @Test
+    @WithMockUser(authorities = {"SCOPE_test_1"})
     void register_validRequest_returnsCreatedUser() throws Exception {
         UserRegisterRequestDto request = TestDataFactory.createUserRegisterRequestDto();
         UserResponseDto response = TestDataFactory.createUserResponseDto();
