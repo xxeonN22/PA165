@@ -1,6 +1,8 @@
 package cz.fi.muni.pa165.user.rest;
 
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +41,8 @@ public class ManagerController {
     @ApiResponse(responseCode = "201", description = "Manager successfully created",
             content = @Content(schema = @Schema(implementation = ManagerResponseDto.class)))
     @ApiModificationResponses
+    @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
+    @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<ManagerResponseDto>> register(@Valid @RequestBody ManagerCreateDto dto) {
         log.info("[ManagerController] POST /managers - Attempt to create a new manager");

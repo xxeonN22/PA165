@@ -29,17 +29,10 @@ public class ManagerDto extends ReferenceEntityDto {
     @Schema(description = "Last name of the manager", example = "Tuka")
     private String lastName;
 
-    @Schema(description = "Unique username", example = "sam")
-    private String userName;
-
     @Email(message = "Not valid email format")
     @NotBlank(message = "Email is required")
     @Schema(description = "Manager email", example = "samuel.tuka@inqool.cz")
     private String email;
-
-    @NotNull(message = "Role is required")
-    @Schema(description = "User role - always MANAGER", example = "MANAGER")
-    private UserRole role;
 
     @Valid
     @Schema(description = "Team managed by this manager (nullable if not assigned yet)")
