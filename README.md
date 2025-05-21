@@ -255,6 +255,16 @@ locust
 
 Then open your browser and navigate to [http://localhost:8089](http://localhost:8089) to configure and launch the scenario.
 
+In the scenario configuration you can choose the maximum amount of users and user increment per second.
+
+### The scenario does the following tasks sequentially for each user:
+- Create a league
+- Create two team
+- Return budgets of both teams
+- Update one of the returned budgets
+- Transfer some funds between created teams
+- Create a player for each of the created teams
+
 ---
 
 ### ☁️ Openshift APIs
