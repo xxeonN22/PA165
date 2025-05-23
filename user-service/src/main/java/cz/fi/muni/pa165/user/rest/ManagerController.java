@@ -2,6 +2,7 @@ package cz.fi.muni.pa165.user.rest;
 
 import java.util.List;
 
+import cz.fi.muni.pa165.user.config.OpenApiConfig;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -43,6 +44,7 @@ public class ManagerController {
     @ApiModificationResponses
     @SecurityRequirement(name = "Bearer", scopes = {"test_1"})
     @SecurityRequirement(name = "Bearer", scopes = {"test_2"})
+    @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME_NAME, scopes = {"test_1", "test_2"})
     @PostMapping
     public ResponseEntity<ApiResponseDto<ManagerResponseDto>> register(@Valid @RequestBody ManagerCreateDto dto) {
         log.info("[ManagerController] POST /managers - Attempt to create a new manager");
